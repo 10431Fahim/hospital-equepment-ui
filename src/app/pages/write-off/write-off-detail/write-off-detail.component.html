@@ -1,0 +1,138 @@
+<section class="page">
+  <app-page-header
+    [title]="writeOff()?.writeOffNo || 'Write-off'"
+    [subtitle]="writeOff() ? ('Reason: ' + getReasonLabel()) : 'Write-off details and affected lots'"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back to write-offs
+    </app-button>
+
+    @if (canCancel()) {
+      <ng-container *appCan="['stock', 'cancel']">
+        <app-button variant="danger" (clicked)="cancelWriteOff()">
+          <lucide-icon [img]="XCircleIcon" [size]="16" />
+          Cancel write-off
+        </app-button>
+      </ng-container>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="loading-card">Loading write-off details...</div>
+  } @else if (writeOff(); as wo) {
+    @if (wo.status === 'cancelled') {
+      <div class="cancel-banner" role="status">
+        <div class="cancel-banner__title">
+          Write-off cancelled
+          @if (wo.cancelledAt) {
+            on {{ wo.cancelledAt | dateDmy }}
+          }
+        </div>
+        @if (wo.cancelReason) {
+          <p class="cancel-banner__reason">Reason: {{ wo.cancelReason }}</p>
+        }
+      </div>
+    }
+
+    <div class="wo-card">
+      <div class="wo-card__header">
+        <h2 class="wo-card__title">Write-off summary</h2>
+        <app-badge [tone]="getStatusTone()">{{ getStatusLabel() }}</app-badge>
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt class="meta-item__label">Write-off no</dt>
+          <dd class="meta-item__value meta-item__value--num">{{ wo.writeOffNo }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Date</dt>
+          <dd class="meta-item__value meta-item__value--num">{{ wo.date | dateDmy }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Reason</dt>
+          <dd class="meta-item__value">
+            <app-badge [tone]="getReasonTone()">{{ getReasonLabel() }}</app-badge>
+          </dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Created by</dt>
+          <dd class="meta-item__value">{{ getCreatedByName() }}</dd>
+        </div>
+
+        @if (wo.note) {
+          <div class="meta-item meta-item--full">
+            <dt class="meta-item__label">Note</dt>
+            <dd class="meta-item__value">{{ wo.note }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="wo-card">
+      <div class="wo-card__header">
+        <h2 class="wo-card__title">Written-off lots</h2>
+        <span class="wo-card__count">{{ totalQty() }} units</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="lines-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Lot no</th>
+              <th>Warehouse</th>
+              <th class="num">Qty</th>
+              @if (canSeeCost()) {
+                <th class="num">Unit cost</th>
+                <th class="num">Loss value</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of wo.lines; track $index) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <span class="product-cell__name">{{ getProductName(line) }}</span>
+                    @if (getProductCode(line)) {
+                      <span class="product-cell__code">{{ getProductCode(line) }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ getVariantLabel(line) }}</td>
+                <td class="num">{{ getLotNumber(line) }}</td>
+                <td>{{ getWarehouseName(line) }}</td>
+                <td class="num">{{ line.quantity }}</td>
+                @if (canSeeCost()) {
+                  <td class="num">{{ line.unitCost ?? 0 | taka }}</td>
+                  <td class="num">{{ getLineLoss(line) | taka }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="wo-summary">
+        <div class="wo-summary__item">
+          <span class="wo-summary__label">Total write-off qty</span>
+          <span class="wo-summary__value">{{ totalQty() }}</span>
+        </div>
+        @if (canSeeCost()) {
+          <div class="wo-summary__item">
+            <span class="wo-summary__label">Total loss value</span>
+            <span class="wo-summary__value wo-summary__value--strong">
+              {{ wo.totalLoss ?? 0 | taka }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,688 @@
+<div class="import-wizard">
+  <app-page-header [title]="pageMeta().title" [subtitle]="pageMeta().subtitle">
+    <app-button variant="secondary" (clicked)="backToHub()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="15" />
+      <span>All imports</span>
+    </app-button>
+
+    <app-button
+      variant="secondary"
+      [loading]="downloadingTemplate()"
+      (clicked)="downloadTemplate()"
+    >
+      <lucide-icon [img]="DownloadIcon" [size]="15" />
+      <span>Download template</span>
+    </app-button>
+  </app-page-header>
+
+  <ol class="wizard-steps" aria-label="Import steps">
+    <li
+      class="wizard-steps__item"
+      [class.wizard-steps__item--active]="step() === 'upload'"
+      [class.wizard-steps__item--done]="step() !== 'upload'"
+    >
+      <span class="wizard-steps__num">1</span>
+      <span>Upload file</span>
+    </li>
+    <li
+      class="wizard-steps__item"
+      [class.wizard-steps__item--active]="step() === 'preview'"
+      [class.wizard-steps__item--done]="step() === 'summary'"
+    >
+      <span class="wizard-steps__num">2</span>
+      <span>Preview &amp; fix</span>
+    </li>
+    <li
+      class="wizard-steps__item"
+      [class.wizard-steps__item--active]="step() === 'summary'"
+    >
+      <span class="wizard-steps__num">3</span>
+      <span>Result summary</span>
+    </li>
+  </ol>
+
+  @if (step() === 'upload') {
+    <section class="wizard-panel">
+      @if (importType() === 'sales-sheet') {
+        <div class="wizard-upload__options">
+          <div class="ui-field">
+            <label class="ui-field__label" for="statementMonth">
+              Statement month (optional)
+            </label>
+            <input
+              id="statementMonth"
+              class="ui-field__control"
+              type="month"
+              [ngModel]="statementMonth()"
+              (ngModelChange)="statementMonth.set($event)"
+            />
+            <p class="ui-field__helper">
+              Used to disambiguate dates like 05-06-2026 when day and month could
+              be swapped.
+            </p>
+          </div>
+        </div>
+      }
+
+      <div
+        class="dropzone"
+        [class.dropzone--over]="dragOver()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)"
+        (click)="fileInput.click()"
+      >
+        <input
+          #fileInput
+          type="file"
+          accept=".xlsx,.xls"
+          class="dropzone__input"
+          (change)="onFileSelected($event)"
+        />
+        <lucide-icon [img]="FileIcon" [size]="28" />
+        @if (selectedFile(); as file) {
+          <p class="dropzone__title">{{ file.name }}</p>
+          <p class="dropzone__hint">
+            {{ (file.size / 1024).toFixed(1) }} KB — click or drop to replace
+          </p>
+        } @else {
+          <p class="dropzone__title">Drop an Excel workbook (.xlsx) here</p>
+          <p class="dropzone__hint">or click to browse (max 10 MB)</p>
+        }
+      </div>
+
+      @if (uploadError()) {
+        <p class="wizard-error" role="alert">{{ uploadError() }}</p>
+      }
+
+      <div class="wizard-panel__footer">
+        <app-button
+          variant="primary"
+          [disabled]="!selectedFile()"
+          [loading]="previewLoading()"
+          (clicked)="runPreview()"
+        >
+          <lucide-icon [img]="UploadIcon" [size]="15" />
+          <span>Preview file</span>
+        </app-button>
+      </div>
+    </section>
+  }
+
+  @if (step() === 'preview') {
+    <section class="wizard-panel">
+      <div class="preview-summary">
+        <div class="preview-summary__stats">
+          <span class="preview-summary__stat">
+            Total: <strong>{{ counts().total }}</strong>
+          </span>
+          <app-badge tone="positive">OK: {{ counts().valid }}</app-badge>
+          <app-badge tone="warning">Warnings: {{ counts().warning }}</app-badge>
+          <app-badge tone="danger">Errors: {{ counts().error }}</app-badge>
+          @if (allSkippedRows().length > 0) {
+            <app-badge tone="neutral">
+              Skipped: {{ allSkippedRows().length }}
+            </app-badge>
+          }
+        </div>
+
+        <app-tabs
+          [tabs]="filterTabs()"
+          [activeTab]="statusFilter()"
+          (tabChange)="statusFilter.set($any($event))"
+        />
+      </div>
+
+      @if (importType() === 'sales-sheet') {
+        @if (salesSheets().length > 1) {
+          <app-tabs
+            [tabs]="sheetTabs()"
+            [activeTab]="activeSheetIndex().toString()"
+            (tabChange)="onSelectSheetTab($event)"
+          />
+        }
+
+        @if (activeSalesSheet(); as sheet) {
+          <div class="sheet-bar">
+            <div class="sheet-bar__hospital">
+              <label class="ui-field__label" for="sheetHospital">
+                Hospital for sheet "{{ sheet.sheetName }}"
+              </label>
+              <select
+                id="sheetHospital"
+                class="inline-control"
+                [ngModel]="sheet.hospitalId ?? ''"
+                (ngModelChange)="onSheetHospitalChange($event)"
+              >
+                <option value="">-- Create new hospital ({{ sheet.sheetName }}) --</option>
+                @for (h of hospitals(); track h._id) {
+                  <option [value]="h._id">{{ h.name }}</option>
+                }
+              </select>
+            </div>
+
+            <label class="sheet-bar__checkbox">
+              <input
+                type="checkbox"
+                [ngModel]="sheet.createHospital"
+                (ngModelChange)="onToggleCreateHospital($event)"
+              />
+              <span>Create hospital if not matched</span>
+            </label>
+          </div>
+
+          <div class="table-wrap">
+            <table class="preview-table">
+              <thead>
+                <tr>
+                  <th>Row</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Patient</th>
+                  <th>Doctor</th>
+                  <th>Items</th>
+                  <th>Messages</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (entry of filteredSalesCases(); track entry.item.startRowNumber) {
+                  <tr
+                    [class.row--error]="entry.item.status === 'error'"
+                    [class.row--warning]="entry.item.status === 'warning'"
+                  >
+                    <td class="num-col">{{ entry.item.startRowNumber }}</td>
+                    <td>
+                      <app-badge [tone]="statusTone(entry.item.status)">
+                        {{ statusLabel(entry.item.status) }}
+                      </app-badge>
+                    </td>
+                    <td>
+                      <div
+                        class="date-cell"
+                        [class.date-cell--doubtful]="!!entry.item.suggestedSwapIso"
+                      >
+                        <input
+                          type="date"
+                          class="inline-control"
+                          [ngModel]="formatDateInput(entry.item.date)"
+                          (ngModelChange)="onSalesCaseDateChange(entry.index, $event)"
+                        />
+                        @if (entry.item.suggestedSwapIso) {
+                          <div class="swap-hint">
+                            <span class="swap-hint__text">
+                              Doubtful date ({{ entry.item.dateRaw || formatDateDisplay(entry.item.date) }})
+                            </span>
+                            <app-button
+                              variant="secondary"
+                              size="sm"
+                              (clicked)="swapSalesCaseDate(entry.index)"
+                            >
+                              <lucide-icon [img]="SwapIcon" [size]="13" />
+                              <span>
+                                Swap day &amp; month ({{ formatDateDisplay(entry.item.suggestedSwapIso) }})
+                              </span>
+                            </app-button>
+                          </div>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        class="inline-control"
+                        placeholder="Patient name"
+                        [ngModel]="entry.item.patientName ?? ''"
+                        (ngModelChange)="onSalesCasePatientChange(entry.index, $event)"
+                      />
+                    </td>
+                    <td>
+                      <select
+                        class="inline-control"
+                        [ngModel]="entry.item.doctor ?? ''"
+                        (ngModelChange)="onSalesCaseDoctorChange(entry.index, $event)"
+                      >
+                        <option value="">
+                          -- Select doctor ({{ entry.item.doctorName || 'missing' }}) --
+                        </option>
+                        @for (d of doctors(); track d._id) {
+                          <option [value]="d._id">{{ d.name }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td>
+                      <div class="lines-list">
+                        @for (line of entry.item.lines; track line.rowNumber; let lIdx = $index) {
+                          <div class="line-item">
+                            <span class="line-item__name">
+                              {{ line.productName }}
+                              @if (line.sizeLabel) {
+                                ({{ line.sizeLabel }})
+                              }
+                              — Lot {{ line.lotNumber || 'N/A' }}
+                            </span>
+                            <div class="line-item__nums">
+                              <input
+                                type="number"
+                                min="1"
+                                class="inline-control inline-control--xs num-col"
+                                aria-label="Quantity"
+                                [ngModel]="line.quantity"
+                                (ngModelChange)="onSalesLineQtyChange(entry.index, lIdx, $event)"
+                              />
+                              <span>&times;</span>
+                              <input
+                                type="number"
+                                min="0"
+                                class="inline-control inline-control--sm num-col"
+                                aria-label="Unit price"
+                                [ngModel]="line.unitPrice"
+                                (ngModelChange)="onSalesLinePriceChange(entry.index, lIdx, $event)"
+                              />
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    </td>
+                    <td>
+                      <ul class="msg-list">
+                        @for (err of entry.item.errors; track err) {
+                          <li class="msg-list__err">{{ err }}</li>
+                        }
+                        @for (warn of entry.item.warnings; track warn) {
+                          <li class="msg-list__warn">{{ warn }}</li>
+                        }
+                      </ul>
+                    </td>
+                    <td>
+                      <app-button
+                        variant="secondary"
+                        size="sm"
+                        (clicked)="removeSalesCase(entry.index)"
+                      >
+                        <lucide-icon [img]="TrashIcon" [size]="14" />
+                      </app-button>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="8" class="empty-cell">
+                      No cases match the current filter.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (sheet.skippedRows.length > 0) {
+            <details class="skipped-box">
+              <summary>
+                Skipped rows in "{{ sheet.sheetName }}" ({{ sheet.skippedRows.length }})
+              </summary>
+              <ul>
+                @for (s of sheet.skippedRows; track s.rowNumber) {
+                  <li>Row {{ s.rowNumber }}: {{ s.reason }}</li>
+                }
+              </ul>
+            </details>
+          }
+        }
+      }
+
+      @if (importType() === 'opening-balances') {
+        <div class="table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Status</th>
+                <th>Party type</th>
+                <th>Party</th>
+                <th class="num-col">Opening balance (BDT)</th>
+                <th>Messages</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of filteredBalanceRows(); track entry.item.rowNumber) {
+                <tr
+                  [class.row--error]="entry.item.status === 'error'"
+                  [class.row--warning]="entry.item.status === 'warning'"
+                >
+                  <td class="num-col">{{ entry.item.rowNumber }}</td>
+                  <td>
+                    <app-badge [tone]="statusTone(entry.item.status)">
+                      {{ statusLabel(entry.item.status) }}
+                    </app-badge>
+                  </td>
+                  <td>
+                    <select
+                      class="inline-control"
+                      [ngModel]="entry.item.partyType"
+                      (ngModelChange)="onBalancePartyTypeChange(entry.index, $event)"
+                    >
+                      <option value="hospital">Hospital</option>
+                      <option value="doctor">Doctor</option>
+                      <option value="technician">Technician</option>
+                      <option value="supplier">Supplier</option>
+                    </select>
+                  </td>
+                  <td>
+                    <select
+                      class="inline-control"
+                      [ngModel]="entry.item.partyId ?? ''"
+                      (ngModelChange)="onBalancePartyChange(entry.index, $event)"
+                    >
+                      <option value="">
+                        -- Select {{ entry.item.partyType }} ({{ entry.item.partyName || 'unmatched' }}) --
+                      </option>
+                      @for (p of getPartyOptions(entry.item.partyType); track p._id) {
+                        <option [value]="p._id">{{ p.name }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="num-col">
+                    <input
+                      type="number"
+                      step="1"
+                      class="inline-control inline-control--sm num-col"
+                      [ngModel]="entry.item.openingBalance"
+                      (ngModelChange)="onBalanceAmountChange(entry.index, $event)"
+                    />
+                  </td>
+                  <td>
+                    <ul class="msg-list">
+                      @for (err of entry.item.errors; track err) {
+                        <li class="msg-list__err">{{ err }}</li>
+                      }
+                      @for (warn of entry.item.warnings; track warn) {
+                        <li class="msg-list__warn">{{ warn }}</li>
+                      }
+                    </ul>
+                  </td>
+                  <td>
+                    <app-button
+                      variant="secondary"
+                      size="sm"
+                      (clicked)="removeBalanceRow(entry.index)"
+                    >
+                      <lucide-icon [img]="TrashIcon" [size]="14" />
+                    </app-button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="empty-cell">
+                    No rows match the current filter.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (importType() === 'opening-stock') {
+        <div class="stock-meta">
+          <app-date-input
+            label="Opening stock date (optional)"
+            [ngModel]="openingStockDate()"
+            (ngModelChange)="openingStockDate.set($event)"
+          />
+          <app-input
+            label="Note (optional)"
+            placeholder="e.g. Initial stock migration"
+            [ngModel]="openingStockNote()"
+            (ngModelChange)="openingStockNote.set($event)"
+          />
+        </div>
+
+        <div class="table-wrap">
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Row</th>
+                <th>Status</th>
+                <th>Product</th>
+                <th>Lot #</th>
+                <th>Expiry</th>
+                <th class="num-col">Qty</th>
+                <th class="num-col">Unit cost</th>
+                <th>Warehouse</th>
+                <th>Messages</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of filteredStockRows(); track entry.item.rowNumber) {
+                <tr
+                  [class.row--error]="entry.item.status === 'error'"
+                  [class.row--warning]="entry.item.status === 'warning'"
+                >
+                  <td class="num-col">{{ entry.item.rowNumber }}</td>
+                  <td>
+                    <app-badge [tone]="statusTone(entry.item.status)">
+                      {{ statusLabel(entry.item.status) }}
+                    </app-badge>
+                  </td>
+                  <td>
+                    <select
+                      class="inline-control"
+                      [ngModel]="entry.item.product ?? ''"
+                      (ngModelChange)="onStockProductChange(entry.index, $event)"
+                    >
+                      <option value="">
+                        -- Select product ({{ entry.item.productName || 'missing' }}) --
+                      </option>
+                      @for (p of products(); track p._id) {
+                        <option [value]="p._id">{{ p.name }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <input
+                      type="text"
+                      class="inline-control inline-control--sm"
+                      [ngModel]="entry.item.lotNumber"
+                      (ngModelChange)="onStockLotChange(entry.index, $event)"
+                    />
+                  </td>
+                  <td>
+                    <input
+                      type="date"
+                      class="inline-control"
+                      [ngModel]="formatDateInput(entry.item.expiryDate)"
+                      (ngModelChange)="onStockExpiryChange(entry.index, $event)"
+                    />
+                  </td>
+                  <td class="num-col">
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      class="inline-control inline-control--xs num-col"
+                      [ngModel]="entry.item.quantity"
+                      (ngModelChange)="onStockQtyChange(entry.index, $event)"
+                    />
+                  </td>
+                  <td class="num-col">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      class="inline-control inline-control--sm num-col"
+                      [ngModel]="entry.item.unitCost"
+                      (ngModelChange)="onStockCostChange(entry.index, $event)"
+                    />
+                  </td>
+                  <td>
+                    <select
+                      class="inline-control"
+                      [ngModel]="entry.item.warehouse ?? ''"
+                      (ngModelChange)="onStockWarehouseChange(entry.index, $event)"
+                    >
+                      <option value="">
+                        -- Select warehouse ({{ entry.item.warehouseName || 'missing' }}) --
+                      </option>
+                      @for (w of warehouses(); track w._id) {
+                        <option [value]="w._id">{{ w.name }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td>
+                    <ul class="msg-list">
+                      @for (err of entry.item.errors; track err) {
+                        <li class="msg-list__err">{{ err }}</li>
+                      }
+                      @for (warn of entry.item.warnings; track warn) {
+                        <li class="msg-list__warn">{{ warn }}</li>
+                      }
+                    </ul>
+                  </td>
+                  <td>
+                    <app-button
+                      variant="secondary"
+                      size="sm"
+                      (clicked)="removeStockRow(entry.index)"
+                    >
+                      <lucide-icon [img]="TrashIcon" [size]="14" />
+                    </app-button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="10" class="empty-cell">
+                    No rows match the current filter.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="wizard-panel__footer wizard-panel__footer--between">
+        <app-button variant="secondary" (clicked)="resetToUpload()">
+          Upload another file
+        </app-button>
+
+        <div class="confirm-group">
+          @if (hasErrors()) {
+            <span class="confirm-hint">
+              Fix or remove {{ counts().error }} row(s) with errors before confirming.
+            </span>
+          }
+          <app-button
+            variant="primary"
+            [disabled]="hasErrors() || totalActiveRows() === 0"
+            [loading]="submitting()"
+            (clicked)="confirmImport()"
+          >
+            <lucide-icon [img]="CheckIcon" [size]="15" />
+            <span>Confirm &amp; import</span>
+          </app-button>
+        </div>
+      </div>
+    </section>
+  }
+
+  @if (step() === 'summary') {
+    <section class="wizard-panel summary-panel">
+      <div class="summary-header">
+        <h2 class="summary-header__title">Import complete</h2>
+        <p class="summary-header__subtitle">
+          Your Excel data has been saved to the system.
+        </p>
+      </div>
+
+      @if (importType() === 'sales-sheet' && salesSummary(); as res) {
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <span class="summary-stat__label">Cases created</span>
+            <strong class="summary-stat__value">{{ res.createdCases }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-stat__label">Hospitals created</span>
+            <strong class="summary-stat__value">{{ res.createdHospitals }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-stat__label">Rows skipped</span>
+            <strong class="summary-stat__value">{{ allSkippedRows().length }}</strong>
+          </div>
+        </div>
+      }
+
+      @if (importType() === 'opening-balances' && balancesSummary(); as res) {
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <span class="summary-stat__label">Parties updated</span>
+            <strong class="summary-stat__value">{{ res.updatedCount }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-stat__label">Rows skipped</span>
+            <strong class="summary-stat__value">{{ allSkippedRows().length }}</strong>
+          </div>
+        </div>
+      }
+
+      @if (importType() === 'opening-stock' && stockSummary(); as res) {
+        <div class="summary-stats">
+          <div class="summary-stat">
+            <span class="summary-stat__label">Lots created</span>
+            <strong class="summary-stat__value">{{ res.createdCount ?? 0 }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span class="summary-stat__label">Rows skipped</span>
+            <strong class="summary-stat__value">{{ allSkippedRows().length }}</strong>
+          </div>
+        </div>
+      }
+
+      @if (allSkippedRows().length > 0) {
+        <div class="skipped-summary">
+          <h3 class="skipped-summary__title">Skipped rows</h3>
+          <table class="preview-table">
+            <thead>
+              <tr>
+                @if (importType() === 'sales-sheet') {
+                  <th>Sheet</th>
+                }
+                <th class="num-col">Row</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of allSkippedRows(); track $index) {
+                <tr>
+                  @if (importType() === 'sales-sheet') {
+                    <td>{{ s.sheetName || '-' }}</td>
+                  }
+                  <td class="num-col">{{ s.rowNumber }}</td>
+                  <td>{{ s.reason }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="wizard-panel__footer wizard-panel__footer--between">
+        <app-button variant="secondary" (clicked)="resetToUpload()">
+          Import another file
+        </app-button>
+
+        <div class="summary-actions">
+          @if (importType() !== 'opening-balances') {
+            <app-button variant="secondary" (clicked)="goToRelatedList()">
+              {{ importType() === 'sales-sheet' ? 'View sales cases' : 'View lots and stock' }}
+            </app-button>
+          }
+          <app-button variant="primary" (clicked)="backToHub()">
+            Back to Import hub
+          </app-button>
+        </div>
+      </div>
+    </section>
+  }
+</div>

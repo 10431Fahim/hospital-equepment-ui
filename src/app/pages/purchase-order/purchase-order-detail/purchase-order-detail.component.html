@@ -1,0 +1,169 @@
+<section class="page">
+  <app-page-header
+    [title]="order()?.orderNo || 'Purchase order'"
+    [subtitle]="order() ? ('Supplier: ' + getSupplierName()) : 'Purchase order details and receive status'"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back to orders
+    </app-button>
+
+    @if (canEdit()) {
+      <ng-container *appCan="['purchaseOrders', 'edit']">
+        <app-button variant="secondary" (clicked)="openEdit()">
+          <lucide-icon [img]="PencilIcon" [size]="16" />
+          Edit
+        </app-button>
+      </ng-container>
+    }
+
+    @if (canCancel()) {
+      <ng-container *appCan="['purchaseOrders', 'cancel']">
+        <app-button variant="danger" (clicked)="cancelOrder()">
+          <lucide-icon [img]="XCircleIcon" [size]="16" />
+          Cancel order
+        </app-button>
+      </ng-container>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="loading-card">Loading purchase order details...</div>
+  } @else if (order(); as po) {
+    @if (po.status === 'cancelled') {
+      <div class="cancel-banner" role="status">
+        <div class="cancel-banner__title">
+          Order cancelled
+          @if (po.cancelledAt) {
+            on {{ po.cancelledAt | dateDmy }}
+          }
+        </div>
+        @if (po.cancelReason) {
+          <p class="cancel-banner__reason">Reason: {{ po.cancelReason }}</p>
+        }
+      </div>
+    }
+
+    <div class="po-card">
+      <div class="po-card__header">
+        <h2 class="po-card__title">Order summary</h2>
+        <app-badge [tone]="getStatusTone()">{{ getStatusLabel() }}</app-badge>
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt class="meta-item__label">Order no</dt>
+          <dd class="meta-item__value meta-item__value--num">{{ po.orderNo }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Order date</dt>
+          <dd class="meta-item__value meta-item__value--num">{{ po.date | dateDmy }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Supplier</dt>
+          <dd class="meta-item__value">
+            {{ getSupplierName() }}
+            @if (getSupplierPhone()) {
+              <span class="meta-item__sub">({{ getSupplierPhone() }})</span>
+            }
+          </dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Expected delivery date</dt>
+          <dd class="meta-item__value meta-item__value--num">
+            {{ po.expectedDate ? (po.expectedDate | dateDmy) : '—' }}
+          </dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Created by</dt>
+          <dd class="meta-item__value">{{ getCreatedByName() }}</dd>
+        </div>
+
+        @if (po.note) {
+          <div class="meta-item meta-item--full">
+            <dt class="meta-item__label">Note</dt>
+            <dd class="meta-item__value">{{ po.note }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="po-card">
+      <div class="po-card__header">
+        <h2 class="po-card__title">Order lines &amp; receive status</h2>
+        <span class="po-card__count">
+          {{ totalReceived() }} / {{ totalOrdered() }} received
+        </span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="lines-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th class="num">Ordered</th>
+              <th class="num">Received</th>
+              <th class="num">Remaining</th>
+              <th>Receive status</th>
+              @if (canSeeCost()) {
+                <th class="num">Expected price</th>
+                <th class="num">Line total</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of po.lines; track $index) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <span class="product-cell__name">{{ getProductName(line) }}</span>
+                    @if (getProductCode(line)) {
+                      <span class="product-cell__code">{{ getProductCode(line) }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ getVariantLabel(line) }}</td>
+                <td class="num">{{ line.quantity }}</td>
+                <td class="num">{{ line.receivedQuantity ?? 0 }}</td>
+                <td class="num">{{ getRemainingQty(line) }}</td>
+                <td>
+                  <app-badge [tone]="getLineReceiveTone(line)">
+                    {{ getLineReceiveLabel(line) }}
+                  </app-badge>
+                </td>
+                @if (canSeeCost()) {
+                  <td class="num">{{ line.expectedUnitPrice ?? 0 | taka }}</td>
+                  <td class="num">{{ getLineTotal(line) | taka }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="po-summary">
+        <div class="po-summary__item">
+          <span class="po-summary__label">Total ordered</span>
+          <span class="po-summary__value">{{ totalOrdered() }}</span>
+        </div>
+        <div class="po-summary__item">
+          <span class="po-summary__label">Total received</span>
+          <span class="po-summary__value">{{ totalReceived() }}</span>
+        </div>
+        @if (canSeeCost()) {
+          <div class="po-summary__item">
+            <span class="po-summary__label">Expected total</span>
+            <span class="po-summary__value po-summary__value--strong">
+              {{ totalAmount() | taka }}
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

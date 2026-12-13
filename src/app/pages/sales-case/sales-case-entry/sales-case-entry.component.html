@@ -1,0 +1,364 @@
+<div class="case-entry">
+  <app-page-header
+    [title]="editId() ? 'Edit sales case' : 'New sales case'"
+    subtitle="Record a procedure, pick lots by earliest expiry, and review live case totals."
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      Back
+    </app-button>
+    @if (!isMobile()) {
+      <app-button variant="primary" [loading]="saving()" (clicked)="saveCase()">
+        <lucide-icon [img]="SaveIcon" [size]="16"></lucide-icon>
+        Save case
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (draftRestored()) {
+    <div class="case-entry__banner case-entry__banner--info">
+      <span>Unsaved draft restored from this session.</span>
+      <button type="button" class="case-entry__link-btn" (click)="discardDraft()">
+        Discard draft
+      </button>
+    </div>
+  }
+
+  @if (saveError()) {
+    <div class="case-entry__banner case-entry__banner--error" role="alert">
+      <lucide-icon [img]="AlertIcon" [size]="16"></lucide-icon>
+      <span>{{ saveError() }}</span>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="case-entry__card">Loading case form...</div>
+  } @else {
+    @if (isMobile()) {
+      <nav class="case-entry__steps" aria-label="Case entry steps">
+        <button
+          type="button"
+          class="case-entry__step-tab"
+          [class.case-entry__step-tab--active]="currentStep() === 1"
+          (click)="goToStep(1)"
+        >
+          1. Details
+        </button>
+        <button
+          type="button"
+          class="case-entry__step-tab"
+          [class.case-entry__step-tab--active]="currentStep() === 2"
+          (click)="goToStep(2)"
+        >
+          2. Lots ({{ linesArray.length }})
+        </button>
+        <button
+          type="button"
+          class="case-entry__step-tab"
+          [class.case-entry__step-tab--active]="currentStep() === 3"
+          (click)="goToStep(3)"
+        >
+          3. Money
+        </button>
+      </nav>
+    }
+
+    <form [formGroup]="form" class="case-entry__form" (ngSubmit)="saveCase()">
+      <!-- STEP 1: CASE DETAILS -->
+      @if (!isMobile() || currentStep() === 1) {
+        <section class="case-entry__card" formGroupName="header">
+          <h2 class="case-entry__section-title">1. Case details</h2>
+
+          <div class="case-entry__grid-2">
+            <app-date-input
+              label="Case date"
+              [required]="true"
+              [error]="getHeaderError('date')"
+              formControlName="date"
+            />
+
+            <app-select
+              label="Hospital"
+              placeholder="Select hospital"
+              [required]="true"
+              [options]="hospitalOptions()"
+              [error]="getHeaderError('hospital')"
+              formControlName="hospital"
+            />
+          </div>
+
+          <div class="case-entry__grid-2">
+            <app-input
+              label="Patient name"
+              placeholder="Optional (leave blank if unknown)"
+              formControlName="patientName"
+            />
+            <app-input
+              label="Patient ID"
+              placeholder="Optional"
+              formControlName="patientId"
+            />
+          </div>
+
+          @if (missingPatientWarning()) {
+            <div class="case-entry__banner case-entry__banner--warn">
+              <lucide-icon [img]="AlertIcon" [size]="16"></lucide-icon>
+              <span>
+                Patient name or ID is empty. You can still save this case; it will be listed in the missing-patient report.
+              </span>
+            </div>
+          }
+
+          <div class="case-entry__field-with-action">
+            <div class="case-entry__field-grow">
+              <app-select
+                label="Consultant doctor"
+                placeholder="Select doctor"
+                [required]="true"
+                [options]="doctorOptions()"
+                [error]="getHeaderError('doctor')"
+                formControlName="doctor"
+              />
+            </div>
+            <app-button variant="secondary" (clicked)="openQuickAddDoctor()">
+              <lucide-icon [img]="UserPlusIcon" [size]="16"></lucide-icon>
+              Add doctor
+            </app-button>
+          </div>
+
+          <div class="case-entry__tech-block">
+            <div class="case-entry__field-with-action">
+              <div class="case-entry__field-grow">
+                <app-select
+                  label="Technicians"
+                  placeholder="Add technician..."
+                  [allowEmpty]="true"
+                  [options]="technicianOptions()"
+                  [(ngModel)]="pendingTechToAdd"
+                  [ngModelOptions]="{ standalone: true }"
+                  (valueChange)="addTechnician($event)"
+                />
+              </div>
+              <app-button variant="secondary" (clicked)="openQuickAddTechnician()">
+                <lucide-icon [img]="PlusIcon" [size]="16"></lucide-icon>
+                Quick add
+              </app-button>
+            </div>
+
+            @if (selectedTechnicians().length > 0) {
+              <div class="case-entry__chips">
+                @for (tech of selectedTechnicians(); track tech._id) {
+                  <span class="case-entry__chip">
+                    {{ tech.name }}
+                    <button
+                      type="button"
+                      class="case-entry__chip-remove"
+                      [attr.aria-label]="'Remove ' + tech.name"
+                      (click)="removeTechnician(tech._id)"
+                    >
+                      <lucide-icon [img]="XIcon" [size]="14"></lucide-icon>
+                    </button>
+                  </span>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="case-entry__grid-2">
+            <app-select
+              label="Collected by"
+              [required]="true"
+              [options]="collectedByOptions"
+              formControlName="collectedBy"
+            />
+            <app-input
+              label="Note"
+              placeholder="Optional case note"
+              formControlName="note"
+            />
+          </div>
+        </section>
+      }
+
+      <!-- STEP 2: LINES & LOT PICKER -->
+      @if (!isMobile() || currentStep() === 2) {
+        <section class="case-entry__card" formArrayName="lines">
+          <div class="case-entry__section-header">
+            <h2 class="case-entry__section-title">2. Products & lots</h2>
+            <div class="case-entry__section-actions">
+              <app-button variant="secondary" size="sm" (clicked)="toggleScanner()">
+                <lucide-icon [img]="QrCodeIcon" [size]="15"></lucide-icon>
+                {{ scannerOpen() ? 'Close scanner' : 'Scan barcode' }}
+              </app-button>
+              <app-button variant="secondary" size="sm" (clicked)="addLine()">
+                <lucide-icon [img]="PlusIcon" [size]="15"></lucide-icon>
+                Add line
+              </app-button>
+            </div>
+          </div>
+
+          @if (scannerOpen()) {
+            <div class="case-entry__scanner-wrap">
+              <app-barcode-scanner
+                title="Scan lot barcode or QR"
+                [autoStart]="true"
+                [stopOnScan]="true"
+                (scanned)="onBarcodeScanned($event)"
+                (closed)="scannerOpen.set(false)"
+              />
+              @if (scanningLookup()) {
+                <p class="case-entry__hint">Looking up scanned lot...</p>
+              }
+            </div>
+          }
+
+          <div class="case-entry__lines">
+            @for (line of linesArray.controls; track $index; let i = $index) {
+              <div class="case-entry__line-card" [formGroupName]="i">
+                <div class="case-entry__line-top">
+                  <span class="case-entry__line-num">Line {{ i + 1 }}</span>
+                  <div class="case-entry__line-top-right">
+                    <span class="case-entry__line-total">{{ lineTotal(i) | taka }}</span>
+                    @if (linesArray.length > 1) {
+                      <button
+                        type="button"
+                        class="case-entry__icon-danger"
+                        aria-label="Remove line"
+                        (click)="removeLine(i)"
+                      >
+                        <lucide-icon [img]="TrashIcon" [size]="16"></lucide-icon>
+                      </button>
+                    }
+                  </div>
+                </div>
+
+                <div class="case-entry__grid-2">
+                  <app-select
+                    label="Product"
+                    placeholder="Select product"
+                    [required]="true"
+                    [options]="productOptions()"
+                    [error]="getLineError(i, 'product')"
+                    formControlName="product"
+                    (valueChange)="onProductChange(i)"
+                  />
+
+                  @if (hasVariants(line.get('product')?.value)) {
+                    <app-select
+                      label="Size / Variant"
+                      placeholder="All sizes"
+                      [allowEmpty]="true"
+                      [options]="getVariantOptions(line.get('product')?.value)"
+                      formControlName="variant"
+                      (valueChange)="onVariantChange(i)"
+                    />
+                  }
+                </div>
+
+                <div class="case-entry__lot-wrap">
+                  <span class="case-entry__field-label">
+                    Lot number <span class="case-entry__req">*</span>
+                  </span>
+                  <app-case-lot-picker
+                    [productId]="line.get('product')?.value"
+                    [variantId]="line.get('variant')?.value || null"
+                    [selectedLotId]="line.get('lot')?.value"
+                    [allowExpiredOverride]="allowExpiredOverride()"
+                    [overrideReason]="overrideReason()"
+                    (lotSelected)="onLotSelected(i, $event)"
+                    (overrideChanged)="onOverrideChanged($event)"
+                  />
+                  @if (getLineError(i, 'lot')) {
+                    <p class="case-entry__inline-error" role="alert">
+                      Please select a lot for this line.
+                    </p>
+                  }
+                </div>
+
+                <div class="case-entry__grid-2" (keydown)="onLineInputKeydown($event)">
+                  <app-input
+                    label="Quantity"
+                    type="number"
+                    [min]="1"
+                    [step]="1"
+                    [required]="true"
+                    align="right"
+                    [error]="getLineError(i, 'quantity')"
+                    formControlName="quantity"
+                  />
+                  <app-input
+                    label="Unit price (৳)"
+                    type="number"
+                    [min]="0"
+                    [step]="1"
+                    [required]="true"
+                    align="right"
+                    [error]="getLineError(i, 'unitPrice')"
+                    formControlName="unitPrice"
+                  />
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (!isMobile()) {
+            <p class="case-entry__hint">Tip: Press Enter inside quantity or unit price to add another line.</p>
+          }
+        </section>
+      }
+
+      <!-- STEP 3: MONEY & SUMMARY -->
+      @if (!isMobile() || currentStep() === 3) {
+        <section class="case-entry__card">
+          <h2 class="case-entry__section-title">3. Money & summary</h2>
+          <app-case-money-panel
+            [moneyGroup]="moneyGroup"
+            [calcResult]="calcResult()"
+            [hospitalHasSpecialDiscount]="Boolean(selectedHospital()?.hasSpecialDiscount)"
+            [canSeeProfit]="canSeeProfit()"
+          />
+        </section>
+      }
+
+      @if (!isMobile()) {
+        <div class="case-entry__desktop-footer">
+          <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+          <app-button type="submit" variant="primary" [loading]="saving()">
+            <lucide-icon [img]="SaveIcon" [size]="16"></lucide-icon>
+            {{ editId() ? 'Update case' : 'Save case' }}
+          </app-button>
+        </div>
+      }
+    </form>
+
+    @if (isMobile()) {
+      <div class="case-entry__sticky-bar">
+        <div class="case-entry__sticky-nav">
+          @if (currentStep() > 1) {
+            <app-button variant="secondary" (clicked)="prevStep()">
+              <lucide-icon [img]="ChevronLeftIcon" [size]="16"></lucide-icon>
+              Back
+            </app-button>
+          }
+          @if (currentStep() < 3) {
+            <app-button variant="secondary" (clicked)="nextStep()">
+              Next
+              <lucide-icon [img]="ChevronRightIcon" [size]="16"></lucide-icon>
+            </app-button>
+          }
+        </div>
+
+        <div class="case-entry__sticky-save">
+          <div class="case-entry__sticky-total">
+            <span class="case-entry__sticky-label">Office</span>
+            <span class="case-entry__sticky-amount">{{ calcResult().officeAmount | taka }}</span>
+          </div>
+          <app-button variant="primary" [loading]="saving()" (clicked)="saveCase()">
+            <lucide-icon [img]="SaveIcon" [size]="16"></lucide-icon>
+            Save
+          </app-button>
+        </div>
+      </div>
+    }
+  }
+</div>

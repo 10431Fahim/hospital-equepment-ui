@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/profit-by/profit-by.component.ts"],
+  "sourcesContent": ["\n    .report-filter-slot {\n      width: 170px;\n      flex: 0 0 auto;\n    }\n\n    .pb-warning {\n      padding: 10px 14px;\n      background-color: var(--color-surface);\n      border: var(--border-width) solid var(--color-warning);\n      border-radius: var(--radius-sm);\n      color: var(--color-ink);\n      font-size: 13px;\n    }\n\n    .label-cell {\n      display: flex;\n      flex-direction: column;\n      gap: 2px;\n    }\n\n    .label-cell__main {\n      font-weight: 500;\n      color: var(--color-ink);\n    }\n\n    .label-cell__sub {\n      font-size: 12px;\n      color: var(--color-muted);\n    }\n\n    .profit-val,\n    .margin-val {\n      font-variant-numeric: tabular-nums;\n      font-weight: 500;\n      color: var(--color-ink);\n    }\n\n    .profit-val--negative {\n      color: var(--color-danger);\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,SAAA;AACA,QAAA,EAAA,EAAA;;AAGF,CAAA;AACE,WAAA,KAAA;AACA,oBAAA,IAAA;AACA,UAAA,IAAA,gBAAA,MAAA,IAAA;AACA,iBAAA,IAAA;AACA,SAAA,IAAA;AACA,aAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,aAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AAAA,CAAA;AAEE,wBAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,SAAA,IAAA;;",
+  "names": []
+}

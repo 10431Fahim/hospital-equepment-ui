@@ -1,0 +1,182 @@
+<div class="hospital-form-dialog">
+  <div class="hospital-form-dialog__header">
+    <h2 class="hospital-form-dialog__title">
+      {{ isEditMode ? 'Edit hospital' : 'Add hospital' }}
+    </h2>
+    <p class="hospital-form-dialog__subtitle">
+      {{
+        isEditMode
+          ? 'Update hospital contact details, default charge rule, and opening balance.'
+          : 'Add a hospital with its default charge rule and opening balance.'
+      }}
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="hospital-form" novalidate>
+    <section class="hospital-form__section">
+      <h3 class="hospital-form__section-title">Basic details</h3>
+      <div class="hospital-form__grid">
+        <app-input
+          label="Hospital name"
+          placeholder="e.g. Green Life Hospital"
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        <app-input
+          label="Short name"
+          placeholder="e.g. Green Life"
+          [error]="getError('shortName')"
+          formControlName="shortName"
+        />
+
+        <app-input
+          label="Phone number"
+          type="tel"
+          placeholder="01XXXXXXXXX"
+          [error]="getError('phone')"
+          formControlName="phone"
+        />
+
+        <app-input
+          label="Contact person"
+          placeholder="e.g. Md. Karim"
+          [error]="getError('contactPerson')"
+          formControlName="contactPerson"
+        />
+      </div>
+
+      <app-input
+        label="Address"
+        placeholder="Street, area, city"
+        [error]="getError('address')"
+        formControlName="address"
+      />
+    </section>
+
+    <section class="hospital-form__section">
+      <h3 class="hospital-form__section-title">Default charge rule and pay</h3>
+      <div class="hospital-form__grid">
+        <app-select
+          label="Default hospital charge rule"
+          placeholder="Select rule type"
+          [required]="true"
+          [options]="chargeTypeOptions"
+          [error]="getError('defaultChargeType')"
+          formControlName="defaultChargeType"
+        />
+
+        <app-input
+          [label]="isPercentCharge ? 'Charge percentage (%)' : 'Fixed charge amount (৳)'"
+          type="number"
+          align="right"
+          [min]="0"
+          [max]="isPercentCharge ? 100 : undefined"
+          [step]="isPercentCharge ? 0.5 : 1"
+          [required]="true"
+          [helperText]="
+            isPercentCharge
+              ? 'Applied to gross case amount (e.g. 5%).'
+              : 'Fixed Taka deducted per case (whole numbers).'
+          "
+          [error]="getError('defaultChargeValue')"
+          formControlName="defaultChargeValue"
+        />
+      </div>
+
+      <div class="hospital-form__special-row">
+        <label class="hospital-form__switch">
+          <input type="checkbox" formControlName="hasSpecialDiscount" />
+          <span>Apply special discount after hospital charge</span>
+        </label>
+
+        @if (hasSpecialDiscount) {
+          <div class="hospital-form__special-input">
+            <app-input
+              label="Special discount (%)"
+              type="number"
+              align="right"
+              [min]="0"
+              [max]="100"
+              [step]="0.5"
+              [required]="true"
+              helperText="Calculated on (gross − hospital charge), e.g. 3%."
+              [error]="getError('specialDiscountPercent')"
+              formControlName="specialDiscountPercent"
+            />
+          </div>
+        }
+      </div>
+
+      <div class="hospital-form__grid">
+        <app-input
+          label="Default doctor pay (৳)"
+          type="number"
+          align="right"
+          [min]="0"
+          [step]="1"
+          helperText="Optional default amount per case (whole Taka)."
+          [error]="getError('defaultDoctorPay')"
+          formControlName="defaultDoctorPay"
+        />
+
+        <app-input
+          label="Default technician pay (৳)"
+          type="number"
+          align="right"
+          [min]="0"
+          [step]="1"
+          helperText="Optional default amount per case (whole Taka)."
+          [error]="getError('defaultTechnicianPay')"
+          formControlName="defaultTechnicianPay"
+        />
+      </div>
+    </section>
+
+    <section class="hospital-form__section">
+      <h3 class="hospital-form__section-title">Opening balance and note</h3>
+      <div class="hospital-form__grid">
+        <app-input
+          label="Opening balance (৳)"
+          type="number"
+          align="right"
+          [step]="1"
+          helperText="What the hospital owes at start (whole Taka)."
+          [error]="getError('openingBalance')"
+          formControlName="openingBalance"
+        />
+
+        <app-input
+          label="Note"
+          placeholder="Optional remarks"
+          [error]="getError('note')"
+          formControlName="note"
+        />
+      </div>
+    </section>
+
+    @if (isEditMode) {
+      <div class="hospital-form__checks">
+        <label class="hospital-form__checkbox">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Active hospital (available in case entry)</span>
+        </label>
+      </div>
+    }
+
+    <div class="hospital-form-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Create hospital' }}
+      </app-button>
+    </div>
+  </form>
+</div>

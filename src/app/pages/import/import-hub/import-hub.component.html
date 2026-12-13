@@ -1,0 +1,35 @@
+<div class="import-hub">
+  <app-page-header
+    title="Import existing data"
+    subtitle="Upload Excel workbooks (.xlsx) to import sales sheets, opening balances, or opening stock."
+  />
+
+  <div class="import-hub__grid">
+    @for (card of cards; track card.type) {
+      <section class="import-card">
+        <div class="import-card__body">
+          <h2 class="import-card__title">{{ card.title }}</h2>
+          <p class="import-card__desc">{{ card.description }}</p>
+          <p class="import-card__details">{{ card.details }}</p>
+        </div>
+
+        <div class="import-card__actions">
+          <app-button variant="primary" (clicked)="startImport(card.type)">
+            <lucide-icon [img]="UploadIcon" [size]="15" />
+            <span>Start import</span>
+          </app-button>
+
+          <app-button
+            variant="secondary"
+            [loading]="downloadingType() === card.type"
+            [disabled]="downloadingType() !== null && downloadingType() !== card.type"
+            (clicked)="downloadTemplate(card.type)"
+          >
+            <lucide-icon [img]="DownloadIcon" [size]="15" />
+            <span>Download template</span>
+          </app-button>
+        </div>
+      </section>
+    }
+  </div>
+</div>

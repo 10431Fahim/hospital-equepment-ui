@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/doctor-commission/doctor-commission.component.ts"],
+  "sourcesContent": ["\n    .rank-badge {\n      font-weight: 600;\n      color: var(--color-accent);\n      font-variant-numeric: tabular-nums;\n    }\n\n    .doctor-cell {\n      display: flex;\n      flex-direction: column;\n      gap: 2px;\n    }\n\n    .doctor-cell__name {\n      font-weight: 500;\n      color: var(--color-ink);\n    }\n\n    .doctor-cell__sub {\n      font-size: 12px;\n      color: var(--color-muted);\n    }\n\n    .text-danger {\n      color: var(--color-danger);\n      font-weight: 500;\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,eAAA;AACA,SAAA,IAAA;AACA,wBAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,aAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,SAAA,IAAA;AACA,eAAA;;",
+  "names": []
+}

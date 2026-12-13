@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/account-balances/account-balances.component.ts"],
+  "sourcesContent": ["\n    .ab-links {\n      display: flex;\n      flex-wrap: wrap;\n      align-items: center;\n      gap: 12px;\n      font-size: 13px;\n    }\n\n    .ab-links__label {\n      color: var(--color-muted);\n      font-weight: 500;\n    }\n\n    .ab-link {\n      color: var(--color-accent);\n      text-decoration: none;\n      font-weight: 500;\n    }\n\n    .ab-link:hover {\n      text-decoration: underline;\n    }\n\n    .acc-cell {\n      display: flex;\n      flex-direction: column;\n      gap: 2px;\n    }\n\n    .acc-cell__name {\n      font-weight: 500;\n      color: var(--color-ink);\n    }\n\n    .acc-cell__sub {\n      font-size: 12px;\n      color: var(--color-muted);\n    }\n\n    .balance-val {\n      font-variant-numeric: tabular-nums;\n      font-weight: 600;\n      color: var(--color-ink);\n    }\n\n    .balance-val--negative {\n      color: var(--color-danger);\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,WAAA;AACA,aAAA;AACA,eAAA;AACA,OAAA;AACA,aAAA;;AAGF,CAAA;AACE,SAAA,IAAA;AACA,eAAA;;AAGF,CAAA;AACE,SAAA,IAAA;AACA,mBAAA;AACA,eAAA;;AAGF,CANA,OAMA;AACE,mBAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,aAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,wBAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,SAAA,IAAA;;",
+  "names": []
+}

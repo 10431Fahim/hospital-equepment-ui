@@ -1,0 +1,171 @@
+<div class="pr-form-page">
+  <app-page-header
+    [title]="
+      isEditMode()
+        ? 'Edit ' + (existingReceipt()?.receiptNo || 'purchase receipt')
+        : 'New purchase receipt'
+    "
+    [subtitle]="
+      isEditMode()
+        ? 'Update invoice details, attachments, or extra costs'
+        : 'Record received stock by lot, extra costs, and supplier invoice'
+    "
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      <span>Back</span>
+    </app-button>
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="pr-card">
+      <p class="pr-loading">Loading purchase receipt form...</p>
+    </div>
+  } @else {
+    <form class="pr-form" [formGroup]="form" (ngSubmit)="save()">
+      <section class="pr-card">
+        <h2 class="pr-card__title">Receipt &amp; invoice details</h2>
+        <div class="pr-header-grid">
+          <app-select
+            label="Supplier"
+            placeholder="Select supplier"
+            formControlName="supplier"
+            [options]="supplierOptions()"
+            [required]="true"
+            [disabled]="isEditMode()"
+            [error]="headerError('supplier')"
+            (valueChange)="onSupplierChange()"
+          ></app-select>
+
+          <app-input
+            label="Supplier invoice no."
+            type="text"
+            placeholder="e.g. INV-2026-041"
+            formControlName="supplierInvoiceNo"
+            [required]="true"
+            [error]="headerError('supplierInvoiceNo')"
+          ></app-input>
+
+          <app-date-input
+            label="Receipt date"
+            formControlName="date"
+            [required]="true"
+            [error]="headerError('date')"
+          ></app-date-input>
+
+          <app-select
+            label="Warehouse"
+            placeholder="Select warehouse"
+            formControlName="warehouse"
+            [options]="warehouseOptions()"
+            [required]="true"
+            [disabled]="isEditMode()"
+            [error]="headerError('warehouse')"
+          ></app-select>
+
+          <app-select
+            label="Purchase order (optional)"
+            placeholder="None — direct receipt"
+            formControlName="purchaseOrder"
+            [options]="purchaseOrderOptions()"
+            [allowEmpty]="true"
+            [disabled]="isEditMode()"
+            (valueChange)="onPurchaseOrderChange($event)"
+          ></app-select>
+
+          <div class="pr-field">
+            <label class="pr-field__label" for="pr-note">Note</label>
+            <input
+              id="pr-note"
+              type="text"
+              class="pr-field__input"
+              placeholder="Optional delivery or batch note"
+              formControlName="note"
+            />
+          </div>
+        </div>
+
+        <div class="pr-attachments">
+          <app-file-upload
+            label="Supplier invoice photo / PDF"
+            hint="Upload invoice scan, PDF, or take a photo on mobile"
+            [multiple]="true"
+            linkedModule="purchase-receipt"
+            [linkedId]="receiptId() || undefined"
+            [existingAttachments]="uploadedAttachments()"
+            (attachmentsChange)="onAttachmentsChange($event)"
+          ></app-file-upload>
+        </div>
+      </section>
+
+      <section class="pr-card">
+        <div class="pr-card__header">
+          <div>
+            <h2 class="pr-card__title">Lots &amp; items</h2>
+            <p class="pr-card__subtitle">
+              Add one line per lot. Leading zeros in lot numbers are preserved.
+            </p>
+          </div>
+        </div>
+
+        <app-lot-line-editor
+          [linesArray]="linesArray"
+          [products]="products()"
+          [canSeeCost]="canSeeCost()"
+          [submitted]="submitted()"
+          [disabled]="isEditMode()"
+          [allocations]="lineAllocations()"
+          (addLineRequested)="addLine()"
+          (duplicateLineRequested)="duplicateLine($event)"
+          (removeLineRequested)="removeLine($event)"
+          (linesChanged)="bumpSummary()"
+        ></app-lot-line-editor>
+      </section>
+
+      <app-extra-cost-editor
+        [parentForm]="form"
+        [submitted]="submitted()"
+        (changed)="bumpSummary()"
+      ></app-extra-cost-editor>
+
+      <section class="pr-summary">
+        <div class="pr-summary__item">
+          <span class="pr-summary__label">Lot lines</span>
+          <span class="pr-summary__value num">{{ linesArray.length }}</span>
+        </div>
+        <div class="pr-summary__item">
+          <span class="pr-summary__label">Total quantity</span>
+          <span class="pr-summary__value num">{{ totalQuantity() }}</span>
+        </div>
+        @if (canSeeCost()) {
+          <div class="pr-summary__item">
+            <span class="pr-summary__label">Invoice total</span>
+            <span class="pr-summary__value num">{{ invoiceTotal() | taka }}</span>
+          </div>
+          <div class="pr-summary__item">
+            <span class="pr-summary__label">Extra costs</span>
+            <span class="pr-summary__value num">{{ extraCostTotal() | taka }}</span>
+          </div>
+          <div class="pr-summary__item">
+            <span class="pr-summary__label">Payable to supplier</span>
+            <span class="pr-summary__value num">{{
+              payableToSupplier() | taka
+            }}</span>
+          </div>
+        }
+      </section>
+
+      <div class="pr-actions">
+        <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+        @if (canSave()) {
+          <app-button type="submit" variant="primary" [loading]="saving()">
+            <lucide-icon [img]="SaveIcon" [size]="16"></lucide-icon>
+            <span>{{
+              isEditMode() ? 'Save changes' : 'Save purchase receipt'
+            }}</span>
+          </app-button>
+        }
+      </div>
+    </form>
+  }
+</div>

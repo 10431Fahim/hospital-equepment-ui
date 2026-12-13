@@ -1,0 +1,115 @@
+@use '@angular/material' as mat;
+@use './typography' as typo;
+
+@include mat.core();
+
+// Single accent palette (#1F5F5B) and danger/warn palette (#B03A2E)
+$him-accent-palette: (
+  50: #e4eceb,
+  100: #bcd0ce,
+  200: #90b1ae,
+  300: #63928e,
+  400: #427b76,
+  500: #1F5F5B,
+  600: #184B48,
+  700: #143f3c,
+  800: #103431,
+  900: #09211f,
+  contrast: (
+    50: #1E2A32,
+    100: #1E2A32,
+    200: #1E2A32,
+    300: #FFFFFF,
+    400: #FFFFFF,
+    500: #FFFFFF,
+    600: #FFFFFF,
+    700: #FFFFFF,
+    800: #FFFFFF,
+    900: #FFFFFF,
+  )
+);
+
+$him-danger-palette: (
+  50: #f7e7e5,
+  100: #ecc3bf,
+  200: #df9b94,
+  300: #d27369,
+  400: #c85549,
+  500: #B03A2E,
+  600: #9d3328,
+  700: #872b21,
+  800: #72231b,
+  900: #511610,
+  contrast: (
+    50: #1E2A32,
+    100: #1E2A32,
+    200: #1E2A32,
+    300: #FFFFFF,
+    400: #FFFFFF,
+    500: #FFFFFF,
+    600: #FFFFFF,
+    700: #FFFFFF,
+    800: #FFFFFF,
+    900: #FFFFFF,
+  )
+);
+
+$him-primary: mat.m2-define-palette($him-accent-palette, 500, 300, 600);
+$him-accent: mat.m2-define-palette($him-accent-palette, 500, 300, 600);
+$him-warn: mat.m2-define-palette($him-danger-palette, 500, 300, 700);
+
+$him-typography: mat.m2-define-typography-config(
+  $font-family: typo.$font-family-base,
+);
+
+$him-theme: mat.m2-define-light-theme((
+  color: (
+    primary: $him-primary,
+    accent: $him-accent,
+    warn: $him-warn,
+  ),
+  typography: $him-typography,
+  density: -2,
+));
+
+@include mat.all-component-themes($him-theme);
+
+// Flat 4px radius controls, 1px borders, and subtle popover shadow only
+:root {
+  --mdc-filled-button-container-shape: 4px;
+  --mdc-outlined-button-container-shape: 4px;
+  --mdc-text-button-container-shape: 4px;
+  --mdc-outlined-text-field-container-shape: 4px;
+  --mdc-outlined-text-field-outline-color: var(--color-border);
+  --mdc-outlined-text-field-focus-outline-color: var(--color-accent);
+  --mdc-dialog-container-shape: 4px;
+  --mdc-elevated-card-container-shape: 4px;
+  --mdc-elevated-card-container-elevation: none;
+  --mat-menu-container-shape: 4px;
+}
+
+.mat-mdc-menu-panel,
+.mat-mdc-dialog-surface {
+  box-shadow: var(--shadow-popover) !important;
+  border: 1px solid var(--color-border);
+}
+
+.mat-mdc-raised-button,
+.mat-mdc-unelevated-button {
+  box-shadow: none !important;
+}
+
+.ui-toast .mdc-snackbar__surface {
+  background-color: var(--color-ink) !important;
+  color: var(--color-surface) !important;
+  border-radius: var(--radius) !important;
+  box-shadow: var(--shadow-popover) !important;
+}
+
+.ui-toast--success .mdc-snackbar__surface {
+  border-left: 4px solid var(--color-positive);
+}
+
+.ui-toast--error .mdc-snackbar__surface {
+  border-left: 4px solid var(--color-danger);
+}

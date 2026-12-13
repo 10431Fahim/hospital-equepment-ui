@@ -1,0 +1,120 @@
+<div class="report-page">
+  <app-page-header [title]="title" [subtitle]="subtitle">
+    <app-button
+      variant="secondary"
+      size="sm"
+      [disabled]="loading || !exportDescriptor || exportingFormat() === 'pdf'"
+      [loading]="exportingFormat() === 'excel'"
+      (clicked)="exportReport('excel')"
+    >
+      <lucide-icon [img]="ExcelIcon" [size]="15" aria-hidden="true" />
+      <span>Excel</span>
+    </app-button>
+
+    <app-button
+      variant="secondary"
+      size="sm"
+      [disabled]="loading || !exportDescriptor || exportingFormat() === 'excel'"
+      [loading]="exportingFormat() === 'pdf'"
+      (clicked)="exportReport('pdf')"
+    >
+      <lucide-icon [img]="PdfIcon" [size]="15" aria-hidden="true" />
+      <span>PDF</span>
+    </app-button>
+  </app-page-header>
+
+  <section class="report-filters" aria-label="Report filters">
+    <div class="report-presets" role="group" aria-label="Date range presets">
+      @for (preset of presets; track preset.id) {
+        <button
+          type="button"
+          class="report-preset-btn"
+          [class.report-preset-btn--active]="activePreset() === preset.id"
+          (click)="selectPreset(preset.id)"
+        >
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+
+    <div class="report-filter-fields">
+      <div class="report-filter-field report-filter-field--date">
+        <app-date-input
+          label="From"
+          [value]="fromDate()"
+          (valueChange)="onFromDateChange($event)"
+        />
+      </div>
+
+      <div class="report-filter-field report-filter-field--date">
+        <app-date-input
+          label="To"
+          [value]="toDate()"
+          (valueChange)="onToDateChange($event)"
+        />
+      </div>
+
+      <ng-content select="[reportFilters]" />
+
+      @if (showSearch) {
+        <div class="report-filter-field report-filter-field--search">
+          <app-input
+            label="Search"
+            type="search"
+            [placeholder]="searchPlaceholder"
+            [value]="searchText()"
+            (valueChange)="onSearchChange($event)"
+          />
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (totals.length > 0) {
+    <section class="report-totals" aria-label="Report totals">
+      @for (item of totals; track item.label) {
+        <div class="report-total-item">
+          <span class="report-total-item__label">{{ item.label }}</span>
+          <span
+            class="report-total-item__value"
+            [class.report-total-item__value--positive]="item.tone === 'positive'"
+            [class.report-total-item__value--warning]="item.tone === 'warning'"
+            [class.report-total-item__value--danger]="item.tone === 'danger'"
+          >
+            {{ item.value }}
+          </span>
+          @if (item.sublabel) {
+            <span class="report-total-item__sublabel">{{ item.sublabel }}</span>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <ng-content select="[reportExtra]" />
+
+  <section class="report-table">
+    <app-data-table
+      [columns]="columns"
+      [rows]="rows"
+      [loading]="loading"
+      [sortActive]="sortActive"
+      [sortDirection]="sortDirection"
+      [clickable]="clickable"
+      [emptyTitle]="emptyTitle"
+      [emptyMessage]="emptyMessage"
+      [trackByKey]="trackByKey"
+      (sortChange)="onSortChange($event)"
+      (rowClick)="onRowClick($event)"
+    />
+
+    @if (pagination && pagination.totalCount > 0) {
+      <app-pagination
+        [totalCount]="pagination.totalCount"
+        [currentPage]="pagination.page"
+        [pageSize]="pagination.pageSize"
+        (pageChange)="onPageChange($event)"
+      />
+    }
+  </section>
+</div>

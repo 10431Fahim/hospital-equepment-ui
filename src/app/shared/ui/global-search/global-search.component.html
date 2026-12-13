@@ -1,0 +1,70 @@
+<div class="global-search" [class.global-search--open]="isOpen()">
+  <label class="global-search__field" aria-label="Global search">
+    <lucide-icon
+      [img]="searchIcon"
+      [size]="16"
+      [strokeWidth]="1.75"
+      class="global-search__icon"
+    />
+    <input
+      #searchInput
+      type="search"
+      class="global-search__input"
+      placeholder="Search cases, lots, hospitals..."
+      aria-label="Global search"
+      [value]="query()"
+      (input)="onQueryInput($any($event.target).value)"
+      (focus)="onFocus()"
+      (keydown)="onInputKeydown($event)"
+    />
+    @if (!query() && !isFocused()) {
+      <kbd class="global-search__shortcut" aria-hidden="true">/</kbd>
+    }
+  </label>
+
+  @if (isOpen()) {
+    <div
+      class="global-search__dropdown"
+      role="listbox"
+      aria-label="Global search results"
+    >
+      @if (loading()) {
+        <div class="global-search__status">Searching...</div>
+      } @else if (error()) {
+        <div class="global-search__status global-search__status--error">
+          {{ error() }}
+        </div>
+      } @else if (visibleGroups().length === 0) {
+        <div class="global-search__status">
+          No matching records for "{{ query().trim() }}".
+        </div>
+      } @else {
+        <div class="global-search__header">
+          <span>{{ totalCount() }} result{{ totalCount() === 1 ? '' : 's' }}</span>
+          <span class="global-search__hint">Esc to close</span>
+        </div>
+
+        @for (group of visibleGroups(); track group.key) {
+          <div class="global-search__group">
+            <div class="global-search__group-label">{{ group.label }}</div>
+            @for (item of group.items; track item.id) {
+              <button
+                type="button"
+                class="global-search__item"
+                role="option"
+                (click)="openItem(item)"
+              >
+                <span class="global-search__item-title">{{ item.title }}</span>
+                @if (item.subtitle) {
+                  <span class="global-search__item-subtitle">
+                    {{ item.subtitle }}
+                  </span>
+                }
+              </button>
+            }
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

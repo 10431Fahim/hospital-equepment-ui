@@ -1,0 +1,98 @@
+<section class="page">
+  <app-page-header
+    title="Purchase orders"
+    subtitle="Create supplier purchase orders, track receiving status, and cancel open orders"
+  >
+    <ng-container *appCan="['purchaseOrders', 'create']">
+      <app-button variant="primary" (clicked)="openNewOrder()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        New purchase order
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by order no or note"
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No purchase orders found"
+    emptyMessage="No purchase orders match the current filters. Try clearing filters or create a new order."
+  />
+
+  <ng-template #orderNoTpl let-row>
+    <button
+      type="button"
+      class="order-link"
+      (click)="openDetail(row)"
+    >
+      {{ row.orderNo }}
+    </button>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="getStatusTone(row.status)">
+      {{ getStatusLabel(row.status) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="po-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        title="View purchase order"
+        aria-label="View purchase order"
+        (click)="openDetail(row)"
+      >
+        <lucide-icon [img]="EyeIcon" [size]="15" />
+        <span>View</span>
+      </button>
+
+      @if (canEditOrder(row)) {
+        <ng-container *appCan="['purchaseOrders', 'edit']">
+          <button
+            type="button"
+            class="icon-btn"
+            title="Edit purchase order"
+            aria-label="Edit purchase order"
+            (click)="openEdit(row)"
+          >
+            <lucide-icon [img]="PencilIcon" [size]="15" />
+            <span>Edit</span>
+          </button>
+        </ng-container>
+      }
+
+      @if (canCancelOrder(row)) {
+        <ng-container *appCan="['purchaseOrders', 'cancel']">
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger"
+            title="Cancel purchase order"
+            aria-label="Cancel purchase order"
+            (click)="cancelOrder(row)"
+          >
+            <lucide-icon [img]="XCircleIcon" [size]="15" />
+            <span>Cancel</span>
+          </button>
+        </ng-container>
+      }
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

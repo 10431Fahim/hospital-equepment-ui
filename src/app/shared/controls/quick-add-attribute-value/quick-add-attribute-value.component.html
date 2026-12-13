@@ -1,0 +1,29 @@
+<div class="quick-add-attr">
+  <div class="quick-add-attr__row">
+    <input
+      type="text"
+      class="quick-add-attr__input"
+      [class.quick-add-attr__input--error]="!!error()"
+      [placeholder]="resolvedPlaceholder"
+      [disabled]="disabled || saving()"
+      [ngModel]="draftValue()"
+      (ngModelChange)="onValueChange($event)"
+      (keydown.enter)="$event.preventDefault(); submit()"
+      [attr.aria-label]="resolvedPlaceholder"
+    />
+    <app-button
+      variant="primary"
+      size="sm"
+      type="button"
+      [disabled]="disabled || !attributeTypeId"
+      [loading]="saving()"
+      (clicked)="submit()"
+    >
+      <lucide-icon [img]="PlusIcon" [size]="14" />
+      Add value
+    </app-button>
+  </div>
+  @if (error()) {
+    <p class="quick-add-attr__error" role="alert">{{ error() }}</p>
+  }
+</div>

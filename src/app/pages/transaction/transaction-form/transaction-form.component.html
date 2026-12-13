@@ -1,0 +1,168 @@
+<div class="tx-dialog">
+  <div class="tx-dialog__header">
+    <h2 class="tx-dialog__title">Record money movement</h2>
+    <app-tabs
+      [tabs]="tabs"
+      [activeTab]="mode()"
+      (tabChange)="onTabChange($event)"
+    />
+  </div>
+
+  @if (mode() === 'transfer') {
+    <form class="tx-form" [formGroup]="transferForm" (ngSubmit)="submit()">
+      <div class="tx-notice" role="note">
+        Transfer between own accounts — this moves money between your accounts
+        and is <strong>not</strong> counted as income or expense.
+      </div>
+
+      <div class="tx-form__grid">
+        <app-date-input
+          label="Date"
+          [required]="true"
+          formControlName="date"
+          [error]="getTransferError('date')"
+        />
+
+        <app-input
+          label="Amount (৳)"
+          type="number"
+          align="right"
+          step="1"
+          min="1"
+          placeholder="0"
+          [required]="true"
+          formControlName="amount"
+          [error]="getTransferError('amount')"
+        />
+
+        <app-select
+          label="From account"
+          [options]="accountOptions()"
+          [allowEmpty]="false"
+          [required]="true"
+          formControlName="fromAccount"
+          [error]="getTransferError('fromAccount')"
+        />
+
+        <app-select
+          label="To account"
+          [options]="accountOptions()"
+          [allowEmpty]="false"
+          [required]="true"
+          formControlName="toAccount"
+          [error]="getTransferError('toAccount')"
+        />
+
+        <app-select
+          label="Method"
+          [options]="methodOptions"
+          [allowEmpty]="true"
+          placeholder="Select method"
+          formControlName="method"
+          [error]="getTransferError('method')"
+        />
+
+        <app-input
+          label="Reference"
+          placeholder="Cheque no, slip no, or ref"
+          formControlName="reference"
+          [error]="getTransferError('reference')"
+        />
+
+        <div class="tx-form__full">
+          <app-input
+            label="Note"
+            placeholder="Optional note"
+            formControlName="note"
+            [error]="getTransferError('note')"
+          />
+        </div>
+      </div>
+
+      <div class="tx-dialog__actions">
+        <app-button variant="secondary" (clicked)="cancel()">Cancel</app-button>
+        <app-button variant="primary" type="submit" [loading]="saving()">
+          Record transfer
+        </app-button>
+      </div>
+    </form>
+  } @else {
+    <form class="tx-form" [formGroup]="singleForm" (ngSubmit)="submit()">
+      <div class="tx-form__grid">
+        <app-date-input
+          label="Date"
+          [required]="true"
+          formControlName="date"
+          [error]="getSingleError('date')"
+        />
+
+        <app-select
+          label="Account"
+          [options]="accountOptions()"
+          [allowEmpty]="false"
+          [required]="true"
+          formControlName="account"
+          [error]="getSingleError('account')"
+        />
+
+        <app-select
+          [label]="mode() === 'in' ? 'Cash in kind' : 'Cash out kind'"
+          [options]="currentKindOptions"
+          [allowEmpty]="false"
+          [required]="true"
+          formControlName="kind"
+          [error]="getSingleError('kind')"
+        />
+
+        <app-input
+          label="Amount (৳)"
+          type="number"
+          align="right"
+          step="1"
+          min="1"
+          placeholder="0"
+          [required]="true"
+          formControlName="amount"
+          [error]="getSingleError('amount')"
+        />
+
+        <app-select
+          label="Method"
+          [options]="methodOptions"
+          [allowEmpty]="true"
+          placeholder="Select method"
+          formControlName="method"
+          [error]="getSingleError('method')"
+        />
+
+        <app-input
+          label="Reference"
+          placeholder="Invoice, cheque, or receipt no"
+          formControlName="reference"
+          [error]="getSingleError('reference')"
+        />
+
+        <div class="tx-form__full">
+          <app-input
+            label="Note"
+            placeholder="Optional note"
+            formControlName="note"
+            [error]="getSingleError('note')"
+          />
+        </div>
+
+        <label class="tx-checkbox tx-form__full">
+          <input type="checkbox" formControlName="reconciled" />
+          <span>Already matched with bank statement (reconciled)</span>
+        </label>
+      </div>
+
+      <div class="tx-dialog__actions">
+        <app-button variant="secondary" (clicked)="cancel()">Cancel</app-button>
+        <app-button variant="primary" type="submit" [loading]="saving()">
+          {{ mode() === 'in' ? 'Save cash in' : 'Save cash out' }}
+        </app-button>
+      </div>
+    </form>
+  }
+</div>

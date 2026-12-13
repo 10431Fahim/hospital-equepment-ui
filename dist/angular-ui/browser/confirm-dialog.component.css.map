@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/ui/dialog/confirm-dialog.component.ts"],
+  "sourcesContent": ["\n    .ui-dialog {\n      padding: var(--space-5);\n      min-width: 280px;\n      max-width: 440px;\n      background-color: var(--color-surface);\n      color: var(--color-ink);\n    }\n\n    .ui-dialog__title {\n      margin: 0 0 var(--space-2) 0;\n      font-size: 16px;\n      font-weight: 600;\n      color: var(--color-ink);\n    }\n\n    .ui-dialog__message {\n      margin: 0 0 var(--space-5) 0;\n      font-size: var(--font-size-body);\n      color: var(--color-muted);\n      line-height: 1.45;\n    }\n\n    .ui-dialog__actions {\n      display: flex;\n      align-items: center;\n      justify-content: flex-end;\n      gap: var(--space-2);\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,WAAA,IAAA;AACA,aAAA;AACA,aAAA;AACA,oBAAA,IAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,UAAA,EAAA,EAAA,IAAA,WAAA;AACA,aAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,UAAA,EAAA,EAAA,IAAA,WAAA;AACA,aAAA,IAAA;AACA,SAAA,IAAA;AACA,eAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA,IAAA;;",
+  "names": []
+}

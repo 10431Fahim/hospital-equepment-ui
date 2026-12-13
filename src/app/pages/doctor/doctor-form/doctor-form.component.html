@@ -1,0 +1,167 @@
+<div class="doctor-form-dialog">
+  <div class="doctor-form-dialog__header">
+    <h2 class="doctor-form-dialog__title">
+      {{ isEditMode ? 'Edit doctor' : 'Add doctor' }}
+    </h2>
+    <p class="doctor-form-dialog__subtitle">
+      {{
+        isEditMode
+          ? 'Update doctor profile, affiliated hospitals, default commission, and opening balance.'
+          : 'Add a consultant doctor and link the hospitals they work with.'
+      }}
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="doctor-form" novalidate>
+    <section class="doctor-form__section">
+      <h3 class="doctor-form__section-title">Basic details</h3>
+      <div class="doctor-form__grid">
+        <app-select
+          label="Title"
+          placeholder="Select title"
+          [required]="true"
+          [options]="titleOptions"
+          [error]="getError('title')"
+          formControlName="title"
+        />
+
+        <app-input
+          label="Doctor name"
+          placeholder="e.g. A. K. M. Rahman"
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        <app-input
+          label="Speciality"
+          placeholder="e.g. Interventional Cardiologist"
+          [error]="getError('speciality')"
+          formControlName="speciality"
+        />
+
+        <app-input
+          label="Phone number"
+          type="tel"
+          placeholder="01XXXXXXXXX"
+          [error]="getError('phone')"
+          formControlName="phone"
+        />
+      </div>
+    </section>
+
+    <section class="doctor-form__section">
+      <div class="doctor-form__section-head">
+        <label class="doctor-form__field-label">
+          Hospitals
+          <span class="doctor-form__required" aria-hidden="true">*</span>
+        </label>
+        <span class="doctor-form__selected-count">
+          {{ selectedHospitalIds.length }} selected
+        </span>
+      </div>
+
+      <div
+        class="doctor-form__multi-select"
+        [class.doctor-form__multi-select--error]="!!getError('hospitals')"
+      >
+        <input
+          type="search"
+          class="doctor-form__multi-search"
+          placeholder="Filter hospitals..."
+          [value]="hospitalSearch()"
+          (input)="onHospitalSearch($event)"
+        />
+
+        <div class="doctor-form__multi-list">
+          @if (loadingHospitals()) {
+            <p class="doctor-form__multi-empty">Loading hospitals...</p>
+          } @else if (filteredHospitals().length === 0) {
+            <p class="doctor-form__multi-empty">No matching hospitals found.</p>
+          } @else {
+            @for (hospital of filteredHospitals(); track hospital._id) {
+              <label class="doctor-form__multi-option">
+                <input
+                  type="checkbox"
+                  [checked]="isHospitalSelected(hospital._id)"
+                  (change)="toggleHospital(hospital._id)"
+                />
+                <span>
+                  {{ hospital.name }}
+                  @if (hospital.shortName) {
+                    <span class="doctor-form__hospital-short">({{ hospital.shortName }})</span>
+                  }
+                  @if (!hospital.isActive) {
+                    <span class="doctor-form__hospital-inactive">Inactive</span>
+                  }
+                </span>
+              </label>
+            }
+          }
+        </div>
+      </div>
+
+      @if (getError('hospitals')) {
+        <p class="doctor-form__error" role="alert">{{ getError('hospitals') }}</p>
+      } @else {
+        <p class="doctor-form__helper">Select all hospitals where this doctor performs cases.</p>
+      }
+    </section>
+
+    <section class="doctor-form__section">
+      <h3 class="doctor-form__section-title">Commission, opening balance, and note</h3>
+      <div class="doctor-form__grid">
+        <app-input
+          label="Default commission (৳)"
+          type="number"
+          align="right"
+          [min]="0"
+          [step]="1"
+          helperText="Optional default amount per case (whole Taka)."
+          [error]="getError('defaultCommission')"
+          formControlName="defaultCommission"
+        />
+
+        <app-input
+          label="Opening balance (৳)"
+          type="number"
+          align="right"
+          [step]="1"
+          helperText="Payable balance at start (whole Taka)."
+          [error]="getError('openingBalance')"
+          formControlName="openingBalance"
+        />
+      </div>
+
+      <app-input
+        label="Note"
+        placeholder="Optional remarks"
+        [error]="getError('note')"
+        formControlName="note"
+      />
+    </section>
+
+    @if (isEditMode) {
+      <div class="doctor-form__checks">
+        <label class="doctor-form__checkbox">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Active doctor (available in case entry)</span>
+        </label>
+      </div>
+    }
+
+    <div class="doctor-form-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Create doctor' }}
+      </app-button>
+    </div>
+  </form>
+</div>

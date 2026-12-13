@@ -1,0 +1,69 @@
+<div class="barcode-scanner">
+  <div class="barcode-scanner__header">
+    <div class="barcode-scanner__title-wrap">
+      <lucide-icon [img]="QrCodeIcon" [size]="18"></lucide-icon>
+      <span class="barcode-scanner__title">{{ title }}</span>
+      @if (engineLabel()) {
+        <span class="barcode-scanner__engine">{{ engineLabel() }}</span>
+      }
+    </div>
+    <button
+      type="button"
+      class="barcode-scanner__close"
+      aria-label="Close scanner"
+      (click)="close()"
+    >
+      <lucide-icon [img]="XIcon" [size]="18"></lucide-icon>
+    </button>
+  </div>
+
+  <div class="barcode-scanner__viewport">
+    <video
+      #videoEl
+      class="barcode-scanner__video"
+      autoplay
+      playsinline
+      muted
+    ></video>
+
+    @if (scanning()) {
+      <div class="barcode-scanner__reticle" aria-hidden="true"></div>
+    } @else if (!errorMessage()) {
+      <div class="barcode-scanner__placeholder">
+        <lucide-icon [img]="CameraIcon" [size]="28"></lucide-icon>
+        <span>Camera paused</span>
+        <app-button variant="secondary" size="sm" (clicked)="startCamera()">
+          Start camera
+        </app-button>
+      </div>
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <div class="barcode-scanner__error">
+      <lucide-icon [img]="CameraOffIcon" [size]="16"></lucide-icon>
+      <span>{{ errorMessage() }}</span>
+    </div>
+  }
+
+  <form class="barcode-scanner__manual" (ngSubmit)="submitManualCode()">
+    <input
+      type="text"
+      class="barcode-scanner__input"
+      name="manualCode"
+      [(ngModel)]="manualCode"
+      placeholder="Or type / scan barcode with USB scanner..."
+      autocomplete="off"
+    />
+    <app-button variant="primary" size="sm" type="submit">
+      <lucide-icon [img]="SearchIcon" [size]="15"></lucide-icon>
+      <span>Find lot</span>
+    </app-button>
+    @if (!scanning() && !errorMessage()) {
+      <app-button variant="secondary" size="sm" (clicked)="startCamera()">
+        <lucide-icon [img]="CameraIcon" [size]="15"></lucide-icon>
+        <span>Camera</span>
+      </app-button>
+    }
+  </form>
+</div>

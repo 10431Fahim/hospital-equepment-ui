@@ -1,0 +1,61 @@
+<div class="stock-count-list-page">
+  <app-page-header
+    title="Physical stock count"
+    subtitle="Count warehouse lots, review differences, and post adjustments"
+  >
+    <app-button variant="secondary" (clicked)="openLotLabels()">
+      <lucide-icon [img]="QrCodeIcon" [size]="16"></lucide-icon>
+      <span>Lot labels</span>
+    </app-button>
+    <app-button
+      *appCan="['stock', 'create']"
+      variant="primary"
+      (clicked)="openStartCount()"
+    >
+      <lucide-icon [img]="PlusIcon" [size]="16"></lucide-icon>
+      <span>Start count</span>
+    </app-button>
+  </app-page-header>
+
+  <app-filter-row
+    searchPlaceholder="Search count no, note..."
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  ></app-filter-row>
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    [clickableRows]="true"
+    emptyTitle="No stock counts yet"
+    emptyMessage="Start a physical stock count for a warehouse to begin counting lots."
+    (rowClick)="openDetail($event)"
+  ></app-data-table>
+
+  <app-pagination
+    [totalCount]="totalCount()"
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPageChange($event)"
+  ></app-pagination>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="getStatusTone(row.status)">
+      {{ getStatusLabel(row.status) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <app-button
+      variant="ghost"
+      size="sm"
+      title="Open stock count"
+      (clicked)="openDetail(row); $event.stopPropagation()"
+    >
+      <lucide-icon [img]="EyeIcon" [size]="15"></lucide-icon>
+      <span>Open</span>
+    </app-button>
+  </ng-template>
+</div>

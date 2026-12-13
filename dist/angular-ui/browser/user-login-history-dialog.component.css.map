@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/user/user-login-history-dialog/user-login-history-dialog.component.ts"],
+  "sourcesContent": ["\n    .history-dialog {\n      padding: var(--space-5);\n      background-color: var(--color-surface);\n      color: var(--color-ink);\n      min-width: 300px;\n      width: 100%;\n    }\n\n    .history-dialog__header {\n      display: flex;\n      align-items: flex-start;\n      justify-content: space-between;\n      gap: var(--space-3);\n      margin-bottom: var(--space-4);\n    }\n\n    .history-dialog__title {\n      margin: 0;\n      font-size: 16px;\n      font-weight: 600;\n      color: var(--color-ink);\n    }\n\n    .history-dialog__subtitle {\n      margin: var(--space-1) 0 0;\n      font-size: 13px;\n      color: var(--color-muted);\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,WAAA,IAAA;AACA,oBAAA,IAAA;AACA,SAAA,IAAA;AACA,aAAA;AACA,SAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA,IAAA;AACA,iBAAA,IAAA;;AAGF,CAAA;AACE,UAAA;AACA,aAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,UAAA,IAAA,WAAA,EAAA;AACA,aAAA;AACA,SAAA,IAAA;;",
+  "names": []
+}

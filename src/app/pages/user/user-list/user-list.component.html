@@ -1,0 +1,106 @@
+<section class="page">
+  <app-page-header
+    title="Users"
+    subtitle="Manage user accounts, roles, password resets, and login history"
+  >
+    <a routerLink="/setup/permissions" class="page__link-btn">
+      <app-button variant="secondary">
+        <lucide-icon [img]="ShieldCheckIcon" [size]="16" />
+        Permission matrix
+      </app-button>
+    </a>
+
+    <ng-container *appCan="['users', 'create']">
+      <app-button variant="primary" (clicked)="openAddUser()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add user
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by name, email, or phone"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No users found"
+    emptyMessage="No users match the current filter. Try clearing filters or add a new user."
+  />
+
+  <ng-template #roleTpl let-row>
+    <app-badge [tone]="roleTone(row.role)">
+      {{ roleLabel(row.role) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="user-actions">
+      <ng-container *appCan="['users', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit user"
+          aria-label="Edit user"
+          (click)="openEditUser(row)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate user' : 'Activate user'"
+          (click)="toggleUserActive(row)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? UserXIcon : UserCheckIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          title="Reset password"
+          (click)="openResetPassword(row)"
+        >
+          <lucide-icon [img]="KeyRoundIcon" [size]="15" />
+          <span>Reset password</span>
+        </button>
+      </ng-container>
+
+      <button
+        type="button"
+        class="icon-btn"
+        title="Login history"
+        (click)="openLoginHistory(row)"
+      >
+        <lucide-icon [img]="HistoryIcon" [size]="15" />
+        <span>History</span>
+      </button>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

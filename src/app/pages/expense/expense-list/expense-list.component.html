@@ -1,0 +1,124 @@
+<div class="expense-list-page">
+  <app-page-header
+    title="Expenses"
+    subtitle="Track daily expenses, categories, monthly budgets, and recurring reminders"
+  >
+    <ng-container *appCan="'expenses:create'">
+      <app-button variant="primary" (clicked)="openNew()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        <span>New expense</span>
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-expense-nav active="expenses" />
+
+  @if (dueReminderCount() > 0) {
+    <div class="reminder-banner" role="status">
+      <div class="reminder-banner__info">
+        <lucide-icon [img]="BellRingIcon" [size]="16" />
+        <span>
+          <strong>{{ dueReminderCount() }}</strong>
+          recurring expense{{ dueReminderCount() === 1 ? '' : 's' }} pending
+          confirmation for this month. Nothing is paid automatically.
+        </span>
+      </div>
+      <app-button variant="secondary" size="sm" (clicked)="openRecurring()">
+        Review reminders
+      </app-button>
+    </div>
+  }
+
+  <div class="summary-strip">
+    <div class="summary-card">
+      <span class="summary-card__label">Matching expenses</span>
+      <span class="summary-card__value tabular">{{ totalItems() }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="summary-card__label">Posted total (this page)</span>
+      <span class="summary-card__value tabular">
+        {{ postedPageTotal() | taka }}
+      </span>
+    </div>
+  </div>
+
+  <section class="surface-card">
+    <app-filter-row
+      [showSearch]="true"
+      searchPlaceholder="Search expense no, paid to, note..."
+      [showDateRange]="true"
+      [selects]="filterSelects()"
+      (filtersChange)="onFiltersChange($event)"
+    />
+
+    <app-data-table
+      [columns]="columns()"
+      [rows]="rows()"
+      [loading]="loading()"
+      emptyTitle="No expenses recorded"
+      emptyMessage="Record an expense to automatically post a cash-out transaction."
+    />
+
+    <app-pagination
+      [totalCount]="totalItems()"
+      [currentPage]="currentPage()"
+      [pageSize]="pageSize()"
+      (pageChange)="onPageChange($event)"
+    />
+  </section>
+</div>
+
+<ng-template #categoryTpl let-row>
+  <div class="cat-cell">
+    <span class="cat-cell__main">{{ getCategoryName(row.category) }}</span>
+    @if (row.subCategory) {
+      <span class="cat-cell__sub">{{ getCategoryName(row.subCategory) }}</span>
+    }
+  </div>
+</ng-template>
+
+<ng-template #detailTpl let-row>
+  <div class="detail-cell">
+    <span class="detail-cell__main">{{ row.paidTo || '—' }}</span>
+    @if (row.note) {
+      <span class="detail-cell__sub">{{ row.note }}</span>
+    }
+    @if (row.attachments?.length) {
+      <a
+        class="detail-cell__receipt"
+        [href]="row.attachments[0]"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <lucide-icon [img]="PaperclipIcon" [size]="12" />
+        <span>Receipt ({{ row.attachments.length }})</span>
+      </a>
+    }
+  </div>
+</ng-template>
+
+<ng-template #amountTpl let-row>
+  <span class="tabular amount-text">{{ row.amount | taka }}</span>
+</ng-template>
+
+<ng-template #statusTpl let-row>
+  <app-badge [tone]="getExpenseStatusTone(row.status)">
+    {{ getExpenseStatusLabel(row.status) }}
+  </app-badge>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  @if (row.status === 'posted' && canCancel()) {
+    <app-button
+      variant="ghost"
+      size="sm"
+      title="Cancel expense"
+      (clicked)="cancelExpense(row)"
+    >
+      <lucide-icon [img]="XCircleIcon" [size]="15" />
+      <span>Cancel</span>
+    </app-button>
+  } @else {
+    <span class="muted">—</span>
+  }
+</ng-template>

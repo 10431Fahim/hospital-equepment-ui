@@ -1,0 +1,172 @@
+<div class="settlement-detail-page">
+  <app-page-header
+    [title]="
+      settlement()
+        ? 'Settlement ' + getSettlementNo(settlement()!)
+        : 'Settlement'
+    "
+    [subtitle]="
+      settlement()
+        ? getSettlementTypeLabel(settlement()!) +
+          ' — ' +
+          getSettlementPartyName(settlement()!)
+        : ''
+    "
+  >
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back</span>
+    </app-button>
+
+    @if (canCancel()) {
+      <ng-container *appCan="'collectionsPayments:cancel'">
+        <app-button variant="danger" (clicked)="cancelSettlement()">
+          <lucide-icon [img]="XCircleIcon" [size]="16" />
+          <span>Cancel settlement</span>
+        </app-button>
+      </ng-container>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="surface-card loading-box">Loading settlement details...</div>
+  } @else if (settlement(); as item) {
+    @if (item.status === 'cancelled') {
+      <div class="cancel-banner">
+        <strong>Settlement cancelled</strong>
+        @if (item.cancelReason) {
+          <span>— {{ item.cancelReason }}</span>
+        }
+        @if (item.cancelledAt) {
+          <span class="cancel-banner__date">
+            ({{ item.cancelledAt | dateDmy }})
+          </span>
+        }
+      </div>
+    }
+
+    <div class="detail-grid">
+      <section class="surface-card">
+        <div class="card-header">
+          <h2 class="card-title">Settlement details</h2>
+          <app-badge [tone]="getSettlementStatusTone(item.status)">
+            {{ getSettlementStatusLabel(item.status) }}
+          </app-badge>
+        </div>
+
+        <dl class="meta-grid">
+          <div class="meta-item">
+            <dt>Voucher no</dt>
+            <dd class="tabular">{{ getSettlementNo(item) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Date</dt>
+            <dd>{{ item.date | dateDmy }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Type</dt>
+            <dd>{{ getSettlementTypeLabel(item) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>{{ partyTypeLabel(item) }}</dt>
+            <dd>{{ getSettlementPartyName(item) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Account</dt>
+            <dd>{{ getSettlementAccountName(item) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Method</dt>
+            <dd>{{ item.method || '—' }}</dd>
+          </div>
+          @if (item.reference) {
+            <div class="meta-item">
+              <dt>Reference</dt>
+              <dd>{{ item.reference }}</dd>
+            </div>
+          }
+          @if (item.note) {
+            <div class="meta-item meta-item--full">
+              <dt>Note</dt>
+              <dd>{{ item.note }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="surface-card">
+        <div class="card-header">
+          <h2 class="card-title">Amount summary</h2>
+        </div>
+
+        <dl class="money-rows">
+          <div class="money-row">
+            <dt>Total amount</dt>
+            <dd class="tabular">{{ item.amount | taka }}</dd>
+          </div>
+          <div class="money-row">
+            <dt>Allocated to documents</dt>
+            <dd class="tabular">{{ allocatedTotal() | taka }}</dd>
+          </div>
+          <div class="money-row money-row--total">
+            <dt>Kept as advance</dt>
+            <dd class="tabular">{{ advanceAmount() | taka }}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section class="surface-card">
+      <div class="card-header">
+        <h2 class="card-title">
+          Document allocations ({{ item.allocations?.length ?? 0 }})
+        </h2>
+      </div>
+
+      @if (!item.allocations?.length) {
+        <p class="empty-note">
+          No document allocations. Full amount was kept as advance.
+        </p>
+      } @else {
+        <div class="table-scroll">
+          <table class="detail-table">
+            <thead>
+              <tr>
+                <th>Document no</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th class="num">Allocated</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (alloc of item.allocations; track alloc.documentId) {
+                <tr>
+                  <td class="tabular">
+                    @if (canOpenDocument(alloc)) {
+                      <button
+                        type="button"
+                        class="link-btn"
+                        (click)="openDocument(alloc)"
+                      >
+                        {{ alloc.documentNo || alloc.documentId }}
+                      </button>
+                    } @else {
+                      <span>{{ alloc.documentNo || alloc.documentId }}</span>
+                    }
+                  </td>
+                  <td>{{ docTypeLabel(alloc) }}</td>
+                  <td>
+                    {{ alloc.date ? (alloc.date | dateDmy) : '—' }}
+                  </td>
+                  <td class="num tabular">
+                    <strong>{{ alloc.allocatedAmount | taka }}</strong>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

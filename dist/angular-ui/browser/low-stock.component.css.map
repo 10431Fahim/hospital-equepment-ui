@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/low-stock/low-stock.component.ts"],
+  "sourcesContent": ["\n    .report-filter-slot {\n      width: 195px;\n      flex: 0 0 auto;\n    }\n\n    .report-filter-slot--sm {\n      width: 175px;\n    }\n\n    @media (max-width: 767px) {\n      .report-filter-slot,\n      .report-filter-slot--sm {\n        width: 100%;\n      }\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,SAAA;AACA,QAAA,EAAA,EAAA;;AAGF,CAAA;AACE,SAAA;;AAGF,QAAA,WAAA;AACE,GAVF;EAUE,CALF;AAOI,WAAA;;;",
+  "names": []
+}

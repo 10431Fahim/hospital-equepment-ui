@@ -1,0 +1,185 @@
+<div class="a4-print-page">
+  <div class="print-toolbar no-print">
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back to case</span>
+    </app-button>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer;">
+        <input
+          type="checkbox"
+          [(ngModel)]="showPrices"
+          (ngModelChange)="onTogglePrices()"
+        />
+        <span>Include prices</span>
+      </label>
+      <app-button variant="primary" [disabled]="!doc()" (clicked)="print()">
+        <lucide-icon [img]="PrinterIcon" [size]="16" />
+        <span>Print A4 challan</span>
+      </app-button>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="a4-sheet">Loading delivery challan...</div>
+  } @else if (doc(); as d) {
+    <article class="a4-sheet">
+      <header class="a4-sheet__header">
+        <div class="a4-sheet__brand">
+          @if (d.company.logoUrl) {
+            <img
+              [src]="d.company.logoUrl"
+              [alt]="d.company.name"
+              class="a4-sheet__logo"
+            />
+          }
+          <div>
+            <h1 class="a4-sheet__company">{{ d.company.name }}</h1>
+            @if (d.company.address) {
+              <p class="a4-sheet__meta">{{ d.company.address }}</p>
+            }
+            @if (d.company.phone || d.company.email) {
+              <p class="a4-sheet__meta">
+                {{ d.company.phone }}
+                @if (d.company.phone && d.company.email) { · }
+                {{ d.company.email }}
+              </p>
+            }
+          </div>
+        </div>
+        <div class="a4-sheet__doc-box">
+          <div class="a4-sheet__doc-title">DELIVERY CHALLAN</div>
+          <div class="a4-sheet__doc-row">
+            <span>Challan No:</span>
+            <strong class="tabular">{{ d.docNo }}</strong>
+          </div>
+          <div class="a4-sheet__doc-row">
+            <span>Issue Date:</span>
+            <span>{{ d.issueDate | dateDmy }}</span>
+          </div>
+          <div class="a4-sheet__doc-row">
+            <span>Case No:</span>
+            <strong class="tabular">{{ d.case.caseNo }}</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="a4-sheet__info-grid">
+        <div class="a4-sheet__info-block">
+          <div class="a4-sheet__info-label">Delivered to (Hospital)</div>
+          <div class="a4-sheet__info-main">
+            {{ d.case.hospital?.['name'] || '—' }}
+          </div>
+          @if (d.case.hospital?.['address']) {
+            <div class="a4-sheet__info-sub">{{ d.case.hospital?.['address'] }}</div>
+          }
+          @if (d.case.hospital?.['phone']) {
+            <div class="a4-sheet__info-sub">{{ d.case.hospital?.['phone'] }}</div>
+          }
+        </div>
+
+        <div class="a4-sheet__info-block">
+          <div class="a4-sheet__info-label">Case &amp; patient details</div>
+          <div class="a4-sheet__info-sub">
+            <strong>Patient:</strong> {{ d.case.patientName || '—' }}
+            @if (d.case.patientId) {
+              ({{ d.case.patientId }})
+            }
+          </div>
+          <div class="a4-sheet__info-sub">
+            <strong>Doctor:</strong> {{ d.case.doctor?.['name'] || '—' }}
+          </div>
+          <div class="a4-sheet__info-sub">
+            <strong>Procedure Date:</strong> {{ d.case.date | dateDmy }}
+          </div>
+          <div class="a4-sheet__info-sub">
+            <strong>Technicians:</strong> {{ getTechnicianList(d) }}
+          </div>
+        </div>
+      </section>
+
+      <table class="a4-sheet__table">
+        <thead>
+          <tr>
+            <th class="col-idx">#</th>
+            <th>Product</th>
+            <th>Size</th>
+            <th>Lot number</th>
+            <th class="num">Qty</th>
+            @if (d.showPrices) {
+              <th class="num">Unit price</th>
+              <th class="num">Amount</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of d.lines; track $index) {
+            <tr>
+              <td class="tabular">{{ $index + 1 }}</td>
+              <td>
+                {{ line.product?.name || '—' }}
+                @if (line.product?.code) {
+                  <span class="muted">({{ line.product?.code }})</span>
+                }
+              </td>
+              <td>{{ line.sizeLabel || line.variant?.sizeLabel || '—' }}</td>
+              <td class="tabular">{{ line.lotNumber || '—' }}</td>
+              <td class="num tabular">{{ line.quantity }}</td>
+              @if (d.showPrices) {
+                <td class="num tabular">{{ (line.unitPrice ?? 0) | taka }}</td>
+                <td class="num tabular">{{ (line.lineTotal ?? 0) | taka }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (d.showPrices && d.totals; as totals) {
+        <div class="a4-sheet__totals-wrap">
+          <table class="a4-sheet__totals">
+            <tr>
+              <td>Gross amount</td>
+              <td class="num tabular">{{ totals.gross | taka }}</td>
+            </tr>
+            @if (totals.discounts) {
+              <tr>
+                <td>Discounts &amp; less</td>
+                <td class="num tabular">-{{ totals.discounts | taka }}</td>
+              </tr>
+            }
+            @if (totals.hospitalCharge) {
+              <tr>
+                <td>Hospital / OT charge</td>
+                <td class="num tabular">-{{ totals.hospitalCharge | taka }}</td>
+              </tr>
+            }
+            <tr class="a4-sheet__totals-final">
+              <td>Net payable</td>
+              <td class="num tabular">{{ totals.netPayable | taka }}</td>
+            </tr>
+          </table>
+        </div>
+      }
+
+      @if (d.case.note) {
+        <p class="a4-sheet__note"><strong>Note:</strong> {{ d.case.note }}</p>
+      }
+
+      @if (d.company.billFooter) {
+        <p class="a4-sheet__footer-note">{{ d.company.billFooter }}</p>
+      }
+
+      <footer class="a4-sheet__signatures">
+        <div class="a4-sheet__sig-line">
+          <span>{{ d.signatureLabels.preparedBy }}</span>
+        </div>
+        <div class="a4-sheet__sig-line">
+          <span>{{ d.signatureLabels.authorizedBy }}</span>
+        </div>
+        <div class="a4-sheet__sig-line">
+          <span>{{ d.signatureLabels.receivedBy }}</span>
+        </div>
+      </footer>
+    </article>
+  }
+</div>

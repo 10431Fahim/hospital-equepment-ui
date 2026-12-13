@@ -1,0 +1,104 @@
+<div class="settlement-list-page">
+  <app-page-header
+    title="Collections and payments"
+    subtitle="Collect from hospitals and pay suppliers, doctors, and technicians against open documents"
+  >
+    <ng-container *appCan="'collectionsPayments:create'">
+      <app-button variant="primary" (clicked)="openNew('collect-hospital')">
+        <lucide-icon [img]="ArrowDownLeftIcon" [size]="16" />
+        <span>Collect from hospital</span>
+      </app-button>
+      <app-button variant="secondary" (clicked)="openNew('pay-supplier')">
+        <lucide-icon [img]="ArrowUpRightIcon" [size]="16" />
+        <span>Pay supplier</span>
+      </app-button>
+      <app-button variant="secondary" (clicked)="openNew('pay-doctor')">
+        <lucide-icon [img]="ArrowUpRightIcon" [size]="16" />
+        <span>Pay doctor</span>
+      </app-button>
+      <app-button variant="secondary" (clicked)="openNew('pay-technician')">
+        <lucide-icon [img]="ArrowUpRightIcon" [size]="16" />
+        <span>Pay technician</span>
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <section class="surface-card">
+    <app-filter-row
+      [showSearch]="true"
+      searchPlaceholder="Search voucher no, party, reference..."
+      [showDateRange]="true"
+      [selects]="filterSelects()"
+      (filtersChange)="onFiltersChange($event)"
+    />
+
+    <app-data-table
+      [columns]="columns()"
+      [rows]="rows()"
+      [loading]="loading()"
+      [clickable]="true"
+      emptyTitle="No collections or payments yet"
+      emptyMessage="Record a hospital collection or party payment to allocate against open documents."
+      (rowClick)="openDetail($event)"
+    />
+
+    <app-pagination
+      [totalCount]="totalItems()"
+      [currentPage]="currentPage()"
+      [pageSize]="pageSize()"
+      (pageChange)="onPageChange($event)"
+    />
+  </section>
+</div>
+
+<ng-template #typeTpl let-row>
+  <span class="type-cell">
+    @if (getSettlementType(row) === 'collect-hospital') {
+      <span class="type-dot type-dot--in" aria-hidden="true"></span>
+    } @else {
+      <span class="type-dot type-dot--out" aria-hidden="true"></span>
+    }
+    <span>{{ getSettlementTypeLabel(row) }}</span>
+  </span>
+</ng-template>
+
+<ng-template #amountTpl let-row>
+  <div class="amount-cell">
+    <span class="tabular amount-cell__main">{{ row.amount | taka }}</span>
+    @if (getSettlementAdvanceAmount(row) > 0) {
+      <span class="amount-cell__sub tabular">
+        Advance: {{ getSettlementAdvanceAmount(row) | taka }}
+      </span>
+    }
+  </div>
+</ng-template>
+
+<ng-template #statusTpl let-row>
+  <app-badge [tone]="getSettlementStatusTone(row.status)">
+    {{ getSettlementStatusLabel(row.status) }}
+  </app-badge>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <div class="row-actions">
+    <app-button
+      variant="ghost"
+      size="sm"
+      (clicked)="openDetail(row); $event.stopPropagation()"
+    >
+      <lucide-icon [img]="EyeIcon" [size]="14" />
+      <span>View</span>
+    </app-button>
+
+    @if (row.status === 'posted' && canCancel()) {
+      <app-button
+        variant="ghost"
+        size="sm"
+        (clicked)="cancelSettlement(row, $event)"
+      >
+        <lucide-icon [img]="XCircleIcon" [size]="14" />
+        <span>Cancel</span>
+      </app-button>
+    }
+  </div>
+</ng-template>

@@ -1,0 +1,128 @@
+<section class="page">
+  <app-page-header
+    title="Accounts"
+    subtitle="Cash in hand, bank accounts (last 4 digits only), and mobile banking"
+  >
+    <app-button variant="secondary" (clicked)="openCashBook()">
+      <lucide-icon [img]="BookOpenIcon" [size]="16" />
+      Cash book
+    </app-button>
+
+    @if (canSeeBank()) {
+      <app-button variant="secondary" (clicked)="openStatement()">
+        <lucide-icon [img]="FileSpreadsheetIcon" [size]="16" />
+        Statements
+      </app-button>
+    }
+
+    <ng-container *appCan="['accounts', 'create']">
+      <app-button variant="primary" (clicked)="openNewAccount()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        New account
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  @if (canSeeBank() && balancesSummary()) {
+    <div class="summary-strip" aria-label="Account balances summary">
+      <div class="summary-strip__item summary-strip__item--primary">
+        <span class="summary-strip__label">Total balance</span>
+        <span class="summary-strip__value">{{
+          balancesSummary()!.totalBalance | taka
+        }}</span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Cash in hand</span>
+        <span class="summary-strip__value">{{ cashTotal() | taka }}</span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Bank accounts</span>
+        <span class="summary-strip__value">{{ bankTotal() | taka }}</span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Mobile banking</span>
+        <span class="summary-strip__value">{{ mobileTotal() | taka }}</span>
+      </div>
+    </div>
+  }
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by account name, bank, or branch"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No accounts found"
+    emptyMessage="No accounts match the current filter. Create an account to start recording money movements."
+  />
+
+  <ng-template #kindTpl let-row>
+    <app-badge [tone]="getKindTone(row.kind)">
+      {{ getKindLabel(row.kind) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="account-actions">
+      @if (canSeeBank()) {
+        <button
+          type="button"
+          class="icon-btn"
+          title="Account statement"
+          aria-label="Account statement"
+          (click)="openStatement(row, $event)"
+        >
+          <lucide-icon [img]="FileSpreadsheetIcon" [size]="15" />
+          <span>Statement</span>
+        </button>
+      }
+
+      <ng-container *appCan="['accounts', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit account"
+          aria-label="Edit account"
+          (click)="openEditAccount(row, $event)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate account' : 'Activate account'"
+          [attr.aria-label]="row.isActive ? 'Deactivate account' : 'Activate account'"
+          (click)="toggleActive(row, $event)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? XCircleIcon : CheckCircleIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/missing-data/missing-data.component.ts"],
+  "sourcesContent": ["\n    .report-filter-slot {\n      width: 200px;\n      flex: 0 0 auto;\n    }\n\n    .report-filter-slot--sm {\n      width: 170px;\n    }\n\n    .md-extra {\n      display: flex;\n      flex-direction: column;\n      gap: 8px;\n    }\n\n    .md-top-row {\n      display: flex;\n      flex-wrap: wrap;\n      align-items: center;\n      justify-content: space-between;\n      gap: 12px;\n    }\n\n    .md-audit-link {\n      font-size: 13px;\n      font-weight: 500;\n      color: var(--color-accent);\n      text-decoration: none;\n    }\n\n    .md-audit-link:hover {\n      text-decoration: underline;\n    }\n\n    @media (max-width: 767px) {\n      .report-filter-slot,\n      .report-filter-slot--sm {\n        width: 100%;\n      }\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,SAAA;AACA,QAAA,EAAA,EAAA;;AAGF,CAAA;AACE,SAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,WAAA;AACA,aAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA;;AAGF,CAAA;AACE,aAAA;AACA,eAAA;AACA,SAAA,IAAA;AACA,mBAAA;;AAGF,CAPA,aAOA;AACE,mBAAA;;AAGF,QAAA,WAAA;AACE,GAnCF;EAmCE,CA9BF;AAgCI,WAAA;;;",
+  "names": []
+}

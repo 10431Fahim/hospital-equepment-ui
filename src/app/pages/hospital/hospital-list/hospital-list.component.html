@@ -1,0 +1,73 @@
+<section class="page">
+  <app-page-header
+    title="Hospitals"
+    subtitle="Manage hospital customers, default charge rules, and opening balances"
+  >
+    <ng-container *appCan="['hospitals', 'create']">
+      <app-button variant="primary" (clicked)="openAddHospital()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add hospital
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by name, short name, phone, or contact"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No hospitals found"
+    emptyMessage="No hospitals match the current filter. Try clearing filters or add a new hospital."
+  />
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="hospital-actions">
+      <ng-container *appCan="['hospitals', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit hospital"
+          aria-label="Edit hospital"
+          (click)="openEditHospital(row)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate hospital' : 'Activate hospital'"
+          (click)="toggleHospitalActive(row)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? XCircleIcon : CheckCircleIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

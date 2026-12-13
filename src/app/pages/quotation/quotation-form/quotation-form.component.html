@@ -1,0 +1,157 @@
+<div class="page">
+  <app-page-header
+    [title]="editId() ? 'Edit quotation' : 'New quotation'"
+    subtitle="Prepare a price quotation for a hospital"
+  >
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back</span>
+    </app-button>
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="surface-card loading-box">Loading quotation form...</div>
+  } @else {
+    <section class="surface-card">
+      <div class="form-grid">
+        <app-date-input
+          label="Date"
+          [value]="date"
+          (valueChange)="date = $event"
+        />
+        <app-date-input
+          label="Valid until"
+          [value]="validUntil"
+          (valueChange)="validUntil = $event"
+        />
+        <app-select
+          label="Hospital"
+          placeholder="Select hospital"
+          [required]="true"
+          [options]="hospitalOptions()"
+          [value]="hospitalId"
+          (valueChange)="hospitalId = $event"
+        />
+        <app-select
+          label="Doctor (optional)"
+          placeholder="Select doctor"
+          [options]="doctorOptions()"
+          [value]="doctorId"
+          (valueChange)="doctorId = $event"
+        />
+        <app-input
+          label="Patient name (optional)"
+          placeholder="Patient name"
+          [value]="patientName"
+          (valueChange)="patientName = $event"
+        />
+        <app-input
+          label="Patient ID (optional)"
+          placeholder="Patient ID"
+          [value]="patientId"
+          (valueChange)="patientId = $event"
+        />
+        <div class="form-grid__full">
+          <app-input
+            label="Note"
+            placeholder="Optional note"
+            [value]="note"
+            (valueChange)="note = $event"
+          />
+        </div>
+      </div>
+
+      <div class="lines-header">
+        <h2 class="section-title">Quotation lines</h2>
+        <app-button variant="secondary" size="sm" (clicked)="addLine()">
+          <lucide-icon [img]="PlusIcon" [size]="14" />
+          <span>Add line</span>
+        </app-button>
+      </div>
+
+      <div class="table-scroll">
+        <table class="lines-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size / Variant</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit price</th>
+              <th class="num">Line total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of lines(); track $index) {
+              <tr>
+                <td class="col-product">
+                  <app-select
+                    placeholder="Select product"
+                    [options]="productOptions()"
+                    [value]="line.product"
+                    (valueChange)="onProductChange($index, $event)"
+                  />
+                </td>
+                <td class="col-variant">
+                  <app-select
+                    placeholder="Size"
+                    [options]="getVariantOptions(line.product)"
+                    [value]="line.variant"
+                    (valueChange)="onVariantChange($index, $event)"
+                  />
+                </td>
+                <td class="num">
+                  <input
+                    type="number"
+                    class="num-input tabular"
+                    min="1"
+                    [ngModel]="line.quantity"
+                    (ngModelChange)="updateLine($index, { quantity: $event })"
+                  />
+                </td>
+                <td class="num">
+                  <input
+                    type="number"
+                    class="num-input num-input--price tabular"
+                    min="0"
+                    [ngModel]="line.unitPrice"
+                    (ngModelChange)="updateLine($index, { unitPrice: $event })"
+                  />
+                </td>
+                <td class="num tabular">
+                  {{ (line.quantity || 0) * (line.unitPrice || 0) | taka }}
+                </td>
+                <td class="num">
+                  @if (lines().length > 1) {
+                    <app-button
+                      variant="ghost"
+                      size="sm"
+                      title="Remove line"
+                      (clicked)="removeLine($index)"
+                    >
+                      <lucide-icon [img]="Trash2Icon" [size]="15" />
+                    </app-button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-footer">
+        <div class="total-box">
+          <span class="total-box__label">Total quoted amount</span>
+          <span class="total-box__val tabular">{{ totalAmount() | taka }}</span>
+        </div>
+        <div class="form-actions">
+          <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+          <app-button variant="primary" [disabled]="saving()" (clicked)="save()">
+            <lucide-icon [img]="SaveIcon" [size]="16" />
+            <span>{{ saving() ? 'Saving...' : 'Save quotation' }}</span>
+          </app-button>
+        </div>
+      </div>
+    </section>
+  }
+</div>

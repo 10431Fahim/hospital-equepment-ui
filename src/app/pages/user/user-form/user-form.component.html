@@ -1,0 +1,93 @@
+<div class="user-form-dialog">
+  <div class="user-form-dialog__header">
+    <h2 class="user-form-dialog__title">
+      {{ isEditMode ? 'Edit user' : 'Add user' }}
+    </h2>
+    <p class="user-form-dialog__subtitle">
+      {{
+        isEditMode
+          ? 'Update user details, role, and account status.'
+          : 'Create a new account with an initial password.'
+      }}
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="user-form" novalidate>
+    <div class="user-form__grid">
+      <app-input
+        label="Full name"
+        placeholder="e.g. Tariqul Islam"
+        [required]="true"
+        [error]="getError('name')"
+        formControlName="name"
+      />
+
+      <app-input
+        label="Email address"
+        type="email"
+        placeholder="name@company.com"
+        [required]="true"
+        [readonly]="isEditMode"
+        [error]="getError('email')"
+        formControlName="email"
+      />
+
+      <app-input
+        label="Phone number"
+        type="tel"
+        placeholder="01XXXXXXXXX"
+        [error]="getError('phone')"
+        formControlName="phone"
+      />
+
+      <app-select
+        label="Role"
+        placeholder="Select role"
+        [required]="true"
+        [options]="roleOptions"
+        [error]="getError('role')"
+        formControlName="role"
+      />
+
+      @if (!isEditMode) {
+        <app-input
+          label="Initial password"
+          type="password"
+          placeholder="Minimum 6 characters"
+          [required]="true"
+          [error]="getError('password')"
+          helperText="Share this password with the user so they can sign in."
+          formControlName="password"
+        />
+      }
+    </div>
+
+    <div class="user-form__checks">
+      @if (isEditMode) {
+        <label class="user-form__checkbox">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Active account (user can sign in)</span>
+        </label>
+      } @else {
+        <label class="user-form__checkbox">
+          <input type="checkbox" formControlName="mustChangePassword" />
+          <span>Require password change on first sign-in</span>
+        </label>
+      }
+    </div>
+
+    <div class="user-form-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Create user' }}
+      </app-button>
+    </div>
+  </form>
+</div>

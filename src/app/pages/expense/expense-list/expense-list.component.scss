@@ -1,0 +1,101 @@
+.expense-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.reminder-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-accent-soft);
+  color: var(--color-ink);
+  flex-wrap: wrap;
+}
+
+.reminder-banner__info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-body);
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+}
+
+.summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.summary-card__label {
+  font-size: var(--font-size-label);
+  color: var(--color-muted);
+}
+
+.summary-card__value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.surface-card {
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+
+.cat-cell,
+.detail-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cat-cell__main,
+.detail-cell__main {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.cat-cell__sub,
+.detail-cell__sub {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.detail-cell__receipt {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-accent);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.detail-cell__receipt:hover {
+  text-decoration: underline;
+}
+
+.amount-text {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.muted {
+  color: var(--color-muted);
+}

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/interfaces/common/doctor.interface.ts"],
+  "sourcesContent": ["export type DoctorTitle = 'Prof.' | 'Asso. Prof.' | 'Asst. Prof.' | 'Dr.';\n\nexport const DOCTOR_TITLES: readonly DoctorTitle[] = [\n  'Prof.',\n  'Asso. Prof.',\n  'Asst. Prof.',\n  'Dr.',\n];\n\nexport interface DoctorHospitalRef {\n  _id: string;\n  name: string;\n  shortName?: string | null;\n  isActive?: boolean;\n}\n\nexport interface DoctorItem {\n  _id: string;\n  name: string;\n  title: DoctorTitle;\n  speciality?: string | null;\n  phone?: string | null;\n  hospitals: Array<string | DoctorHospitalRef>;\n  defaultCommission: number;\n  openingBalance: number;\n  note?: string | null;\n  isActive: boolean;\n  createdAt?: string;\n  updatedAt?: string;\n}\n\nexport interface FilterDoctorPayload {\n  page?: number;\n  pageSize?: number;\n  search?: string;\n  isActive?: boolean;\n  hospitalId?: string;\n}\n\nexport interface SaveDoctorPayload {\n  name: string;\n  title: DoctorTitle;\n  speciality?: string;\n  phone?: string;\n  hospitals: string[];\n  defaultCommission?: number;\n  openingBalance?: number;\n  note?: string;\n  isActive?: boolean;\n}\n\nexport interface QuickAddDoctorPayload {\n  name: string;\n  title: DoctorTitle;\n  hospital: string;\n}\n"],
+  "mappings": ";AAEO,IAAM,gBAAwC;EACnD;EACA;EACA;EACA;;",
+  "names": []
+}

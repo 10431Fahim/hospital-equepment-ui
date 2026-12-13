@@ -1,0 +1,134 @@
+<div class="lot-picker">
+  @if (!productId) {
+    <p class="lot-picker__hint">Select a product to view available lots.</p>
+  } @else if (loading()) {
+    <p class="lot-picker__hint">Loading lots sorted by earliest expiry...</p>
+  } @else if (errorMessage()) {
+    <div class="lot-picker__error" role="alert">
+      <span>{{ errorMessage() }}</span>
+      <app-button variant="secondary" size="sm" (clicked)="fetchLots()">
+        <lucide-icon [img]="RefreshIcon" [size]="14"></lucide-icon>
+        Retry
+      </app-button>
+    </div>
+  } @else if (availableLots().length === 0 && blockedLots().length === 0) {
+    <p class="lot-picker__hint">No lots found for this product and size.</p>
+  } @else {
+    @if (availableLots().length > 0) {
+      <div class="lot-picker__list" role="radiogroup" aria-label="Available lots">
+        @for (lot of availableLots(); track lot._id) {
+          <button
+            type="button"
+            class="lot-picker__item"
+            [class.lot-picker__item--selected]="lot._id === selectedLotId"
+            [attr.aria-checked]="lot._id === selectedLotId"
+            role="radio"
+            (click)="selectLot(lot)"
+          >
+            <div class="lot-picker__main">
+              <span class="lot-picker__number">{{ lot.lotNumber }}</span>
+              @if (lot.isExpired) {
+                <app-badge variant="danger">Expired (override)</app-badge>
+              } @else if (isExpiringSoon(lot.expiry)) {
+                <app-badge variant="warning">Expiring soon</app-badge>
+              }
+            </div>
+            <div class="lot-picker__meta">
+              <span>
+                Exp:
+                @if (lot.expiry) {
+                  {{ lot.expiry | dateDmy }}
+                } @else {
+                  No expiry
+                }
+              </span>
+              <span class="lot-picker__qty">Avail: {{ lot.availableQty }}</span>
+              @if (canSeeCost() && lot.landedUnitCost !== null && lot.landedUnitCost !== undefined) {
+                <span class="lot-picker__cost">Cost: {{ lot.landedUnitCost | taka }}</span>
+              }
+            </div>
+            @if (lot._id === selectedLotId) {
+              <span class="lot-picker__check" aria-hidden="true">
+                <lucide-icon [img]="CheckIcon" [size]="16"></lucide-icon>
+              </span>
+            }
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="lot-picker__hint">No available lots in stock.</p>
+    }
+
+    @if (blockedLots().length > 0) {
+      <div class="lot-picker__blocked">
+        <div class="lot-picker__blocked-header">
+          <span>Unavailable lots ({{ blockedLots().length }})</span>
+          @if (isOwner() && hasExpiredBlocked() && !allowExpiredOverride) {
+            <button
+              type="button"
+              class="lot-picker__override-link"
+              (click)="toggleOverridePanel()"
+            >
+              Override expired (Owner)
+            </button>
+          }
+          @if (isOwner() && allowExpiredOverride) {
+            <button
+              type="button"
+              class="lot-picker__override-link"
+              (click)="clearExpiredOverride()"
+            >
+              Disable expired override
+            </button>
+          }
+        </div>
+
+        @if (isOwner() && overrideOpen() && !allowExpiredOverride) {
+          <div class="lot-picker__override-box">
+            <app-input
+              label="Expired lot override reason"
+              placeholder="e.g. Approved by consultant for emergency case"
+              [required]="true"
+              [error]="overrideError()"
+              [(ngModel)]="localOverrideReason"
+              [ngModelOptions]="{ standalone: true }"
+            />
+            <div class="lot-picker__override-actions">
+              <app-button variant="secondary" size="sm" (clicked)="toggleOverridePanel()">
+                Cancel
+              </app-button>
+              <app-button variant="primary" size="sm" (clicked)="applyExpiredOverride()">
+                Apply override
+              </app-button>
+            </div>
+          </div>
+        }
+
+        <div class="lot-picker__blocked-list">
+          @for (lot of blockedLots(); track lot._id) {
+            <div class="lot-picker__item lot-picker__item--disabled" aria-disabled="true">
+              <div class="lot-picker__main">
+                <lucide-icon [img]="LockIcon" [size]="14"></lucide-icon>
+                <span class="lot-picker__number">{{ lot.lotNumber }}</span>
+                <app-badge [variant]="lot.isExpired ? 'danger' : 'neutral'">
+                  {{ lot.reason }}
+                </app-badge>
+              </div>
+              <div class="lot-picker__meta">
+                <span>
+                  Exp:
+                  @if (lot.expiry) {
+                    {{ lot.expiry | dateDmy }}
+                  } @else {
+                    No expiry
+                  }
+                </span>
+                <span class="lot-picker__qty">Avail: {{ lot.availableQty }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  }
+</div>

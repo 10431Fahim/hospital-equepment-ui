@@ -1,0 +1,63 @@
+<div class="movements-page">
+  <app-page-header
+    title="Stock movements"
+    subtitle="Immutable ledger of every stock in, out, transfer, write-off, and adjustment"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      <span>Back to lots</span>
+    </app-button>
+  </app-page-header>
+
+  <app-filter-row
+    searchPlaceholder="Search document no. or note..."
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFiltersChanged($event)"
+  ></app-filter-row>
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No stock movements found"
+    emptyMessage="Adjust your filters or record opening stock / purchase receipts."
+  ></app-data-table>
+
+  <app-pagination
+    [totalCount]="totalCount()"
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPageChanged($event)"
+  ></app-pagination>
+
+  <ng-template #typeTpl let-row>
+    <app-badge [tone]="getTypeTone(row.type)">
+      {{ getTypeLabel(row.type) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #qtyTpl let-row>
+    <span
+      class="num movement-qty"
+      [class.movement-qty--in]="row.quantity > 0"
+      [class.movement-qty--out]="row.quantity < 0"
+    >
+      {{ formatSignedQty(row.quantity) }}
+    </span>
+  </ng-template>
+
+  <ng-template #docTpl let-row>
+    <div class="movement-doc">
+      @if (row.refNo) {
+        <span class="movement-doc__no num">{{ row.refNo }}</span>
+      }
+      @if (row.refModule) {
+        <span class="movement-doc__mod">{{ row.refModule }}</span>
+      }
+      @if (!row.refNo && !row.refModule) {
+        <span>—</span>
+      }
+    </div>
+  </ng-template>
+</div>

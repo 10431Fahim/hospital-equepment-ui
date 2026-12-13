@@ -1,0 +1,127 @@
+<section class="page">
+  <app-page-header
+    [title]="transfer()?.transferNo || 'Stock transfer'"
+    [subtitle]="transfer() ? (getFromWarehouseName() + ' → ' + getToWarehouseName()) : 'Stock transfer details'"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back to transfers
+    </app-button>
+
+    @if (canCancel()) {
+      <ng-container *appCan="['stock', 'cancel']">
+        <app-button variant="danger" (clicked)="cancelTransfer()">
+          <lucide-icon [img]="XCircleIcon" [size]="16" />
+          Cancel transfer
+        </app-button>
+      </ng-container>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="loading-card">Loading stock transfer details...</div>
+  } @else if (transfer(); as st) {
+    @if (st.status === 'cancelled') {
+      <div class="cancel-banner" role="status">
+        <div class="cancel-banner__title">
+          Transfer cancelled
+          @if (st.cancelledAt) {
+            on {{ st.cancelledAt | dateDmy }}
+          }
+        </div>
+        @if (st.cancelReason) {
+          <p class="cancel-banner__reason">Reason: {{ st.cancelReason }}</p>
+        }
+      </div>
+    }
+
+    <div class="st-card">
+      <div class="st-card__header">
+        <h2 class="st-card__title">Transfer summary</h2>
+        <app-badge [tone]="getStatusTone()">{{ getStatusLabel() }}</app-badge>
+      </div>
+
+      <dl class="meta-grid">
+        <div class="meta-item">
+          <dt class="meta-item__label">Transfer no</dt>
+          <dd class="meta-item__value meta-item__value--num">{{ st.transferNo }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Date</dt>
+          <dd class="meta-item__value meta-item__value--num">{{ st.date | dateDmy }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">From warehouse</dt>
+          <dd class="meta-item__value">{{ getFromWarehouseName() }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">To warehouse</dt>
+          <dd class="meta-item__value">{{ getToWarehouseName() }}</dd>
+        </div>
+
+        <div class="meta-item">
+          <dt class="meta-item__label">Created by</dt>
+          <dd class="meta-item__value">{{ getCreatedByName() }}</dd>
+        </div>
+
+        @if (st.note) {
+          <div class="meta-item meta-item--full">
+            <dt class="meta-item__label">Note</dt>
+            <dd class="meta-item__value">{{ st.note }}</dd>
+          </div>
+        }
+      </dl>
+    </div>
+
+    <div class="st-card">
+      <div class="st-card__header">
+        <h2 class="st-card__title">Transferred lots</h2>
+        <span class="st-card__count">{{ totalQty() }} units</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="lines-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Source lot no</th>
+              <th>Destination lot no</th>
+              <th class="num">Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of st.lines; track $index) {
+              <tr>
+                <td>
+                  <div class="product-cell">
+                    <span class="product-cell__name">{{ getProductName(line) }}</span>
+                    @if (getProductCode(line)) {
+                      <span class="product-cell__code">{{ getProductCode(line) }}</span>
+                    }
+                  </div>
+                </td>
+                <td>{{ getVariantLabel(line) }}</td>
+                <td class="num">{{ getSourceLotNumber(line) }}</td>
+                <td class="num">{{ getTargetLotNumber(line) }}</td>
+                <td class="num">{{ line.quantity }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="st-summary">
+        <div class="st-summary__item">
+          <span class="st-summary__label">Total transferred qty</span>
+          <span class="st-summary__value st-summary__value--strong">
+            {{ totalQty() }}
+          </span>
+        </div>
+      </div>
+    </div>
+  }
+</section>

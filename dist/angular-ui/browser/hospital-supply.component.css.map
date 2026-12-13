@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/hospital-supply/hospital-supply.component.ts"],
+  "sourcesContent": ["\n    .report-filter-slot {\n      width: 170px;\n      flex: 0 0 auto;\n    }\n\n    .rank-badge {\n      font-weight: 600;\n      color: var(--color-accent);\n      font-variant-numeric: tabular-nums;\n    }\n\n    .text-danger {\n      color: var(--color-danger);\n      font-weight: 500;\n    }\n\n    .text-muted {\n      color: var(--color-muted);\n    }\n\n    .breakdown-list {\n      display: flex;\n      flex-wrap: wrap;\n      gap: 4px;\n    }\n\n    .breakdown-chip {\n      display: inline-block;\n      padding: 2px 6px;\n      font-size: 11px;\n      background-color: var(--color-page);\n      border: var(--border-width) solid var(--color-border);\n      border-radius: var(--radius);\n      color: var(--color-ink);\n      white-space: nowrap;\n      font-variant-numeric: tabular-nums;\n    }\n\n    @media (max-width: 767px) {\n      .report-filter-slot {\n        width: 100%;\n        flex: 1 1 100%;\n      }\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,SAAA;AACA,QAAA,EAAA,EAAA;;AAGF,CAAA;AACE,eAAA;AACA,SAAA,IAAA;AACA,wBAAA;;AAGF,CAAA;AACE,SAAA,IAAA;AACA,eAAA;;AAGF,CAAA;AACE,SAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,aAAA;AACA,OAAA;;AAGF,CAAA;AACE,WAAA;AACA,WAAA,IAAA;AACA,aAAA;AACA,oBAAA,IAAA;AACA,UAAA,IAAA,gBAAA,MAAA,IAAA;AACA,iBAAA,IAAA;AACA,SAAA,IAAA;AACA,eAAA;AACA,wBAAA;;AAGF,QAAA,WAAA;AACE,GAvCF;AAwCI,WAAA;AACA,UAAA,EAAA,EAAA;;;",
+  "names": []
+}

@@ -1,0 +1,70 @@
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    height: auto !important;
+  }
+
+  app-sidebar,
+  app-topbar,
+  app-bottom-bar,
+  .no-print {
+    display: none !important;
+  }
+
+  .a4-print-page {
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .a4-sheet {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .a4-sheet__table th,
+  .a4-sheet__table td {
+    border-color: #000000 !important;
+    color: #000000 !important;
+  }
+
+  .a4-sheet__signatures {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .lot-labels-layout {
+    display: block !important;
+  }
+
+  .lot-labels-preview {
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .lot-labels-print-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6mm !important;
+    padding: 0 !important;
+  }
+
+  .lot-label-card {
+    border: 1px solid #9ca3af !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

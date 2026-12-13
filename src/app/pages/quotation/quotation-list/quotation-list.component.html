@@ -1,0 +1,91 @@
+<div class="page">
+  <app-page-header
+    title="Quotations"
+    subtitle="Price estimates for hospitals that can be converted to sales cases"
+  >
+    <app-button
+      *appCan="['cases', 'create']"
+      variant="primary"
+      (clicked)="openNew()"
+    >
+      <lucide-icon [img]="PlusIcon" [size]="16" />
+      <span>New quotation</span>
+    </app-button>
+  </app-page-header>
+
+  <app-filter-row
+    searchLabel="Search"
+    searchPlaceholder="Quotation no or patient..."
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filtersChange)="onFiltersChange($event)"
+    (cleared)="onClearFilters()"
+  />
+
+  <app-data-table
+    [columns]="columns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No quotations found"
+    emptyDescription="Create a quotation to print for a hospital or convert into a case."
+    [emptyActionLabel]="canCreate() ? 'New quotation' : ''"
+    (emptyAction)="openNew()"
+  />
+
+  <app-pagination
+    [page]="currentPage()"
+    [pageSize]="pageSize()"
+    [total]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</div>
+
+<ng-template #statusTpl let-row>
+  <app-badge [tone]="getStatusTone(row.status)">
+    {{ row.status | titlecase }}
+  </app-badge>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <div class="row-actions" (click)="$event.stopPropagation()">
+    @if (canCreate() && row.status === 'open') {
+      <app-button
+        variant="secondary"
+        size="sm"
+        title="Convert to case"
+        (clicked)="convertToCase(row)"
+      >
+        <lucide-icon [img]="ArrowRightCircleIcon" [size]="14" />
+        <span>Convert to case</span>
+      </app-button>
+    }
+    <app-button
+      variant="ghost"
+      size="sm"
+      title="Print quotation"
+      (clicked)="openPrint(row)"
+    >
+      <lucide-icon [img]="PrinterIcon" [size]="15" />
+    </app-button>
+    @if (canEditPerm() && row.status === 'open') {
+      <app-button
+        variant="ghost"
+        size="sm"
+        title="Edit quotation"
+        (clicked)="openEdit(row)"
+      >
+        <lucide-icon [img]="PencilIcon" [size]="15" />
+      </app-button>
+    }
+    @if (canCancelPerm() && row.status === 'open') {
+      <app-button
+        variant="ghost"
+        size="sm"
+        title="Cancel quotation"
+        (clicked)="cancelQuotation(row)"
+      >
+        <lucide-icon [img]="XCircleIcon" [size]="15" />
+      </app-button>
+    }
+  </div>
+</ng-template>

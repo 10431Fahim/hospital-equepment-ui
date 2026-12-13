@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/ui/empty-state/empty-state.component.ts"],
+  "sourcesContent": ["\n    .ui-empty {\n      display: flex;\n      flex-direction: column;\n      align-items: center;\n      justify-content: center;\n      text-align: center;\n      padding: var(--space-8) var(--space-4);\n      background-color: var(--color-surface);\n      border: var(--border-width) solid var(--color-border);\n      border-radius: var(--radius);\n    }\n\n    .ui-empty__title {\n      margin: 0 0 var(--space-1) 0;\n      font-size: 15px;\n      font-weight: 600;\n      color: var(--color-ink);\n    }\n\n    .ui-empty__message {\n      margin: 0;\n      max-width: 420px;\n      font-size: var(--font-size-body);\n      color: var(--color-muted);\n      line-height: 1.45;\n    }\n\n    .ui-empty__action {\n      margin-top: var(--space-4);\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,WAAA;AACA,kBAAA;AACA,eAAA;AACA,mBAAA;AACA,cAAA;AACA,WAAA,IAAA,WAAA,IAAA;AACA,oBAAA,IAAA;AACA,UAAA,IAAA,gBAAA,MAAA,IAAA;AACA,iBAAA,IAAA;;AAGF,CAAA;AACE,UAAA,EAAA,EAAA,IAAA,WAAA;AACA,aAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,UAAA;AACA,aAAA;AACA,aAAA,IAAA;AACA,SAAA,IAAA;AACA,eAAA;;AAGF,CAAA;AACE,cAAA,IAAA;;",
+  "names": []
+}

@@ -1,0 +1,70 @@
+<div class="page">
+  <app-page-header
+    title="Sales returns"
+    subtitle="Credit notes and stock returned from cases"
+  >
+    <app-button
+      *appCan="['cases', 'create']"
+      variant="primary"
+      (clicked)="openNew()"
+    >
+      <lucide-icon [img]="PlusIcon" [size]="16" />
+      <span>New return</span>
+    </app-button>
+  </app-page-header>
+
+  <app-filter-row
+    searchLabel="Search"
+    searchPlaceholder="Credit note or reason..."
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filtersChange)="onFiltersChange($event)"
+    (cleared)="onClearFilters()"
+  />
+
+  <app-data-table
+    [columns]="columns()"
+    [rows]="rows()"
+    [loading]="loading()"
+    [clickableRows]="true"
+    emptyTitle="No sales returns found"
+    emptyDescription="Returns recorded from sales cases appear here."
+    (rowClick)="openCase($event)"
+  />
+
+  <app-pagination
+    [page]="currentPage()"
+    [pageSize]="pageSize()"
+    [total]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</div>
+
+<ng-template #statusTpl let-row>
+  <app-badge [tone]="row.status === 'posted' ? 'positive' : 'neutral'">
+    {{ row.status === 'posted' ? 'Posted' : 'Cancelled' }}
+  </app-badge>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <div class="row-actions" (click)="$event.stopPropagation()">
+    <app-button
+      variant="ghost"
+      size="sm"
+      title="View case"
+      (clicked)="openCase(row)"
+    >
+      <lucide-icon [img]="EyeIcon" [size]="15" />
+    </app-button>
+    @if (canCancelPerm() && row.status === 'posted') {
+      <app-button
+        variant="ghost"
+        size="sm"
+        title="Cancel return"
+        (clicked)="cancelReturn(row)"
+      >
+        <lucide-icon [img]="XCircleIcon" [size]="15" />
+      </app-button>
+    }
+  </div>
+</ng-template>

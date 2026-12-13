@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/pages.component.scss"],
+  "sourcesContent": [".app-shell {\n  min-height: 100vh;\n  background-color: var(--color-page);\n  color: var(--color-ink);\n}\n\n.app-shell__main {\n  margin-left: 240px;\n  min-height: 100vh;\n  max-width: 100%;\n  overflow-x: clip;\n  display: flex;\n  flex-direction: column;\n}\n\n.app-shell__content {\n  flex: 1;\n  padding: var(--space-6);\n  max-width: 1440px;\n  width: 100%;\n}\n\n.app-shell__bottom-bar {\n  display: none;\n}\n\n@media (max-width: 767px) {\n  .app-shell__sidebar {\n    display: none;\n  }\n\n  .app-shell__main {\n    margin-left: 0;\n  }\n\n  .app-shell__content {\n    padding: var(--space-4);\n    padding-bottom: calc(60px + var(--space-6) + env(safe-area-inset-bottom, 0px));\n  }\n\n  .app-shell__bottom-bar {\n    display: block;\n  }\n}\n"],
+  "mappings": ";AAAA,CAAA;AACE,cAAA;AACA,oBAAA,IAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,eAAA;AACA,cAAA;AACA,aAAA;AACA,cAAA;AACA,WAAA;AACA,kBAAA;;AAGF,CAAA;AACE,QAAA;AACA,WAAA,IAAA;AACA,aAAA;AACA,SAAA;;AAGF,CAAA;AACE,WAAA;;AAGF,QAAA,WAAA;AACE,GAAA;AACE,aAAA;;AAGF,GAzBF;AA0BI,iBAAA;;AAGF,GApBF;AAqBI,aAAA,IAAA;AACA,oBAAA,KAAA,KAAA,EAAA,IAAA,WAAA,EAAA,IAAA,sBAAA,EAAA;;AAGF,GAlBF;AAmBI,aAAA;;;",
+  "names": []
+}

@@ -1,0 +1,104 @@
+<div class="account-dialog">
+  <div class="account-dialog__header">
+    <div>
+      <h2 class="account-dialog__title">
+        {{ isEditMode ? 'Edit account' : 'New account' }}
+      </h2>
+      <p class="account-dialog__subtitle">
+        Cash in hand, bank account (last 4 digits only), or mobile banking.
+      </p>
+    </div>
+  </div>
+
+  <form class="account-form" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="account-form__grid">
+      <app-input
+        label="Account name"
+        placeholder="e.g. Main Cash, Prime Bank, bKash Merchant"
+        [required]="true"
+        formControlName="name"
+        [error]="getError('name')"
+      />
+
+      <app-select
+        label="Account type"
+        [options]="kindOptions"
+        [allowEmpty]="false"
+        [required]="true"
+        formControlName="kind"
+        [error]="getError('kind')"
+      />
+
+      @if (selectedKind === 'bank') {
+        <app-input
+          label="Bank name"
+          placeholder="e.g. Prime Bank"
+          formControlName="bankName"
+          [error]="getError('bankName')"
+        />
+
+        <app-input
+          label="Branch"
+          placeholder="e.g. Dhanmondi Branch"
+          formControlName="branch"
+          [error]="getError('branch')"
+        />
+
+        <app-input
+          label="Account title"
+          placeholder="Name on the bank account"
+          formControlName="accountName"
+          [error]="getError('accountName')"
+        />
+
+        <app-input
+          label="Last 4 digits"
+          placeholder="e.g. 4821"
+          helperText="Last 4 digits only; never enter a full account number."
+          formControlName="lastDigits"
+          [error]="getError('lastDigits')"
+        />
+      }
+
+      @if (selectedKind === 'mobile') {
+        <app-input
+          label="Provider / Wallet name"
+          placeholder="e.g. bKash, Nagad, Rocket"
+          formControlName="accountName"
+          [error]="getError('accountName')"
+        />
+
+        <app-input
+          label="Last 4 digits (optional)"
+          placeholder="e.g. 9012"
+          helperText="Last 4 digits of wallet number only."
+          formControlName="lastDigits"
+          [error]="getError('lastDigits')"
+        />
+      }
+
+      <app-input
+        label="Opening balance (৳)"
+        type="number"
+        align="right"
+        step="1"
+        placeholder="0"
+        formControlName="openingBalance"
+        [error]="getError('openingBalance')"
+      />
+
+      <app-date-input
+        label="Opening date"
+        formControlName="openingDate"
+        [error]="getError('openingDate')"
+      />
+    </div>
+
+    <div class="account-dialog__actions">
+      <app-button variant="secondary" (clicked)="cancel()">Cancel</app-button>
+      <app-button variant="primary" type="submit" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Create account' }}
+      </app-button>
+    </div>
+  </form>
+</div>

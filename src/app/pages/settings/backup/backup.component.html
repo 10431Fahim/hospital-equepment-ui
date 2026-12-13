@@ -1,0 +1,59 @@
+<div class="settings-card">
+  <div class="settings-card__header backup-header">
+    <div>
+      <h2 class="settings-card__title">Database backup</h2>
+      <p class="settings-card__subtitle">
+        Export all database collections as a ZIP archive and review previous exports.
+      </p>
+    </div>
+
+    <app-button
+      variant="primary"
+      [loading]="exporting()"
+      [disabled]="exporting()"
+      (clicked)="onExportDatabase()"
+    >
+      <lucide-icon [img]="downloadIcon" [size]="16" [strokeWidth]="1.75" />
+      <span>{{ exporting() ? 'Exporting...' : 'Export database' }}</span>
+    </app-button>
+  </div>
+
+  <div class="backup-history">
+    <h3 class="backup-history__title">Export history</h3>
+
+    @if (loading()) {
+      <p class="settings-card__loading">Loading export history...</p>
+    } @else if (history().length === 0) {
+      <app-empty-state
+        message="No database backups yet. Click Export database to download a ZIP archive."
+      />
+    } @else {
+      <div class="backup-table-wrap">
+        <table class="backup-table">
+          <thead>
+            <tr>
+              <th>Backup no.</th>
+              <th>Exported at</th>
+              <th>Exported by</th>
+              <th>Filename</th>
+              <th class="backup-table__num">Collections</th>
+              <th class="backup-table__num">Documents</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of history(); track item.id) {
+              <tr>
+                <td>{{ item.documentNo || item.id }}</td>
+                <td>{{ item.exportedAt | dateDmy }}</td>
+                <td>{{ formatUser(item.exportedBy) }}</td>
+                <td>{{ item.filename || '—' }}</td>
+                <td class="backup-table__num">{{ item.collectionsCount }}</td>
+                <td class="backup-table__num">{{ item.totalDocuments }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+</div>

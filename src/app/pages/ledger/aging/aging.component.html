@@ -1,0 +1,227 @@
+<section class="page">
+  <app-page-header
+    title="Receivable & payable aging"
+    subtitle="Outstanding balances by age bucket (0–30, 31–60, 60+ days). Click any row to open the party ledger."
+  >
+    <app-button variant="secondary" (clicked)="goToLedgers()">
+      <lucide-icon [img]="BookOpenIcon" [size]="16" />
+      Party ledgers
+    </app-button>
+  </app-page-header>
+
+  <app-tabs
+    [tabs]="tabs"
+    [activeTab]="activeTab"
+    (tabChange)="onTabChange($event)"
+  />
+
+  <div class="aging-filters">
+    <div class="aging-filters__field">
+      <app-date-input
+        label="As of date"
+        [(ngModel)]="asOfDate"
+        (ngModelChange)="loadData()"
+      />
+    </div>
+
+    @if (activeTab === 'payable') {
+      <div class="aging-filters__field aging-filters__field--wide">
+        <app-select
+          label="Party type"
+          [options]="payableFilterOptions"
+          [allowEmpty]="false"
+          [(ngModel)]="payablePartyType"
+          (ngModelChange)="loadData()"
+        />
+      </div>
+    }
+
+    <label class="aging-checkbox">
+      <input
+        type="checkbox"
+        [(ngModel)]="includeZero"
+        (ngModelChange)="loadData()"
+      />
+      <span>Include zero-balance parties</span>
+    </label>
+  </div>
+
+  @if (activeTab === 'receivable') {
+    @if (receivable(); as rec) {
+      <div class="summary-strip" aria-label="Receivable aging totals">
+        <div class="summary-strip__item summary-strip__item--primary">
+          <span class="summary-strip__label">Total receivable ({{ rec.totals.partyCount }})</span>
+          <span class="summary-strip__value">{{ rec.totals.totalDue | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">0–30 days</span>
+          <span class="summary-strip__value">{{ rec.totals.days0To30 | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">31–60 days</span>
+          <span class="summary-strip__value">{{ rec.totals.days31To60 | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">60+ days</span>
+          <span class="summary-strip__value summary-strip__value--warn">
+            {{ rec.totals.days60Plus | taka }}
+          </span>
+        </div>
+      </div>
+
+      <div class="aging-desktop">
+        <app-data-table
+          [columns]="columns"
+          [rows]="rec.items"
+          [loading]="loading()"
+          [clickable]="true"
+          trackByKey="partyId"
+          emptyTitle="No receivables"
+          emptyMessage="No hospitals have outstanding balances as of this date."
+          (rowClick)="openPartyLedger($event)"
+        />
+      </div>
+
+      <div class="aging-mobile" aria-label="Receivable aging list">
+        @if (!loading() && rec.items.length === 0) {
+          <app-empty-state
+            title="No receivables"
+            message="No hospitals have outstanding balances as of this date."
+          />
+        } @else {
+          @for (row of rec.items; track row.partyId) {
+            <button
+              type="button"
+              class="aging-card"
+              (click)="openPartyLedger(row)"
+            >
+              <div class="aging-card__top">
+                <div>
+                  <div class="aging-card__name">{{ row.partyName }}</div>
+                  @if (row.phone) {
+                    <div class="aging-card__phone">{{ row.phone }}</div>
+                  }
+                </div>
+                <div class="aging-card__total">{{ row.totalDue | taka }}</div>
+              </div>
+              <div class="aging-card__buckets">
+                <span>0–30: {{ row.days0To30 | taka }}</span>
+                <span>31–60: {{ row.days31To60 | taka }}</span>
+                <span [class.aging-warn]="row.days60Plus > 0">
+                  60+: {{ row.days60Plus | taka }}
+                </span>
+              </div>
+            </button>
+          }
+        }
+      </div>
+    } @else if (loading()) {
+      <app-data-table [columns]="columns" [rows]="[]" [loading]="true" />
+    }
+  } @else {
+    @if (payable(); as pay) {
+      <div class="summary-strip" aria-label="Payable grand totals">
+        <div class="summary-strip__item summary-strip__item--primary">
+          <span class="summary-strip__label">Total payable ({{ pay.grandTotals.partyCount }})</span>
+          <span class="summary-strip__value">{{ pay.grandTotals.totalDue | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">0–30 days</span>
+          <span class="summary-strip__value">{{ pay.grandTotals.days0To30 | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">31–60 days</span>
+          <span class="summary-strip__value">{{ pay.grandTotals.days31To60 | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">60+ days</span>
+          <span class="summary-strip__value summary-strip__value--warn">
+            {{ pay.grandTotals.days60Plus | taka }}
+          </span>
+        </div>
+      </div>
+
+      @for (section of getPayableGroups(pay); track section.key) {
+        <section class="payable-group">
+          <header class="payable-group__header">
+            <h2 class="payable-group__title">
+              {{ section.label }}
+              <app-badge tone="neutral">{{ section.group.totals.partyCount }}</app-badge>
+            </h2>
+            <div class="payable-group__total">
+              Total: <strong>{{ section.group.totals.totalDue | taka }}</strong>
+            </div>
+          </header>
+
+          <div class="aging-desktop">
+            <app-data-table
+              [columns]="columns"
+              [rows]="section.group.items"
+              [loading]="loading()"
+              [clickable]="true"
+              trackByKey="partyId"
+              emptyTitle="No payables"
+              emptyMessage="No outstanding balances in this group."
+              (rowClick)="openPartyLedger($event)"
+            />
+          </div>
+
+          <div class="aging-mobile">
+            @if (!loading() && section.group.items.length === 0) {
+              <app-empty-state
+                title="No payables"
+                message="No outstanding balances in this group."
+              />
+            } @else {
+              @for (row of section.group.items; track row.partyId) {
+                <button
+                  type="button"
+                  class="aging-card"
+                  (click)="openPartyLedger(row)"
+                >
+                  <div class="aging-card__top">
+                    <div>
+                      <div class="aging-card__name">{{ row.partyName }}</div>
+                      @if (row.phone) {
+                        <div class="aging-card__phone">{{ row.phone }}</div>
+                      }
+                    </div>
+                    <div class="aging-card__total">{{ row.totalDue | taka }}</div>
+                  </div>
+                  <div class="aging-card__buckets">
+                    <span>0–30: {{ row.days0To30 | taka }}</span>
+                    <span>31–60: {{ row.days31To60 | taka }}</span>
+                    <span [class.aging-warn]="row.days60Plus > 0">
+                      60+: {{ row.days60Plus | taka }}
+                    </span>
+                  </div>
+                </button>
+              }
+            }
+          </div>
+        </section>
+      }
+    } @else if (loading()) {
+      <app-data-table [columns]="columns" [rows]="[]" [loading]="true" />
+    }
+  }
+
+  <ng-template #partyTpl let-row>
+    <div class="party-cell">
+      <span class="party-cell__name">{{ row.partyName }}</span>
+      @if (row.phone) {
+        <span class="party-cell__phone">{{ row.phone }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #bucket60Tpl let-row>
+    <span [class.aging-warn]="row.days60Plus > 0" class="aging-num">
+      {{ formatTakaValue(row.days60Plus) }}
+    </span>
+  </ng-template>
+
+  <ng-template #totalDueTpl let-row>
+    <span class="aging-total">{{ formatTakaValue(row.totalDue) }}</span>
+  </ng-template>
+</section>

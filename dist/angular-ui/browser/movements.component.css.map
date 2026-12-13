@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/stock/movements/movements.component.scss"],
+  "sourcesContent": [":host {\n  display: block;\n}\n\n.movements-page {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);\n}\n\n.movement-qty {\n  font-weight: 600;\n}\n\n.movement-qty--in {\n  color: var(--color-success, #15803d);\n}\n\n.movement-qty--out {\n  color: var(--color-danger, #b91c1c);\n}\n\n.movement-doc {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.movement-doc__no {\n  font-weight: 500;\n  color: var(--color-ink);\n}\n\n.movement-doc__mod {\n  font-size: 11px;\n  color: var(--color-muted);\n}\n"],
+  "mappings": ";AAAA;AACE,WAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;AAGF,CAAA;AACE,eAAA;;AAGF,CAAA;AACE,SAAA,IAAA,eAAA,EAAA;;AAGF,CAAA;AACE,SAAA,IAAA,cAAA,EAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,aAAA;AACA,SAAA,IAAA;;",
+  "names": []
+}

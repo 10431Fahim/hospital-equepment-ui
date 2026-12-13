@@ -1,0 +1,113 @@
+.hospital-form-dialog {
+  padding: var(--space-5);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  min-width: 300px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+
+.hospital-form-dialog__header {
+  margin-bottom: var(--space-4);
+}
+
+.hospital-form-dialog__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.hospital-form-dialog__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.hospital-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hospital-form__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.hospital-form__section:first-of-type {
+  padding-top: 0;
+  border-top: none;
+}
+
+.hospital-form__section-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.hospital-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.hospital-form__special-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-bg);
+}
+
+.hospital-form__special-input {
+  max-width: 260px;
+}
+
+.hospital-form__switch,
+.hospital-form__checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-body);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.hospital-form__switch input,
+.hospital-form__checkbox input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-accent);
+}
+
+.hospital-form__checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hospital-form-dialog__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+@media (max-width: 600px) {
+  .hospital-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hospital-form__special-input {
+    max-width: 100%;
+  }
+}

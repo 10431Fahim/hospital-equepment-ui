@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/dialogs/quick-add-technician/quick-add-technician.component.scss"],
+  "sourcesContent": [".quick-add-technician-dialog {\n  padding: var(--space-5);\n  background-color: var(--color-surface);\n  color: var(--color-ink);\n  min-width: 280px;\n}\n\n.quick-add-technician-dialog__header {\n  margin-bottom: var(--space-4);\n}\n\n.quick-add-technician-dialog__title {\n  margin: 0;\n  font-size: 16px;\n  font-weight: 600;\n  color: var(--color-ink);\n}\n\n.quick-add-technician-dialog__subtitle {\n  margin: var(--space-1) 0 0;\n  font-size: 13px;\n  color: var(--color-muted);\n}\n\n.quick-add-technician-form {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-3);\n}\n\n.quick-add-technician-dialog__actions {\n  display: flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: var(--space-2);\n  padding-top: var(--space-3);\n  border-top: var(--border-width) solid var(--color-border);\n}\n"],
+  "mappings": ";AAAA,CAAA;AACE,WAAA,IAAA;AACA,oBAAA,IAAA;AACA,SAAA,IAAA;AACA,aAAA;;AAGF,CAAA;AACE,iBAAA,IAAA;;AAGF,CAAA;AACE,UAAA;AACA,aAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,UAAA,IAAA,WAAA,EAAA;AACA,aAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA,IAAA;AACA,eAAA,IAAA;AACA,cAAA,IAAA,gBAAA,MAAA,IAAA;;",
+  "names": []
+}

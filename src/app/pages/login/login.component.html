@@ -1,0 +1,52 @@
+<main class="auth-page">
+  <section class="auth-card" aria-labelledby="login-heading">
+    <header class="auth-card__header">
+      <div class="auth-card__brand">
+        <span class="auth-card__mark" aria-hidden="true">H</span>
+        <div>
+          <h1 id="login-heading" class="auth-card__title">Sign in</h1>
+          <p class="auth-card__subtitle">Hospital Inventory Management</p>
+        </div>
+      </div>
+    </header>
+
+    @if (errorMessage()) {
+      <div class="auth-card__alert" role="alert">
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form class="auth-card__form" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <app-input
+        label="Email"
+        type="email"
+        placeholder="name@company.com"
+        autocomplete="email"
+        [required]="true"
+        [error]="emailError"
+        formControlName="email"
+      />
+
+      <app-input
+        label="Password"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+        [required]="true"
+        [error]="passwordError"
+        formControlName="password"
+      />
+
+      <div class="auth-card__actions">
+        <app-button
+          type="submit"
+          variant="primary"
+          [fullWidth]="true"
+          [loading]="loading()"
+        >
+          Sign in
+        </app-button>
+      </div>
+    </form>
+  </section>
+</main>

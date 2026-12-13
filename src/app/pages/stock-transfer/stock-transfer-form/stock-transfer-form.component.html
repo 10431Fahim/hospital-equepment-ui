@@ -1,0 +1,144 @@
+<section class="page">
+  <app-page-header
+    title="New stock transfer"
+    subtitle="Move lot quantities from one warehouse to another"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back
+    </app-button>
+  </app-page-header>
+
+  <form class="st-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="st-card">
+      <h2 class="st-card__title">Transfer details</h2>
+
+      <div class="form-grid">
+        <app-date-input
+          label="Transfer date"
+          [required]="true"
+          [error]="getFieldError('date')"
+          formControlName="date"
+        />
+
+        <app-select
+          label="From warehouse"
+          placeholder="Select source warehouse"
+          [required]="true"
+          [options]="warehouseOptions()"
+          [disabled]="loadingWarehouses()"
+          [error]="getFieldError('fromWarehouse')"
+          formControlName="fromWarehouse"
+        />
+
+        <app-select
+          label="To warehouse"
+          placeholder="Select destination warehouse"
+          [required]="true"
+          [options]="warehouseOptions()"
+          [disabled]="loadingWarehouses()"
+          [error]="getFieldError('toWarehouse')"
+          formControlName="toWarehouse"
+        />
+      </div>
+
+      <div class="field-block">
+        <label class="field-label" for="st-note">Note</label>
+        <textarea
+          id="st-note"
+          class="field-textarea"
+          rows="2"
+          placeholder="Optional note about this stock transfer"
+          formControlName="note"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="st-card">
+      <div class="st-card__header">
+        <h2 class="st-card__title">Transfer lots</h2>
+        <app-button
+          variant="secondary"
+          size="sm"
+          [disabled]="!form.controls.fromWarehouse.value"
+          (clicked)="addLine()"
+        >
+          <lucide-icon [img]="PlusIcon" [size]="15" />
+          Add lot
+        </app-button>
+      </div>
+
+      <div class="lines-list" formArrayName="lines">
+        @for (line of linesArray.controls; track $index; let i = $index) {
+          <div class="line-row" [formGroupName]="i">
+            <div class="line-row__field line-row__lot">
+              <app-select
+                label="Lot"
+                [placeholder]="getLotPlaceholder()"
+                [required]="true"
+                [options]="getLotOptionsForLine(line)"
+                [disabled]="!form.controls.fromWarehouse.value || loadingLots()"
+                [error]="getLineError(line, 'lot')"
+                formControlName="lot"
+              />
+            </div>
+
+            <div class="line-row__field line-row__avail">
+              <span class="line-stat-label">Available</span>
+              <span class="line-stat-value">
+                {{ getSelectedLot(line) ? getAvailableQty(line) : '—' }}
+              </span>
+            </div>
+
+            <div class="line-row__field line-row__qty">
+              <app-input
+                label="Transfer qty"
+                type="number"
+                align="right"
+                [min]="1"
+                [step]="1"
+                [required]="true"
+                [error]="getLineError(line, 'quantity')"
+                formControlName="quantity"
+              />
+            </div>
+
+            <div class="line-row__remove">
+              <button
+                type="button"
+                class="remove-btn"
+                title="Remove lot"
+                aria-label="Remove lot"
+                [disabled]="linesArray.length <= 1"
+                (click)="removeLine(i)"
+              >
+                <lucide-icon [img]="Trash2Icon" [size]="15" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="st-summary">
+        <div class="st-summary__item">
+          <span class="st-summary__label">Total transfer qty</span>
+          <span class="st-summary__value st-summary__value--strong">
+            {{ getTotalQuantity() }}
+          </span>
+        </div>
+      </div>
+
+      <div class="st-card__actions">
+        <app-button variant="secondary" (clicked)="goBack()">
+          Cancel
+        </app-button>
+        @if (canSave()) {
+          <app-button type="submit" variant="primary" [loading]="saving()">
+            <lucide-icon [img]="SaveIcon" [size]="16" />
+            Record transfer
+          </app-button>
+        }
+      </div>
+    </div>
+  </form>
+</section>

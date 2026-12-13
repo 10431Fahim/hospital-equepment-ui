@@ -1,0 +1,127 @@
+.settings-card {
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-5);
+}
+
+.settings-card__header {
+  margin-bottom: var(--space-4);
+}
+
+.settings-card__title {
+  margin: 0;
+  font-size: var(--font-size-h2, 16px);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.settings-card__subtitle {
+  margin: var(--space-1) 0 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.settings-card__loading {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.company-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.company-form__logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-page);
+}
+
+.company-form__logo-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.company-form__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.company-form__upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-muted);
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.company-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.company-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.company-form__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.company-form__textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: 1.45;
+  resize: vertical;
+}
+
+.company-form__textarea:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.company-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .company-form__logo-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .company-form__grid {
+    grid-template-columns: 1fr;
+  }
+}

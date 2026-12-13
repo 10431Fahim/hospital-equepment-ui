@@ -1,0 +1,125 @@
+<div class="page">
+  <app-page-header
+    title="New sales return"
+    [subtitle]="salesCase() ? 'Case ' + getCaseNo(salesCase()!) + ' — ' + getCaseHospitalName(salesCase()!) : 'Select a posted case and lines to return'"
+  >
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back</span>
+    </app-button>
+  </app-page-header>
+
+  @if (createdReturn(); as ret) {
+    <section class="surface-card credit-banner">
+      <div>
+        <h2 class="credit-banner__title">
+          Credit note {{ ret.creditNoteNo }} created
+        </h2>
+        <p class="credit-banner__sub">
+          Date: {{ ret.date | dateDmy }} · Stock returned to lot inventory.
+        </p>
+      </div>
+      <div class="credit-banner__amount">
+        <span class="credit-banner__label">Credit amount (from API)</span>
+        <span class="credit-banner__val tabular">{{ ret.creditAmount | taka }}</span>
+      </div>
+    </section>
+  }
+
+  @if (!salesCase() && !loading()) {
+    <section class="surface-card">
+      <app-select
+        label="Sales case"
+        placeholder="Select a posted sales case"
+        [options]="caseOptions()"
+        [value]="selectedCaseId()"
+        (valueChange)="onCaseSelected($event)"
+      />
+    </section>
+  }
+
+  @if (loading()) {
+    <div class="surface-card loading-box">Loading case lines...</div>
+  } @else if (salesCase()) {
+    <section class="surface-card">
+      <div class="form-row">
+        <app-date-input
+          label="Return date"
+          [value]="returnDate"
+          (valueChange)="returnDate = $event"
+        />
+        <app-input
+          label="Reason"
+          placeholder="e.g. Unused stent returned from OT"
+          [value]="reason"
+          (valueChange)="reason = $event"
+        />
+      </div>
+
+      <div class="table-scroll">
+        <table class="return-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Lot number</th>
+              <th class="num">Sold</th>
+              <th class="num">Returned</th>
+              <th class="num">Remaining</th>
+              <th class="num">Unit price</th>
+              <th class="num">Return qty</th>
+              <th class="num">Line credit</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of lineRows(); track row.caseLineIndex) {
+              <tr>
+                <td>{{ row.productName }}</td>
+                <td>{{ row.sizeLabel }}</td>
+                <td class="tabular">{{ row.lotNumber }}</td>
+                <td class="num tabular">{{ row.soldQty }}</td>
+                <td class="num tabular">{{ row.returnedQty }}</td>
+                <td class="num tabular">{{ row.remainingQty }}</td>
+                <td class="num tabular">{{ row.unitPrice | taka }}</td>
+                <td class="num">
+                  <input
+                    type="number"
+                    class="qty-input tabular"
+                    min="0"
+                    [max]="row.remainingQty"
+                    [disabled]="row.remainingQty === 0"
+                    [ngModel]="row.returnQty"
+                    (ngModelChange)="onQtyChange($index, $event)"
+                  />
+                </td>
+                <td class="num tabular">
+                  {{ row.returnQty * row.unitPrice | taka }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-footer">
+        <div class="estimate-box">
+          <span class="estimate-box__label">Estimated line subtotal</span>
+          <span class="estimate-box__val tabular">
+            {{ estimatedReturnSubtotal() | taka }}
+          </span>
+        </div>
+        <div class="form-actions">
+          <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+          <app-button
+            variant="primary"
+            [disabled]="!hasSelectedLines() || saving()"
+            (clicked)="submit()"
+          >
+            <lucide-icon [img]="RotateCcwIcon" [size]="16" />
+            <span>{{ saving() ? 'Saving...' : 'Save return' }}</span>
+          </app-button>
+        </div>
+      </div>
+    </section>
+  }
+</div>

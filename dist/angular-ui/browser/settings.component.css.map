@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/settings/settings.component.ts"],
+  "sourcesContent": ["\n    .page {\n      display: flex;\n      flex-direction: column;\n      gap: var(--space-4);\n    }\n\n    .settings-content {\n      min-width: 0;\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;AAGF,CAAA;AACE,aAAA;;",
+  "names": []
+}

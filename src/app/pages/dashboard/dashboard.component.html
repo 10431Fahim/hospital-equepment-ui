@@ -1,0 +1,362 @@
+<div class="dashboard">
+  <app-page-header title="Dashboard" [subtitle]="subtitle()">
+    <app-button
+      variant="secondary"
+      size="sm"
+      [loading]="loading()"
+      (clicked)="loadDashboard()"
+    >
+      <lucide-icon [img]="refreshIcon" [size]="15" [strokeWidth]="1.75" />
+      Refresh
+    </app-button>
+  </app-page-header>
+
+  <!-- Quick actions row (44px touch targets on mobile) -->
+  <nav class="quick-actions" aria-label="Quick actions">
+    <a class="quick-action" routerLink="/sales/cases/new">
+      <lucide-icon [img]="plusIcon" [size]="16" [strokeWidth]="1.75" />
+      <span>New case</span>
+    </a>
+    <a class="quick-action" routerLink="/money/expenses/new">
+      <lucide-icon [img]="receiptIcon" [size]="16" [strokeWidth]="1.75" />
+      <span>New expense</span>
+    </a>
+    <a class="quick-action" routerLink="/money/collections-payments/new">
+      <lucide-icon [img]="cashIcon" [size]="16" [strokeWidth]="1.75" />
+      <span>Cash in/out</span>
+    </a>
+    <a class="quick-action" routerLink="/stock/lots">
+      <lucide-icon [img]="scanIcon" [size]="16" [strokeWidth]="1.75" />
+      <span>Scan lot</span>
+    </a>
+  </nav>
+
+  @if (loading() && !summary()) {
+    <div class="kpi-strip kpi-strip--loading" aria-busy="true">
+      @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+        <div class="kpi-cell kpi-cell--skeleton">
+          <div class="skeleton-line skeleton-line--sm"></div>
+          <div class="skeleton-line skeleton-line--lg"></div>
+          <div class="skeleton-line skeleton-line--md"></div>
+        </div>
+      }
+    </div>
+  } @else if (error() && !summary()) {
+    <app-empty-state
+      title="Could not load dashboard"
+      [message]="error()"
+      actionLabel="Retry"
+      (actionClick)="loadDashboard()"
+    />
+  } @else if (summary(); as s) {
+    <!-- Top strip of 5 to 6 key figures -->
+    <section class="kpi-strip" aria-label="Key figures">
+      @for (metric of kpiMetrics(); track metric.id) {
+        <button
+          type="button"
+          class="kpi-cell"
+          [class.kpi-cell--interactive]="!!metric.detailQuery"
+          (click)="openDetail(metric.detailQuery)"
+        >
+          <span class="kpi-cell__label">{{ metric.label }}</span>
+          <span
+            class="kpi-cell__value"
+            [class.kpi-cell__value--danger]="metric.tone === 'danger'"
+          >
+            {{ metric.value }}
+          </span>
+          <span class="kpi-cell__subtext">{{ metric.subtext }}</span>
+        </button>
+      }
+    </section>
+
+    <!-- Status & cash/expense strip -->
+    <section class="status-strip" aria-label="Operational alerts and cash summary">
+      <button
+        type="button"
+        class="status-pill"
+        [class.status-pill--warning]="s.alerts.expiringLotsCount > 0"
+        (click)="openDetail(s.alerts.expiringDetailQuery)"
+      >
+        <span>{{ expiryAlertsText() }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="status-pill"
+        [class.status-pill--danger]="s.alerts.lowStockCount > 0"
+        (click)="openDetail(s.alerts.lowStockDetailQuery)"
+      >
+        <span>
+          @if (s.alerts.lowStockCount > 0) {
+            {{ s.alerts.lowStockCount }} {{ s.alerts.lowStockCount === 1 ? 'item' : 'items' }} low in stock
+          } @else {
+            No low-stock items
+          }
+        </span>
+      </button>
+
+      <button
+        type="button"
+        class="status-pill"
+        (click)="openDetail(s.expensesThisMonth.detailQuery)"
+      >
+        <span>
+          Expenses this month: <strong>{{ formatMoney(s.expensesThisMonth.totalAmount) }}</strong>
+          ({{ s.expensesThisMonth.expenseCount }})
+        </span>
+      </button>
+
+      @if (s.cashInOut; as cash) {
+        <button
+          type="button"
+          class="status-pill"
+          (click)="openDetail(cash.today.detailQuery)"
+        >
+          <span>
+            Today cash in <strong>{{ formatMoney(cash.today.cashIn) }}</strong> · out
+            <strong>{{ formatMoney(cash.today.cashOut) }}</strong>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="status-pill"
+          (click)="openDetail(cash.thisMonth.detailQuery)"
+        >
+          <span>
+            Month cash in <strong>{{ formatMoney(cash.thisMonth.cashIn) }}</strong> · out
+            <strong>{{ formatMoney(cash.thisMonth.cashOut) }}</strong>
+          </span>
+        </button>
+      }
+    </section>
+
+    <!-- Two simple charts -->
+    @if (charts(); as c) {
+      <section class="charts-grid" aria-label="Monthly charts">
+        <app-sales-profit-chart
+          [data]="c.monthlySalesVsProfit"
+          (pointClick)="onSalesChartClick($event)"
+        />
+        @if (canSeeBank() && c.cashInVsOut) {
+          <app-cash-chart
+            [data]="c.cashInVsOut"
+            (pointClick)="onCashChartClick($event)"
+          />
+        }
+      </section>
+    }
+
+    <!-- Compact tables -->
+    <section class="tables-grid" aria-label="Summary tables">
+      <!-- Top hospitals -->
+      <div class="panel">
+        <header class="panel__header">
+          <h2 class="panel__title">Top hospitals (this month)</h2>
+          <button
+            type="button"
+            class="panel__link"
+            (click)="openDetail(s.topHospitals.detailQuery)"
+          >
+            View report
+          </button>
+        </header>
+        @if (s.topHospitals.items.length === 0) {
+          <p class="panel__empty">No hospital sales recorded this month.</p>
+        } @else {
+          <div class="compact-table-wrap">
+            <table class="compact-table">
+              <thead>
+                <tr>
+                  <th>Hospital</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Sales</th>
+                  <th class="num">Due</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of s.topHospitals.items; track row.hospitalId) {
+                  <tr class="clickable-row" (click)="openDetail(s.topHospitals.detailQuery)">
+                    <td>{{ row.shortName || row.hospitalName }}</td>
+                    <td class="num">{{ row.quantity }}</td>
+                    <td class="num">{{ formatMoney(row.value) }}</td>
+                    <td class="num" [class.text-danger]="row.due > 0">{{ formatMoney(row.due) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- Top doctors -->
+      <div class="panel">
+        <header class="panel__header">
+          <h2 class="panel__title">Top doctors (this month)</h2>
+          <button
+            type="button"
+            class="panel__link"
+            (click)="openDetail(s.topDoctors.detailQuery)"
+          >
+            View report
+          </button>
+        </header>
+        @if (s.topDoctors.items.length === 0) {
+          <p class="panel__empty">No doctor sales recorded this month.</p>
+        } @else {
+          <div class="compact-table-wrap">
+            <table class="compact-table">
+              <thead>
+                <tr>
+                  <th>Doctor</th>
+                  <th class="num">Cases</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Sales</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of s.topDoctors.items; track row.doctorId) {
+                  <tr class="clickable-row" (click)="openDetail(s.topDoctors.detailQuery)">
+                    <td>{{ row.doctorName }}</td>
+                    <td class="num">{{ row.caseCount }}</td>
+                    <td class="num">{{ row.quantity }}</td>
+                    <td class="num">{{ formatMoney(row.salesValue) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- Stents sold by product -->
+      <div class="panel">
+        <header class="panel__header">
+          <h2 class="panel__title">Stents sold by product</h2>
+          <button
+            type="button"
+            class="panel__link"
+            (click)="openDetail(s.stentsSoldByProduct.detailQuery)"
+          >
+            View report
+          </button>
+        </header>
+        @if (s.stentsSoldByProduct.items.length === 0) {
+          <p class="panel__empty">No product sales recorded this month.</p>
+        } @else {
+          <div class="compact-table-wrap">
+            <table class="compact-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Sales</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of s.stentsSoldByProduct.items; track row.key) {
+                  <tr class="clickable-row" (click)="openDetail(s.stentsSoldByProduct.detailQuery)">
+                    <td>{{ row.productName || row.label }}</td>
+                    <td class="num">{{ row.quantity }}</td>
+                    <td class="num">{{ formatMoney(row.grossSales) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+
+      <!-- Expiring lots & dues -->
+      <div class="panel">
+        <header class="panel__header">
+          <h2 class="panel__title">Expiring lots &amp; dues</h2>
+          <button
+            type="button"
+            class="panel__link"
+            (click)="openDetail(s.alerts.expiringDetailQuery)"
+          >
+            Expiry report
+          </button>
+        </header>
+        <div class="compact-table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th class="num">Count</th>
+                <th class="num">Amount / Qty</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="clickable-row" (click)="openDetail(s.alerts.expiringDetailQuery)">
+                <td>Expired lots</td>
+                <td class="num" [class.text-danger]="(s.alerts.expirySummary?.expired?.count ?? 0) > 0">
+                  {{ s.alerts.expirySummary?.expired?.count ?? 0 }}
+                </td>
+                <td class="num">{{ s.alerts.expirySummary?.expired?.totalQty ?? 0 }} qty</td>
+              </tr>
+              <tr class="clickable-row" (click)="openDetail(s.alerts.expiringDetailQuery)">
+                <td>Expiring within 30 days</td>
+                <td class="num">{{ s.alerts.expirySummary?.days30?.count ?? 0 }}</td>
+                <td class="num">{{ s.alerts.expirySummary?.days30?.totalQty ?? 0 }} qty</td>
+              </tr>
+              <tr class="clickable-row" (click)="openDetail(s.alerts.expiringDetailQuery)">
+                <td>Expiring within 60 days</td>
+                <td class="num">{{ s.alerts.expirySummary?.days60?.count ?? 0 }}</td>
+                <td class="num">{{ s.alerts.expirySummary?.days60?.totalQty ?? 0 }} qty</td>
+              </tr>
+              <tr class="clickable-row" (click)="openDetail(s.receivableAndPayable.receivableDetailQuery)">
+                <td>Receivable dues</td>
+                <td class="num">{{ s.receivableAndPayable.receivablePartiesCount }} parties</td>
+                <td class="num">{{ formatMoney(s.receivableAndPayable.receivableTotal) }}</td>
+              </tr>
+              <tr class="clickable-row" (click)="openDetail(s.receivableAndPayable.payableDetailQuery)">
+                <td>Payable dues</td>
+                <td class="num">{{ s.receivableAndPayable.payablePartiesCount }} parties</td>
+                <td class="num">{{ formatMoney(s.receivableAndPayable.payableTotal) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Per-account cash and bank balances (when visible) -->
+    @if (canSeeBank() && s.cashAndBank && s.cashAndBank.accounts.length > 0) {
+      <section class="panel" aria-label="Cash and bank accounts">
+        <header class="panel__header">
+          <h2 class="panel__title">Cash and bank accounts</h2>
+          <button
+            type="button"
+            class="panel__link"
+            (click)="openDetail(s.cashAndBank.detailQuery)"
+          >
+            Account balances
+          </button>
+        </header>
+        <div class="compact-table-wrap">
+          <table class="compact-table">
+            <thead>
+              <tr>
+                <th>Account</th>
+                <th>Type</th>
+                <th class="num">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (acc of s.cashAndBank.accounts; track acc._id || acc.accountId || acc.name) {
+                <tr class="clickable-row" (click)="openDetail(s.cashAndBank.detailQuery)">
+                  <td>{{ acc.name }}</td>
+                  <td class="text-muted">{{ acc.kind || 'account' }}</td>
+                  <td class="num" [class.text-danger]="acc.balance < 0">{{ formatMoney(acc.balance) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  }
+</div>

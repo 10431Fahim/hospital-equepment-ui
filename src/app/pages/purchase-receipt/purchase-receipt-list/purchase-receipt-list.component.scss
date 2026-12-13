@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+.pr-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.pr-totals-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.pr-totals-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pr-totals-strip__label {
+  font-size: 11px;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pr-totals-strip__value {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.pr-code {
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.pr-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}

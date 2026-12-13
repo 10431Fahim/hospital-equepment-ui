@@ -1,0 +1,45 @@
+<div class="quick-add-technician-dialog">
+  <div class="quick-add-technician-dialog__header">
+    <h2 class="quick-add-technician-dialog__title">Quick add technician</h2>
+    <p class="quick-add-technician-dialog__subtitle">
+      Add a technician to select them in this case.
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="quick-add-technician-form"
+    novalidate
+  >
+    <app-input
+      label="Technician name"
+      placeholder="e.g. Md. Rafiqul Islam"
+      [required]="true"
+      [error]="getError('name')"
+      formControlName="name"
+    />
+
+    <app-input
+      label="Phone number"
+      type="tel"
+      placeholder="01XXXXXXXXX"
+      [error]="getError('phone')"
+      formControlName="phone"
+    />
+
+    <div class="quick-add-technician-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        Add technician
+      </app-button>
+    </div>
+  </form>
+</div>

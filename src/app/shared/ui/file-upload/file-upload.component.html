@@ -1,0 +1,146 @@
+<div class="ui-upload">
+  @if (label) {
+    <span class="ui-upload__label">{{ label }}</span>
+  }
+
+  <div
+    class="ui-upload__dropzone"
+    [class.ui-upload__dropzone--drag]="dragOver()"
+    [class.ui-upload__dropzone--disabled]="disabled || uploading()"
+    [class.ui-upload__dropzone--error]="!!errorMessage()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <div class="ui-upload__prompt">
+      <p class="ui-upload__hint">{{ displayHint }}</p>
+    </div>
+
+    <div class="ui-upload__actions">
+      <button
+        type="button"
+        class="ui-upload__btn"
+        [disabled]="disabled || uploading()"
+        (click)="openFilePicker()"
+      >
+        <lucide-icon [img]="UploadIcon" [size]="16" [strokeWidth]="1.75" />
+        <span>
+          @if (uploading()) {
+            Uploading...
+          } @else if (attachments().length > 0 && !multiple) {
+            Replace file
+          } @else {
+            Choose file
+          }
+        </span>
+      </button>
+
+      @if (captureAttr) {
+        <button
+          type="button"
+          class="ui-upload__btn ui-upload__btn--camera"
+          [disabled]="disabled || uploading()"
+          (click)="openCameraPicker()"
+        >
+          <lucide-icon [img]="CameraIcon" [size]="16" [strokeWidth]="1.75" />
+          <span>Take photo</span>
+        </button>
+      }
+    </div>
+
+    <input
+      #fileInput
+      type="file"
+      class="ui-upload__input"
+      [accept]="accept"
+      [multiple]="multiple"
+      [disabled]="disabled || uploading()"
+      (change)="onFileSelected($event)"
+    />
+
+    @if (captureAttr) {
+      <input
+        #cameraInput
+        type="file"
+        class="ui-upload__input"
+        accept="image/*"
+        [attr.capture]="captureAttr"
+        [disabled]="disabled || uploading()"
+        (change)="onFileSelected($event)"
+      />
+    }
+  </div>
+
+  @if (errorMessage()) {
+    <p class="ui-upload__error" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (attachments().length > 0) {
+    <div class="ui-upload__list">
+      @for (item of attachments(); track item._id || item.url + $index; let i = $index) {
+        @if (isImage(item)) {
+          <div class="ui-upload__thumb-card">
+            <a
+              class="ui-upload__thumb-link"
+              [href]="resolveUrl(item.url)"
+              target="_blank"
+              rel="noopener noreferrer"
+              [title]="item.originalName || 'View image'"
+            >
+              <img
+                class="ui-upload__thumb-img"
+                [src]="resolveUrl(item.url)"
+                [alt]="item.originalName || 'Uploaded image'"
+              />
+            </a>
+            <div class="ui-upload__thumb-meta">
+              <span class="ui-upload__file-name" [title]="item.originalName">
+                {{ item.originalName || 'Image' }}
+              </span>
+              @if (formatSize(item.size)) {
+                <span class="ui-upload__file-size">{{ formatSize(item.size) }}</span>
+              }
+            </div>
+            <button
+              type="button"
+              class="ui-upload__remove-btn"
+              [disabled]="disabled || uploading()"
+              aria-label="Remove attachment"
+              title="Remove"
+              (click)="confirmRemove(i)"
+            >
+              <lucide-icon [img]="TrashIcon" [size]="15" [strokeWidth]="1.75" />
+            </button>
+          </div>
+        } @else {
+          <div class="ui-upload__chip">
+            <lucide-icon [img]="FileTextIcon" [size]="16" [strokeWidth]="1.75" class="ui-upload__chip-icon" />
+            <a
+              class="ui-upload__chip-link"
+              [href]="resolveUrl(item.url)"
+              target="_blank"
+              rel="noopener noreferrer"
+              [title]="item.originalName"
+            >
+              <span class="ui-upload__file-name">{{ item.originalName || 'Document.pdf' }}</span>
+              <lucide-icon [img]="ExternalLinkIcon" [size]="12" [strokeWidth]="1.75" />
+            </a>
+            @if (formatSize(item.size)) {
+              <span class="ui-upload__file-size">{{ formatSize(item.size) }}</span>
+            }
+            <button
+              type="button"
+              class="ui-upload__remove-btn"
+              [disabled]="disabled || uploading()"
+              aria-label="Remove attachment"
+              title="Remove"
+              (click)="confirmRemove(i)"
+            >
+              <lucide-icon [img]="TrashIcon" [size]="15" [strokeWidth]="1.75" />
+            </button>
+          </div>
+        }
+      }
+    </div>
+  }
+</div>

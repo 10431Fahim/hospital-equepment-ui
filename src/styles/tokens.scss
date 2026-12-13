@@ -1,0 +1,41 @@
+// Design tokens from docs/CLIENT-SPEC.md section 12
+:root {
+  // Surfaces and borders
+  --color-page: #F7F6F2;
+  --color-surface: #FFFFFF;
+  --color-border: #DDDAD2;
+  --color-row-hover: #F3F1EC;
+
+  // Text
+  --color-ink: #1E2A32;
+  --color-muted: #5F6B73;
+
+  // Single accent colour (deep teal)
+  --color-accent: #1F5F5B;
+  --color-accent-hover: #184B48;
+  --color-accent-contrast: #FFFFFF;
+
+  // Muted status colours (only for real status, never decoration)
+  --color-positive: #2F7D4F;
+  --color-warning: #B7791F;
+  --color-danger: #B03A2E;
+
+  // Shape
+  --radius: 4px;
+  --border-width: 1px;
+
+  // One subtle shadow only for menus and dialogs
+  --shadow-popover: 0 2px 8px rgba(30, 42, 50, 0.08);
+
+  // Spacing scale (4/8 px)
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  // Touch target minimum on mobile
+  --touch-target-min: 44px;
+}

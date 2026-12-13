@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/pipes/taka.pipe.ts"],
+  "sourcesContent": ["import { Pipe, PipeTransform } from '@angular/core';\nimport { formatTaka } from '../../core/utils/money.util';\n\n@Pipe({\n  name: 'taka',\n  standalone: true,\n})\nexport class TakaPipe implements PipeTransform {\n  transform(value: number | null | undefined): string {\n    return formatTaka(value);\n  }\n}\n"],
+  "mappings": ";;;;;;;;;;AAOM,IAAO,WAAP,MAAO,UAAQ;EACnB,UAAU,OAAgC;AACxC,WAAO,WAAW,KAAK;EACzB;;;uCAHW,WAAQ;IAAA;EAAA;;mFAAR,WAAQ,MAAA,KAAA,CAAA;EAAA;;;sEAAR,UAAQ,CAAA;UAJpB;WAAK;MACJ,MAAM;MACN,YAAY;KACb;;;",
+  "names": []
+}

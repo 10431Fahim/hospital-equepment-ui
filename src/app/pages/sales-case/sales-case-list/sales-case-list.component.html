@@ -1,0 +1,128 @@
+<div class="page">
+  <app-page-header
+    title="Sales cases"
+    subtitle="Procedures, lot consumption, collections and returns"
+  >
+    <app-button
+      *appCan="['cases', 'create']"
+      variant="primary"
+      (clicked)="openNew()"
+    >
+      <lucide-icon [img]="PlusIcon" [size]="16" />
+      <span>New case</span>
+    </app-button>
+  </app-page-header>
+
+  <app-filter-row
+    searchLabel="Search"
+    searchPlaceholder="Case no, patient name or ID..."
+    [showDateRange]="true"
+    [presets]="datePresets"
+    [selects]="filterSelects()"
+    [hasExtraActiveFilters]="!!lotNumberFilter.trim() || onlyWithWarnings"
+    (filtersChange)="onFiltersChange($event)"
+    (cleared)="onClearFilters()"
+  >
+    <div class="sc-extra-filter">
+      <app-input
+        label="Lot number"
+        placeholder="e.g. LOT-2026"
+        [value]="lotNumberFilter"
+        (valueChange)="lotNumberFilter = $event; onExtraFilterChange()"
+      />
+    </div>
+    <label class="sc-warning-toggle">
+      <input
+        type="checkbox"
+        [(ngModel)]="onlyWithWarnings"
+        (ngModelChange)="onExtraFilterChange()"
+      />
+      <span>Only with warnings</span>
+    </label>
+  </app-filter-row>
+
+  <div class="table-wrap">
+    <app-data-table
+      [columns]="columns()"
+      [rows]="rows()"
+      [loading]="loading()"
+      [clickableRows]="true"
+      emptyTitle="No sales cases found"
+      emptyDescription="Adjust your filters or create a new sales case."
+      [emptyActionLabel]="canCreate() ? 'New case' : ''"
+      (rowClick)="openDetail($event)"
+      (emptyAction)="openNew()"
+    />
+  </div>
+
+  <app-pagination
+    [page]="currentPage()"
+    [pageSize]="pageSize()"
+    [total]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</div>
+
+<ng-template #caseNoTpl let-row>
+  <div class="case-no-cell">
+    <span class="case-no-cell__code">{{ getCaseNo(row) }}</span>
+    @if (row.status === 'cancelled') {
+      <app-badge tone="neutral" size="sm">Cancelled</app-badge>
+    }
+  </div>
+</ng-template>
+
+<ng-template #patientTpl let-row>
+  <div class="patient-cell">
+    <div class="patient-cell__name">
+      {{ row.patientName || 'Unnamed patient' }}
+      @if (row.patientId) {
+        <span class="patient-cell__id">({{ row.patientId }})</span>
+      }
+    </div>
+    @if (row.warnings?.length) {
+      <app-badge tone="warning" size="sm">
+        <lucide-icon [img]="AlertTriangleIcon" [size]="12" />
+        <span>{{ getCaseWarningLabel(row) }}</span>
+      </app-badge>
+    }
+  </div>
+</ng-template>
+
+<ng-template #collectedTpl let-row>
+  @let pay = getCasePaymentStatus(row);
+  <app-badge [tone]="pay.tone">{{ pay.label }}</app-badge>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  <div class="row-actions" (click)="$event.stopPropagation()">
+    <app-button
+      variant="ghost"
+      size="sm"
+      title="View case"
+      (clicked)="openDetail(row)"
+    >
+      <lucide-icon [img]="EyeIcon" [size]="15" />
+    </app-button>
+    @if (canEditPerm() && canEditSalesCase(row)) {
+      <app-button
+        variant="ghost"
+        size="sm"
+        title="Edit case"
+        (clicked)="openEdit(row)"
+      >
+        <lucide-icon [img]="PencilIcon" [size]="15" />
+      </app-button>
+    }
+    @if (canCancelPerm() && canCancelSalesCase(row)) {
+      <app-button
+        variant="ghost"
+        size="sm"
+        title="Cancel case"
+        (clicked)="cancelCase(row)"
+      >
+        <lucide-icon [img]="XCircleIcon" [size]="15" />
+      </app-button>
+    }
+  </div>
+</ng-template>

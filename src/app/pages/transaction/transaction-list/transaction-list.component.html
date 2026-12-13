@@ -1,0 +1,114 @@
+<section class="page">
+  <app-page-header
+    title="Transactions"
+    subtitle="Cash in, cash out, and transfers between accounts"
+  >
+    <app-button variant="secondary" (clicked)="openCashBook()">
+      <lucide-icon [img]="BookOpenIcon" [size]="16" />
+      Cash book
+    </app-button>
+
+    @if (canSeeBank()) {
+      <app-button variant="secondary" (clicked)="openStatements()">
+        <lucide-icon [img]="FileSpreadsheetIcon" [size]="16" />
+        Statements
+      </app-button>
+    }
+
+    <ng-container *appCan="['transactions', 'create']">
+      <app-button variant="secondary" (clicked)="openQuickForm('transfer')">
+        <lucide-icon [img]="ArrowLeftRightIcon" [size]="16" />
+        Transfer
+      </app-button>
+      <app-button variant="secondary" (clicked)="openQuickForm('out')">
+        <lucide-icon [img]="ArrowUpRightIcon" [size]="16" />
+        Cash out
+      </app-button>
+      <app-button variant="primary" (clicked)="openQuickForm('in')">
+        <lucide-icon [img]="ArrowDownLeftIcon" [size]="16" />
+        Cash in
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search voucher, reference, method, or note"
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No transactions found"
+    emptyMessage="No transactions match the current filters. Record cash in, cash out, or a transfer between accounts."
+  />
+
+  <ng-template #kindTpl let-row>
+    <div class="tx-kind">
+      <app-badge [tone]="isTransfer(row.kind) ? 'neutral' : row.direction === 'in' ? 'positive' : 'warning'">
+        {{ getKindLabel(row.kind) }}
+      </app-badge>
+    </div>
+  </ng-template>
+
+  <ng-template #amountTpl let-row>
+    <span
+      class="tx-amount"
+      [class.tx-amount--in]="row.direction === 'in' && row.status !== 'cancelled'"
+      [class.tx-amount--out]="row.direction === 'out' && row.status !== 'cancelled'"
+      [class.tx-amount--cancelled]="row.status === 'cancelled'"
+    >
+      {{ formatAmount(row) }}
+    </span>
+  </ng-template>
+
+  <ng-template #reconciledTpl let-row>
+    <app-badge [tone]="row.reconciled ? 'positive' : 'neutral'">
+      {{ row.reconciled ? 'Reconciled' : 'Unmatched' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <div class="tx-status">
+      <app-badge [tone]="getStatusTone(row.status)">
+        {{ getStatusLabel(row.status) }}
+      </app-badge>
+      @if (row.status === 'cancelled' && row.cancelReason) {
+        <span class="tx-status__reason">{{ row.cancelReason }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="tx-actions">
+      @if (row.status === 'posted') {
+        <ng-container *appCan="['transactions', 'cancel']">
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger"
+            title="Cancel transaction"
+            aria-label="Cancel transaction"
+            (click)="cancelTransaction(row, $event)"
+          >
+            <lucide-icon [img]="XCircleIcon" [size]="15" />
+            <span>Cancel</span>
+          </button>
+        </ng-container>
+      } @else {
+        <span class="tx-muted">—</span>
+      }
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

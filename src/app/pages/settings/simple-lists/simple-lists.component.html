@@ -1,0 +1,168 @@
+<div class="settings-section">
+  <div class="settings-section__bar">
+    <div>
+      <h2 class="settings-section__title">{{ meta.title }}</h2>
+      <p class="settings-section__subtitle">{{ meta.subtitle }}</p>
+    </div>
+    @if (!formOpen()) {
+      <app-button variant="primary" (clicked)="openCreate()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        {{ meta.addLabel }}
+      </app-button>
+    }
+  </div>
+
+  @if (formOpen()) {
+    <form
+      [formGroup]="form"
+      (ngSubmit)="onSubmit()"
+      class="inline-form-card"
+      novalidate
+    >
+      <h3 class="inline-form-card__title">
+        {{ editingId() ? 'Edit ' + meta.singular : 'New ' + meta.singular }}
+      </h3>
+
+      <div class="inline-form-card__grid">
+        <app-input
+          label="Name"
+          [placeholder]="
+            mode === 'units'
+              ? 'e.g. Piece'
+              : mode === 'payment-methods'
+                ? 'e.g. bKash Merchant'
+                : 'e.g. Main Store'
+          "
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        @if (mode === 'units') {
+          <app-input
+            label="Short name"
+            placeholder="e.g. pcs"
+            [required]="true"
+            [error]="getError('shortName')"
+            formControlName="shortName"
+          />
+        }
+
+        @if (mode === 'payment-methods') {
+          <app-select
+            label="Kind"
+            [required]="true"
+            [options]="paymentKindOptions"
+            [error]="getError('kind')"
+            formControlName="kind"
+          />
+        }
+
+        @if (mode === 'warehouses') {
+          <app-input
+            label="Code"
+            placeholder="e.g. MAIN"
+            [required]="true"
+            [error]="getError('code')"
+            formControlName="code"
+          />
+
+          <app-input
+            label="Address"
+            placeholder="Location or floor"
+            formControlName="address"
+          />
+        }
+      </div>
+
+      @if (mode === 'warehouses') {
+        <label class="inline-form-card__checkbox">
+          <input type="checkbox" formControlName="isDefault" />
+          <span>Set as default warehouse</span>
+        </label>
+      }
+
+      <div class="inline-form-card__actions">
+        <app-button
+          type="button"
+          variant="secondary"
+          [disabled]="saving()"
+          (clicked)="closeForm()"
+        >
+          Cancel
+        </app-button>
+        <app-button
+          type="submit"
+          variant="primary"
+          [loading]="saving()"
+          [disabled]="saving()"
+        >
+          {{ editingId() ? 'Update' : 'Create' }}
+        </app-button>
+      </div>
+    </form>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    [emptyTitle]="meta.emptyTitle"
+    [emptyMessage]="meta.emptyMessage"
+  />
+
+  <ng-template #kindTpl let-row>
+    <app-badge tone="neutral">{{ kindLabel(row.kind) }}</app-badge>
+  </ng-template>
+
+  <ng-template #defaultTpl let-row>
+    @if (row.isDefault) {
+      <app-badge tone="accent">Default</app-badge>
+    } @else {
+      <span class="muted-dash">—</span>
+    }
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="row-actions">
+      @if (mode === 'warehouses' && !row.isDefault && row.isActive) {
+        <button
+          type="button"
+          class="icon-btn icon-btn--accent"
+          title="Set default"
+          (click)="setDefaultWarehouse(row)"
+        >
+          <lucide-icon [img]="StarIcon" [size]="14" />
+          <span>Set default</span>
+        </button>
+      }
+
+      <button
+        type="button"
+        class="icon-btn"
+        title="Edit"
+        (click)="openEdit(row)"
+      >
+        <lucide-icon [img]="PencilIcon" [size]="14" />
+        <span>Edit</span>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        [class.icon-btn--danger]="row.isActive"
+        [title]="row.isActive ? 'Deactivate' : 'Activate'"
+        (click)="toggleActive(row)"
+      >
+        <lucide-icon [img]="row.isActive ? PowerOffIcon : PowerIcon" [size]="14" />
+        <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+      </button>
+    </div>
+  </ng-template>
+</div>

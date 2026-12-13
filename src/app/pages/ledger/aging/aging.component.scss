@@ -1,0 +1,212 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.aging-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.aging-filters__field {
+  min-width: 170px;
+  flex: 1 1 170px;
+  max-width: 230px;
+}
+
+.aging-filters__field--wide {
+  max-width: 260px;
+}
+
+.aging-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 38px;
+  font-size: 13px;
+  color: var(--color-ink);
+  cursor: pointer;
+
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--color-accent);
+  }
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.summary-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.summary-strip__item--primary {
+  border-left: 3px solid var(--color-accent);
+}
+
+.summary-strip__label {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.summary-strip__value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-strip__value--warn,
+.aging-warn {
+  color: var(--color-danger, #b42318);
+  font-weight: 600;
+}
+
+.aging-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.aging-total {
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.party-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.party-cell__name {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.party-cell__phone {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.payable-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.payable-group__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.payable-group__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.payable-group__total {
+  font-size: 13px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    color: var(--color-ink);
+  }
+}
+
+.aging-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .aging-filters__field,
+  .aging-filters__field--wide {
+    max-width: none;
+  }
+
+  .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aging-desktop {
+    display: none;
+  }
+
+  .aging-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .aging-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    width: 100%;
+    padding: var(--space-3);
+    text-align: left;
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+    cursor: pointer;
+  }
+
+  .aging-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .aging-card__name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .aging-card__phone {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .aging-card__total {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .aging-card__buckets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    font-size: 12px;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}

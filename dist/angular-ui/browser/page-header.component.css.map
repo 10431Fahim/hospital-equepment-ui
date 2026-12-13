@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/ui/page-header/page-header.component.ts"],
+  "sourcesContent": ["\n    .ui-page-header {\n      display: flex;\n      align-items: flex-start;\n      justify-content: space-between;\n      gap: var(--space-4);\n      margin-bottom: var(--space-4);\n    }\n\n    .ui-page-header__text {\n      min-width: 0;\n    }\n\n    .ui-page-header__title {\n      margin: 0;\n      font-size: 20px;\n      font-weight: 600;\n      color: var(--color-ink);\n      line-height: 1.25;\n    }\n\n    .ui-page-header__subtitle {\n      margin: var(--space-1) 0 0 0;\n      font-size: 13px;\n      color: var(--color-muted);\n    }\n\n    .ui-page-header__actions {\n      display: flex;\n      align-items: center;\n      flex-wrap: wrap;\n      gap: var(--space-2);\n      flex-shrink: 0;\n    }\n\n    @media (max-width: 767px) {\n      .ui-page-header {\n        flex-direction: column;\n        align-items: stretch;\n        gap: var(--space-3);\n      }\n\n      .ui-page-header__actions {\n        width: 100%;\n      }\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA,IAAA;AACA,iBAAA,IAAA;;AAGF,CAAA;AACE,aAAA;;AAGF,CAAA;AACE,UAAA;AACA,aAAA;AACA,eAAA;AACA,SAAA,IAAA;AACA,eAAA;;AAGF,CAAA;AACE,UAAA,IAAA,WAAA,EAAA,EAAA;AACA,aAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,aAAA;AACA,OAAA,IAAA;AACA,eAAA;;AAGF,QAAA,WAAA;AACE,GAnCF;AAoCI,oBAAA;AACA,iBAAA;AACA,SAAA,IAAA;;AAGF,GAfF;AAgBI,WAAA;;;",
+  "names": []
+}

@@ -1,0 +1,75 @@
+<section class="page">
+  <app-page-header
+    title="Stock transfers"
+    subtitle="Move lot stock between warehouses and cancel posted transfers"
+  >
+    <ng-container *appCan="['stock', 'create']">
+      <app-button variant="primary" (clicked)="openNewTransfer()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        New transfer
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by transfer no or note"
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    [clickableRows]="true"
+    emptyTitle="No stock transfers found"
+    emptyMessage="No stock transfers match the current filters. Try clearing filters or create a new transfer."
+    (rowClick)="openDetail($event)"
+  />
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="getStatusTone(row.status)">
+      {{ getStatusLabel(row.status) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="st-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        title="View transfer"
+        aria-label="View transfer"
+        (click)="openDetail(row); $event.stopPropagation()"
+      >
+        <lucide-icon [img]="EyeIcon" [size]="15" />
+        <span>View</span>
+      </button>
+
+      @if (canCancelTransfer(row)) {
+        <ng-container *appCan="['stock', 'cancel']">
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger"
+            title="Cancel transfer"
+            aria-label="Cancel transfer"
+            (click)="cancelTransfer(row, $event)"
+          >
+            <lucide-icon [img]="XCircleIcon" [size]="15" />
+            <span>Cancel</span>
+          </button>
+        </ng-container>
+      }
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

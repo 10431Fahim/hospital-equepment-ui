@@ -1,0 +1,80 @@
+<section class="page">
+  <app-page-header
+    title="Products"
+    subtitle="Manage products, categories, selling prices, and size variants"
+  >
+    <ng-container *appCan="['products', 'create']">
+      <app-button variant="primary" (clicked)="openAddProduct()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add product
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by name, code, brand, or model"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No products found"
+    emptyMessage="No products match the current filter. Try clearing filters or add a new product."
+  />
+
+  <ng-template #nameTpl let-row>
+    <div class="product-name-cell">
+      <span class="product-name-cell__name">{{ row.name }}</span>
+      <span class="product-name-cell__code">{{ row.code }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="product-actions">
+      <ng-container *appCan="['products', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit product"
+          aria-label="Edit product"
+          (click)="openEditProduct(row)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate product' : 'Activate product'"
+          (click)="toggleProductActive(row)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? XCircleIcon : CheckCircleIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

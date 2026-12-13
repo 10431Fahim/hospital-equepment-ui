@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/expiry-report/expiry-report.component.ts"],
+  "sourcesContent": ["\n    .report-filter-slot {\n      width: 195px;\n      flex: 0 0 auto;\n    }\n\n    .exp-danger {\n      color: var(--color-danger);\n      font-weight: 600;\n    }\n\n    @media (max-width: 767px) {\n      .report-filter-slot {\n        width: 100%;\n      }\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,SAAA;AACA,QAAA,EAAA,EAAA;;AAGF,CAAA;AACE,SAAA,IAAA;AACA,eAAA;;AAGF,QAAA,WAAA;AACE,GAXF;AAYI,WAAA;;;",
+  "names": []
+}

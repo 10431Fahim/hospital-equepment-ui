@@ -1,0 +1,137 @@
+<div class="variants-panel">
+  <div class="variants-panel__header">
+    <div>
+      <h2 class="variants-panel__title">Size variants</h2>
+      <p class="variants-panel__subtitle">
+        Manage size combinations for this product based on its category attributes.
+      </p>
+    </div>
+  </div>
+
+  @if (sortedAttributes().length === 0) {
+    <div class="variants-empty-note">
+      This category has no size attributes. Products without size attributes do not need size variants.
+    </div>
+  } @else {
+    <div class="variants-builder" *appCan="['products', 'create']">
+      <div class="variants-builder__header">
+        <span class="variants-builder__title">Add size combination</span>
+        @if (previewLabel()) {
+          <app-badge tone="info">Size: {{ previewLabel() }}</app-badge>
+        }
+      </div>
+
+      <div class="variants-builder__attrs">
+        @for (attr of sortedAttributes(); track attr._id) {
+          <div class="attr-picker">
+            <app-select
+              [label]="attr.unit ? attr.name + ' (' + attr.unit + ')' : attr.name"
+              placeholder="Select value"
+              [required]="true"
+              [options]="getValueOptions(attr._id)"
+              [ngModel]="selectedValues()[attr._id] || ''"
+              (ngModelChange)="onSelectValue(attr._id, $event)"
+            />
+            <app-quick-add-attribute-value
+              [attributeTypeId]="attr._id"
+              [attributeName]="attr.name"
+              [attributeUnit]="attr.unit || ''"
+              [valueType]="attr.type"
+              [nextSortOrder]="getNextSortOrder(attr._id)"
+              (valueAdded)="onQuickValueAdded(attr._id, $event)"
+            />
+          </div>
+        }
+      </div>
+
+      <div class="variants-builder__meta">
+        <app-input
+          label="Variant SKU (optional)"
+          placeholder="Optional variant code"
+          [ngModel]="newSku()"
+          (ngModelChange)="newSku.set($event)"
+        />
+        <app-input
+          label="Reorder level override"
+          type="number"
+          align="right"
+          placeholder="Use product default"
+          [min]="0"
+          [ngModel]="newReorderLevel()"
+          (ngModelChange)="newReorderLevel.set($event)"
+        />
+        <div class="variants-builder__submit">
+          <app-button
+            variant="primary"
+            [loading]="savingVariant()"
+            [disabled]="loadingValues()"
+            (clicked)="addVariant()"
+          >
+            <lucide-icon [img]="PlusIcon" [size]="16" />
+            Add combination
+          </app-button>
+        </div>
+      </div>
+
+      @if (formError()) {
+        <p class="variants-builder__error" role="alert">{{ formError() }}</p>
+      }
+    </div>
+  }
+
+  @if (loadingVariants()) {
+    <div class="variants-state">Loading size variants...</div>
+  } @else if (variants().length === 0) {
+    <div class="variants-state">
+      No size variants added yet.
+    </div>
+  } @else {
+    <div class="variants-table-wrap">
+      <table class="variants-table">
+        <thead>
+          <tr>
+            <th>Size label</th>
+            <th>Attributes</th>
+            <th>SKU</th>
+            <th class="num">Reorder level</th>
+            <th>Status</th>
+            <th class="right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (variant of variants(); track variant._id) {
+            <tr>
+              <td class="size-cell">{{ variant.sizeLabel || 'Default' }}</td>
+              <td>{{ formatAttributeSummary(variant) }}</td>
+              <td>{{ variant.sku || '—' }}</td>
+              <td class="num">
+                {{ variant.reorderLevel !== null && variant.reorderLevel !== undefined ? variant.reorderLevel : 'Default' }}
+              </td>
+              <td>
+                <app-badge [tone]="variant.isActive ? 'positive' : 'neutral'">
+                  {{ variant.isActive ? 'Active' : 'Inactive' }}
+                </app-badge>
+              </td>
+              <td class="right">
+                <ng-container *appCan="['products', 'edit']">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [class.icon-btn--danger]="variant.isActive"
+                    (click)="toggleVariantActive(variant)"
+                  >
+                    <lucide-icon
+                      [img]="variant.isActive ? XCircleIcon : CheckCircleIcon"
+                      [size]="14"
+                    />
+                    <span>{{ variant.isActive ? 'Deactivate' : 'Activate' }}</span>
+                  </button>
+                </ng-container>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

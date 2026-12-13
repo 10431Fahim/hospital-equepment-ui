@@ -1,0 +1,293 @@
+<div class="lot-lines">
+  @for (line of linesArray.controls; track $index; let i = $index) {
+    <div class="lot-line-card" [formGroup]="line">
+      <div class="lot-line-card__header">
+        <div class="lot-line-card__title">
+          <span>Lot line #{{ i + 1 }}</span>
+          @if (isDuplicateInReceipt(i)) {
+            <app-badge tone="warning">Duplicate in receipt</app-badge>
+          }
+          @if (line.controls['confirmAddToExistingLot'].value) {
+            <app-badge tone="accent">Adding to existing lot</app-badge>
+          }
+        </div>
+        @if (!disabled) {
+          <div class="lot-line-card__actions">
+            <app-button
+              variant="ghost"
+              size="sm"
+              (clicked)="duplicateLineRequested.emit(i)"
+            >
+              <lucide-icon [img]="CopyPlusIcon" [size]="14"></lucide-icon>
+              <span>Add another lot</span>
+            </app-button>
+            @if (linesArray.length > 1) {
+              <app-button
+                variant="ghost"
+                size="sm"
+                (clicked)="removeLineRequested.emit(i)"
+              >
+                <lucide-icon [img]="Trash2Icon" [size]="14"></lucide-icon>
+              </app-button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="lot-line-card__grid">
+        <app-select
+          label="Product"
+          placeholder="Select product"
+          formControlName="product"
+          [options]="productOptions()"
+          [required]="true"
+          [disabled]="disabled"
+          [error]="lineError(line, 'product')"
+          (valueChange)="onProductChange(i, $event)"
+        ></app-select>
+
+        <div class="lot-line-card__size-wrap">
+          <app-select
+            label="Size / variant"
+            [placeholder]="
+              isLoadingVariants(line.controls['product'].value)
+                ? 'Loading sizes...'
+                : hasVariants(line.controls['product'].value)
+                  ? 'Select size'
+                  : 'Default / no size'
+            "
+            formControlName="variant"
+            [options]="
+              variantOptions(
+                line.controls['product'].value,
+                line.controls['variant'].value
+              )
+            "
+            [allowEmpty]="true"
+            [disabled]="disabled || !line.controls['product'].value"
+            (valueChange)="onValueChange()"
+          ></app-select>
+          @if (!disabled && line.controls['product'].value) {
+            <button
+              type="button"
+              class="lot-line-card__add-size-btn"
+              (click)="openQuickSize(i)"
+            >
+              + Add missing size
+            </button>
+          }
+        </div>
+
+        <app-input
+          label="Lot number"
+          type="text"
+          placeholder="e.g. 0013220542"
+          formControlName="lotNumber"
+          [required]="true"
+          [disabled]="disabled"
+          [error]="lineError(line, 'lotNumber')"
+          (valueChange)="onValueChange()"
+        ></app-input>
+
+        <app-input
+          label="Quantity"
+          type="number"
+          align="right"
+          [min]="1"
+          [step]="1"
+          formControlName="quantity"
+          [required]="true"
+          [disabled]="disabled"
+          [error]="lineError(line, 'quantity')"
+          (valueChange)="onValueChange()"
+        ></app-input>
+
+        @if (canSeeCost) {
+          <app-input
+            label="Unit price (BDT)"
+            type="number"
+            align="right"
+            [min]="0"
+            [step]="1"
+            formControlName="unitPrice"
+            [required]="true"
+            [disabled]="disabled"
+            [error]="lineError(line, 'unitPrice')"
+            (valueChange)="onValueChange()"
+          ></app-input>
+        }
+      </div>
+
+      @if (quickSizeLineIndex() === i) {
+        <div class="quick-size-panel">
+          <div class="quick-size-panel__header">
+            <span class="quick-size-panel__title">Add missing size</span>
+            <button
+              type="button"
+              class="quick-size-panel__close"
+              aria-label="Close"
+              (click)="closeQuickSize()"
+            >
+              <lucide-icon [img]="XIcon" [size]="15"></lucide-icon>
+            </button>
+          </div>
+
+          @if (quickSizeLoading()) {
+            <p class="quick-size-panel__hint">Loading category attributes...</p>
+          } @else {
+            @if (quickSizeAttributes().length === 0) {
+              <p class="quick-size-panel__hint">
+                No size attributes are assigned to this category. Create a default
+                variant?
+              </p>
+            } @else {
+              <div class="quick-size-panel__fields">
+                @for (attrState of quickSizeAttributes(); track attrState.attributeType._id) {
+                  <div class="quick-size-panel__attr">
+                    <app-select
+                      [label]="attrState.attributeType.name"
+                      placeholder="Choose existing"
+                      [options]="getQuickSizeValueOptions(attrState)"
+                      [allowEmpty]="true"
+                      [(ngModel)]="attrState.selectedValueId"
+                      [ngModelOptions]="{ standalone: true }"
+                    ></app-select>
+                    <app-input
+                      [label]="'Or new ' + attrState.attributeType.name"
+                      type="text"
+                      placeholder="Type new value"
+                      [(ngModel)]="attrState.newValueText"
+                      [ngModelOptions]="{ standalone: true }"
+                    ></app-input>
+                  </div>
+                }
+              </div>
+            }
+
+            @if (quickSizeError()) {
+              <p class="quick-size-panel__error" role="alert">
+                {{ quickSizeError() }}
+              </p>
+            }
+
+            <div class="quick-size-panel__actions">
+              <app-button variant="secondary" size="sm" (clicked)="closeQuickSize()">
+                Cancel
+              </app-button>
+              <app-button
+                variant="primary"
+                size="sm"
+                [loading]="quickSizeSaving()"
+                (clicked)="saveQuickSize(i)"
+              >
+                Create &amp; select size
+              </app-button>
+            </div>
+          }
+        </div>
+      }
+
+      @if (line.controls['product'].value) {
+        @if (isLoadingLotSettings(line.controls['product'].value)) {
+          <p class="lot-line-card__hint">Loading lot fields for category...</p>
+        } @else {
+          @let lotFields = getEnabledLotFields(line.controls['product'].value);
+          @if (lotFields.length > 0) {
+            <div class="lot-line-card__dynamic" [formGroup]="getLotFieldsGroup(line)">
+              @for (field of lotFields; track field.key) {
+                @switch (field.type) {
+                  @case ('date') {
+                    <app-date-input
+                      [label]="field.label"
+                      [formControlName]="field.key"
+                      [required]="field.required"
+                      [disabled]="disabled"
+                      [error]="lotFieldError(line, field.key)"
+                    ></app-date-input>
+                  }
+                  @case ('number') {
+                    <app-input
+                      [label]="field.label"
+                      type="number"
+                      align="right"
+                      [formControlName]="field.key"
+                      [required]="field.required"
+                      [disabled]="disabled"
+                      [error]="lotFieldError(line, field.key)"
+                    ></app-input>
+                  }
+                  @case ('list') {
+                    <app-select
+                      [label]="field.label"
+                      placeholder="Select"
+                      [options]="getListOptions(field)"
+                      [allowEmpty]="!field.required"
+                      [formControlName]="field.key"
+                      [required]="field.required"
+                      [disabled]="disabled"
+                      [error]="lotFieldError(line, field.key)"
+                    ></app-select>
+                  }
+                  @case ('boolean') {
+                    <label class="lot-line-card__checkbox">
+                      <input
+                        type="checkbox"
+                        [formControlName]="field.key"
+                        [disabled]="disabled"
+                      />
+                      <span>
+                        {{ field.label }}
+                        @if (field.required) {
+                          <span class="lot-line-card__req">*</span>
+                        }
+                      </span>
+                    </label>
+                  }
+                  @default {
+                    <app-input
+                      [label]="field.label"
+                      type="text"
+                      [formControlName]="field.key"
+                      [required]="field.required"
+                      [disabled]="disabled"
+                      [error]="lotFieldError(line, field.key)"
+                    ></app-input>
+                  }
+                }
+              }
+            </div>
+          }
+        }
+      }
+
+      @if (canSeeCost) {
+        <div class="lot-line-card__cost-preview">
+          <span>
+            Line subtotal:
+            <strong class="num">{{ getLineSubtotal(line) | taka }}</strong>
+          </span>
+          @if (allocations[i]; as alloc) {
+            <span>
+              Extra allocated:
+              <strong class="num">{{ alloc.lineExtraTotal | taka }}</strong>
+              ({{ alloc.extraPerUnit | taka }}/unit)
+            </span>
+            <span class="lot-line-card__landed">
+              Landed unit cost:
+              <strong class="num">{{ alloc.landedUnitCost | taka }}</strong>
+            </span>
+          }
+        </div>
+      }
+    </div>
+  }
+
+  @if (!disabled) {
+    <div class="lot-lines__footer">
+      <app-button variant="secondary" size="sm" (clicked)="addLineRequested.emit()">
+        <lucide-icon [img]="PlusIcon" [size]="15"></lucide-icon>
+        <span>Add lot line</span>
+      </app-button>
+    </div>
+  }
+</div>

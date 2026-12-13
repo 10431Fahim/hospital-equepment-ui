@@ -1,0 +1,105 @@
+<app-report-page
+  title="Profit and loss"
+  subtitle="Waterfall statement from gross sales to net profit or loss"
+  [showSearch]="false"
+  [totals]="totals()"
+  [columns]="columns()"
+  [rows]="waterfallRows()"
+  [loading]="loading()"
+  [exportDescriptor]="exportDescriptor()"
+  exportFilename="profit-and-loss-report"
+  trackByKey="key"
+  emptyTitle="No profit and loss data"
+  emptyMessage="No posted cases or expenses found in the selected date range."
+  (queryChange)="onQueryChange($event)"
+>
+  <div reportFilters class="report-filter-slot">
+    <app-select
+      label="Comparison"
+      [options]="compareOptions"
+      [value]="compareMode()"
+      (valueChange)="onCompareChange($event)"
+    />
+  </div>
+
+  <div reportFilters class="report-filter-slot report-filter-slot--sm">
+    <app-select
+      label="Year to date"
+      [options]="ytdOptions"
+      [value]="includeYtd() ? 'yes' : 'no'"
+      (valueChange)="onYtdChange($event)"
+    />
+  </div>
+
+  @if (warningCount() > 0) {
+    <div reportExtra class="pl-warning" role="status">
+      <strong>{{ warningCount() }}</strong>
+      {{ warningCount() === 1 ? 'case has' : 'cases have' }} missing lot cost and
+      {{ warningCount() === 1 ? 'is' : 'are' }} excluded from cost of items sold.
+    </div>
+  }
+</app-report-page>
+
+<ng-template #lineTpl let-row>
+  <div
+    class="pl-line"
+    [class.pl-line--indent]="row.kind === 'expense'"
+    [class.pl-line--subtotal]="row.kind === 'subtotal'"
+    [class.pl-line--total]="row.kind === 'total'"
+  >
+    <span>{{ row.label }}</span>
+    @if (row.note) {
+      <span class="pl-line__note">{{ row.note }}</span>
+    }
+  </div>
+</ng-template>
+
+<ng-template #currentTpl let-row>
+  <span
+    class="pl-amount"
+    [class.pl-amount--bold]="row.kind === 'subtotal' || row.kind === 'total'"
+    [class.pl-amount--negative]="isNegativeProfit(row, row.current)"
+  >
+    {{ formatRowAmount(row, row.current) }}
+  </span>
+</ng-template>
+
+<ng-template #previousTpl let-row>
+  <span
+    class="pl-amount"
+    [class.pl-amount--bold]="row.kind === 'subtotal' || row.kind === 'total'"
+    [class.pl-amount--negative]="isNegativeProfit(row, row.previous)"
+  >
+    {{ formatRowAmount(row, row.previous) }}
+  </span>
+</ng-template>
+
+<ng-template #varianceTpl let-row>
+  <span
+    class="pl-amount"
+    [class.pl-amount--bold]="row.kind === 'subtotal' || row.kind === 'total'"
+    [class.pl-amount--negative]="(row.variance ?? 0) < 0"
+  >
+    {{ formatSignedAmount(row.variance) }}
+  </span>
+</ng-template>
+
+<ng-template #ytdTpl let-row>
+  <span
+    class="pl-amount"
+    [class.pl-amount--bold]="row.kind === 'subtotal' || row.kind === 'total'"
+    [class.pl-amount--negative]="isNegativeProfit(row, row.ytd)"
+  >
+    {{ formatRowAmount(row, row.ytd) }}
+  </span>
+</ng-template>
+
+<ng-template #monthTpl let-row let-col="column">
+  <span
+    class="pl-amount"
+    [class.pl-amount--bold]="row.kind === 'subtotal' || row.kind === 'total'"
+    [class.pl-amount--negative]="isNegativeProfit(row, row[col.key])"
+  >
+    {{ formatRowAmount(row, row[col.key]) }}
+  </span>
+</ng-template>

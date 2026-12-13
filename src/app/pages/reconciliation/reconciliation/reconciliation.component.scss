@@ -1,0 +1,208 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rec-start-card,
+.rec-header-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.rec-header-card {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rec-header-card__label {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.rec-header-card__title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.rec-header-card__meta {
+  font-size: 12px;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+
+.rec-header-card__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.rec-start-card__title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.rec-start-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.rec-start-form__field {
+  min-width: 170px;
+  flex: 1 1 170px;
+  max-width: 230px;
+}
+
+.rec-start-form__field--account {
+  min-width: 220px;
+  max-width: 300px;
+}
+
+.rec-start-form__action {
+  padding-bottom: 2px;
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.summary-strip__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.summary-strip__item--primary {
+  border-left: 3px solid var(--color-positive);
+}
+
+.summary-strip__item--warn {
+  border-left: 3px solid var(--color-danger, #b42318);
+}
+
+.summary-strip__label {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.summary-strip__value {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-strip__value--positive,
+.rec-in {
+  color: var(--color-positive);
+}
+
+.summary-strip__value--warn {
+  color: var(--color-danger, #b42318);
+}
+
+.rec-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.rec-account-name {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.rec-mobile {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .rec-start-form__field,
+  .rec-start-form__field--account {
+    max-width: none;
+  }
+
+  .summary-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rec-desktop {
+    display: none;
+  }
+
+  .rec-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .rec-tx-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    background: var(--color-surface);
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius);
+  }
+
+  .rec-tx-card--btn {
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .rec-tx-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  .rec-tx-card__voucher {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .rec-tx-card__date {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .rec-tx-card__amount {
+    font-size: 14px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rec-tx-card__note {
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+
+  .rec-tx-card__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}

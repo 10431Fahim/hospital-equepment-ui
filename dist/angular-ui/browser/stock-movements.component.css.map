@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/stock-movements/stock-movements.component.ts"],
+  "sourcesContent": ["\n    .report-filter-slot {\n      width: 195px;\n      flex: 0 0 auto;\n    }\n\n    .report-filter-slot--sm {\n      width: 165px;\n    }\n\n    .sm-tabs-wrap {\n      margin-bottom: 4px;\n    }\n\n    .diff-num {\n      font-variant-numeric: tabular-nums;\n      font-weight: 600;\n    }\n\n    .diff-num--neg {\n      color: var(--color-danger);\n    }\n\n    .diff-num--pos {\n      color: var(--color-positive);\n    }\n\n    @media (max-width: 767px) {\n      .report-filter-slot,\n      .report-filter-slot--sm {\n        width: 100%;\n      }\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,SAAA;AACA,QAAA,EAAA,EAAA;;AAGF,CAAA;AACE,SAAA;;AAGF,CAAA;AACE,iBAAA;;AAGF,CAAA;AACE,wBAAA;AACA,eAAA;;AAGF,CAAA;AACE,SAAA,IAAA;;AAGF,CAAA;AACE,SAAA,IAAA;;AAGF,QAAA,WAAA;AACE,GA3BF;EA2BE,CAtBF;AAwBI,WAAA;;;",
+  "names": []
+}

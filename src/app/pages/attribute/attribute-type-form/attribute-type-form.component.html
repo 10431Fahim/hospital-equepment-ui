@@ -1,0 +1,55 @@
+<div class="attr-type-dialog">
+  <div class="attr-type-dialog__header">
+    <h2 class="attr-type-dialog__title">
+      {{ isEditMode ? 'Edit attribute type' : 'Add attribute type' }}
+    </h2>
+    <p class="attr-type-dialog__subtitle">
+      Define an attribute type such as Diameter (mm), Length (mm), or Color.
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="attr-type-form" novalidate>
+    <app-input
+      label="Attribute name"
+      placeholder="e.g. Diameter, Length, French size"
+      [required]="true"
+      [error]="getError('name')"
+      formControlName="name"
+    />
+
+    <div class="attr-type-form__grid">
+      <app-input
+        label="Unit"
+        placeholder="e.g. mm, Fr, ml"
+        [error]="getError('unit')"
+        formControlName="unit"
+      />
+
+      <app-select
+        label="Value type"
+        [required]="true"
+        [options]="typeOptions"
+        formControlName="type"
+      />
+    </div>
+
+    <app-input
+      label="Display order"
+      type="number"
+      [min]="0"
+      [step]="1"
+      helperText="Controls the order in size labels (e.g. Diameter before Length → 2.5*26)."
+      [error]="getError('sortOrder')"
+      formControlName="sortOrder"
+    />
+
+    <div class="attr-type-form__actions">
+      <app-button variant="ghost" type="button" (clicked)="onCancel()">
+        Cancel
+      </app-button>
+      <app-button variant="primary" type="submit" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Add type' }}
+      </app-button>
+    </div>
+  </form>
+</div>

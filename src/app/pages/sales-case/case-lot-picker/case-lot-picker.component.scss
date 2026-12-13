@@ -1,0 +1,148 @@
+.lot-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lot-picker__hint {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  color: var(--color-muted);
+  background: var(--color-surface);
+}
+
+.lot-picker__error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-danger);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.lot-picker__list,
+.lot-picker__blocked-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lot-picker__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  text-align: left;
+  font-family: var(--font-family-base);
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.lot-picker__item:hover:not(.lot-picker__item--disabled) {
+  border-color: var(--color-accent);
+}
+
+.lot-picker__item--selected {
+  border-color: var(--color-accent);
+  background: rgba(31, 95, 91, 0.06);
+}
+
+.lot-picker__item--disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+  background: var(--color-page);
+}
+
+.lot-picker__main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-right: 24px;
+}
+
+.lot-picker__number {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.lot-picker__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 12px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lot-picker__qty {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.lot-picker__check {
+  position: absolute;
+  right: var(--space-3);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-accent);
+  display: inline-flex;
+}
+
+.lot-picker__blocked {
+  margin-top: var(--space-1);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.lot-picker__blocked-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.lot-picker__override-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.lot-picker__override-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-page);
+}
+
+.lot-picker__override-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

@@ -1,0 +1,58 @@
+:host {
+  display: block;
+}
+
+.alerts-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.alerts-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.alerts-summary-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.12s ease;
+}
+
+.alerts-summary-card:hover,
+.alerts-summary-card--active {
+  border-color: var(--color-accent);
+}
+
+.alerts-summary-card__label {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.alerts-summary-card__value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.alerts-summary-card__value--warn {
+  color: var(--color-warn, #b45309);
+}
+
+.alerts-summary-card__value--danger {
+  color: var(--color-danger, #b91c1c);
+}
+
+.alert-lot-link {
+  font-weight: 600;
+  color: var(--color-accent);
+}

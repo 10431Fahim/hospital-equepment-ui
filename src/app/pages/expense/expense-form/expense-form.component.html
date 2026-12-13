@@ -1,0 +1,113 @@
+<div class="expense-form-page">
+  <app-page-header
+    title="New expense"
+    subtitle="Saving creates a cash-out transaction from the selected account"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back to expenses</span>
+    </app-button>
+  </app-page-header>
+
+  <form class="surface-card form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="form-grid">
+      <app-date-input
+        label="Date"
+        formControlName="date"
+        [required]="true"
+        [error]="fieldError('date')"
+      />
+
+      <app-input
+        label="Amount (BDT)"
+        type="number"
+        align="right"
+        placeholder="0"
+        formControlName="amount"
+        [min]="1"
+        [step]="1"
+        [required]="true"
+        [error]="fieldError('amount')"
+      />
+
+      <app-select
+        label="Category"
+        placeholder="Select category"
+        [options]="categoryOptions()"
+        [disabled]="loadingCategories()"
+        [required]="true"
+        [error]="fieldError('category')"
+        formControlName="category"
+      />
+
+      <app-select
+        label="Sub-category"
+        [placeholder]="
+          subCategoryOptions().length
+            ? 'Optional sub-category'
+            : 'No sub-categories'
+        "
+        [options]="subCategoryOptions()"
+        [allowEmpty]="true"
+        [disabled]="subCategoryOptions().length === 0"
+        formControlName="subCategory"
+      />
+
+      <app-select
+        label="Paid from account"
+        placeholder="Select account"
+        [options]="accountOptions()"
+        [disabled]="loadingAccounts()"
+        [required]="true"
+        [error]="fieldError('account')"
+        formControlName="account"
+      />
+
+      <app-select
+        label="Payment method"
+        placeholder="Select method"
+        [options]="methodOptions"
+        [allowEmpty]="true"
+        formControlName="method"
+      />
+
+      <app-input
+        label="Paid to"
+        placeholder="e.g. Landlord, Courier, Staff name"
+        formControlName="paidTo"
+      />
+
+      <app-input
+        label="Note"
+        placeholder="Optional note or bill reference"
+        formControlName="note"
+      />
+    </div>
+
+    <div class="receipt-section">
+      <app-file-upload
+        label="Receipt photo"
+        hint="Snap a receipt on your phone or upload an image / PDF (up to 10 MB)."
+        accept="image/jpeg,image/png,image/webp,application/pdf"
+        [multiple]="true"
+        linkedModule="expense"
+        capture="environment"
+        (attachmentsChange)="onReceiptsChange($event)"
+      />
+    </div>
+
+    <div class="form-actions">
+      <app-button variant="secondary" type="button" (clicked)="goBack()">
+        Cancel
+      </app-button>
+      <app-button
+        variant="primary"
+        type="submit"
+        [loading]="saving()"
+        [disabled]="saving()"
+      >
+        Save expense
+      </app-button>
+    </div>
+  </form>
+</div>

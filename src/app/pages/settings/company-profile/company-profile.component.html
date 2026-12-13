@@ -1,0 +1,81 @@
+<div class="settings-card">
+  <div class="settings-card__header">
+    <h2 class="settings-card__title">Company profile</h2>
+    <p class="settings-card__subtitle">
+      Business identity and footer text printed on invoices and delivery challans.
+    </p>
+  </div>
+
+  @if (loading()) {
+    <p class="settings-card__loading">Loading company profile...</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="company-form" novalidate>
+      <app-file-upload
+        label="Company logo"
+        hint="JPG, PNG, or WEBP up to 10 MB. Shown in the top bar and on printed bills."
+        accept="image/jpeg,image/png,image/webp"
+        [multiple]="false"
+        [maxSizeMb]="10"
+        linkedModule="company-profile"
+        [linkedId]="profileId() ?? undefined"
+        [existingAttachments]="logoAttachments()"
+        (attachmentsChange)="onLogoChange($event)"
+      />
+
+      <div class="company-form__grid">
+        <app-input
+          label="Company name"
+          placeholder="e.g. MedLine Surgical Ltd."
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        <app-input
+          label="Phone"
+          type="tel"
+          placeholder="e.g. +880 1700-000000"
+          [error]="getError('phone')"
+          formControlName="phone"
+        />
+
+        <app-input
+          label="Email"
+          type="email"
+          placeholder="accounts@company.com"
+          [error]="getError('email')"
+          formControlName="email"
+        />
+
+        <app-input
+          label="Address"
+          placeholder="Office / warehouse address"
+          [error]="getError('address')"
+          formControlName="address"
+        />
+      </div>
+
+      <div class="company-form__field">
+        <label class="company-form__label" for="bill-footer">Bill footer</label>
+        <textarea
+          id="bill-footer"
+          rows="3"
+          class="company-form__textarea"
+          placeholder="Terms, thank-you note, or bank details shown at the bottom of bills"
+          formControlName="billFooter"
+        ></textarea>
+      </div>
+
+      <div class="company-form__actions">
+        <app-button
+          type="submit"
+          variant="primary"
+          [loading]="saving()"
+          [disabled]="saving()"
+        >
+          Save company profile
+        </app-button>
+      </div>
+    </form>
+  }
+</div>

@@ -1,0 +1,311 @@
+<div class="page">
+  <app-page-header
+    [title]="salesCase() ? 'Case ' + getCaseNo(salesCase()!) : 'Sales case'"
+    [subtitle]="salesCase() ? getCaseHospitalName(salesCase()!) : ''"
+  >
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back</span>
+    </app-button>
+
+    @if (salesCase()) {
+      <app-button
+        variant="secondary"
+        [disabled]="printingDoc() !== null"
+        (clicked)="printDocument('challan')"
+      >
+        <lucide-icon [img]="FileTextIcon" [size]="16" />
+        <span>{{ printingDoc() === 'challan' ? 'Preparing...' : 'Challan' }}</span>
+      </app-button>
+
+      <app-button
+        variant="secondary"
+        [disabled]="printingDoc() !== null"
+        (clicked)="printDocument('invoice')"
+      >
+        <lucide-icon [img]="PrinterIcon" [size]="16" />
+        <span>{{ printingDoc() === 'invoice' ? 'Preparing...' : 'Invoice' }}</span>
+      </app-button>
+
+      @if (canCollect()) {
+        <app-button variant="primary" (clicked)="collectPayment()">
+          <lucide-icon [img]="WalletIcon" [size]="16" />
+          <span>Collect</span>
+        </app-button>
+      }
+
+      @if (canReturn()) {
+        <app-button variant="secondary" (clicked)="openReturnForm()">
+          <lucide-icon [img]="RotateCcwIcon" [size]="16" />
+          <span>Sales return</span>
+        </app-button>
+      }
+
+      @if (canEdit()) {
+        <app-button variant="secondary" (clicked)="editCase()">
+          <lucide-icon [img]="PencilIcon" [size]="16" />
+          <span>Edit</span>
+        </app-button>
+      }
+
+      @if (canCancel()) {
+        <app-button variant="danger" (clicked)="cancelCase()">
+          <lucide-icon [img]="XCircleIcon" [size]="16" />
+          <span>Cancel</span>
+        </app-button>
+      }
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="surface-card loading-box">Loading sales case...</div>
+  } @else if (salesCase(); as c) {
+    <div class="detail-grid">
+      <section class="surface-card">
+        <div class="card-header">
+          <h2 class="card-title">Case details</h2>
+          <div class="header-badges">
+            <app-badge [tone]="c.status === 'posted' ? 'positive' : 'neutral'">
+              {{ c.status === 'posted' ? 'Posted' : 'Cancelled' }}
+            </app-badge>
+            @if (c.warnings?.length) {
+              <app-badge tone="warning">
+                <lucide-icon [img]="AlertTriangleIcon" [size]="12" />
+                <span>{{ getCaseWarningLabel(c) }}</span>
+              </app-badge>
+            }
+          </div>
+        </div>
+
+        <dl class="meta-grid">
+          <div class="meta-item">
+            <dt>Case no</dt>
+            <dd class="tabular">{{ getCaseNo(c) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Date</dt>
+            <dd>{{ c.date | dateDmy }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Hospital</dt>
+            <dd>{{ getCaseHospitalName(c) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Doctor</dt>
+            <dd>{{ getCaseDoctorName(c) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Patient name</dt>
+            <dd>{{ c.patientName || '—' }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Patient ID</dt>
+            <dd>{{ c.patientId || '—' }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Technicians</dt>
+            <dd>{{ getCaseTechnicianNames(c) }}</dd>
+          </div>
+          <div class="meta-item">
+            <dt>Collected by</dt>
+            <dd>{{ getCaseCollectedByLabel(c.collectedBy) }}</dd>
+          </div>
+          @if (c.note) {
+            <div class="meta-item meta-item--full">
+              <dt>Note</dt>
+              <dd>{{ c.note }}</dd>
+            </div>
+          }
+          @if (c.status === 'cancelled' && c.cancelReason) {
+            <div class="meta-item meta-item--full">
+              <dt>Cancellation reason</dt>
+              <dd class="text-danger">{{ c.cancelReason }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      <section class="surface-card">
+        <div class="card-header">
+          <h2 class="card-title">Money &amp; payment</h2>
+          @if (paymentStatus(); as pay) {
+            <app-badge [tone]="pay.tone">{{ pay.label }}</app-badge>
+          }
+        </div>
+
+        <dl class="money-rows">
+          <div class="money-row">
+            <dt>Gross</dt>
+            <dd class="tabular">{{ c.gross | taka }}</dd>
+          </div>
+          <div class="money-row">
+            <dt>Doctor discount</dt>
+            <dd class="tabular">-{{ c.doctorDiscount | taka }}</dd>
+          </div>
+          <div class="money-row">
+            <dt>Patient party less</dt>
+            <dd class="tabular">-{{ c.patientPartyLess | taka }}</dd>
+          </div>
+          <div class="money-row">
+            <dt>Hospital charge</dt>
+            <dd class="tabular">-{{ c.hospitalChargeAmount | taka }}</dd>
+          </div>
+          @if (c.specialDiscountAmount) {
+            <div class="money-row">
+              <dt>Special discount</dt>
+              <dd class="tabular">-{{ c.specialDiscountAmount | taka }}</dd>
+            </div>
+          }
+          <div class="money-row">
+            <dt>Doctor pay</dt>
+            <dd class="tabular">-{{ c.doctorPay | taka }}</dd>
+          </div>
+          <div class="money-row">
+            <dt>Technician pay</dt>
+            <dd class="tabular">-{{ c.technicianPay | taka }}</dd>
+          </div>
+          <div class="money-row money-row--total">
+            <dt>Office amount</dt>
+            <dd class="tabular">{{ c.officeAmount | taka }}</dd>
+          </div>
+          @if (canSeeCost()) {
+            <div class="money-row">
+              <dt>Lot cost</dt>
+              <dd class="tabular">{{ (c.costOfItems ?? 0) | taka }}</dd>
+            </div>
+          }
+          @if (canSeeProfit()) {
+            <div class="money-row money-row--total">
+              <dt>Gross profit</dt>
+              <dd
+                class="tabular"
+                [class.text-danger]="(c.grossProfit ?? 0) < 0"
+              >
+                {{ (c.grossProfit ?? 0) | taka }}
+              </dd>
+            </div>
+          }
+        </dl>
+
+        @if (paymentStatus(); as pay) {
+          <div class="payment-summary">
+            <div class="payment-summary__item">
+              <span class="payment-summary__label">Collected</span>
+              <span class="payment-summary__val tabular">{{ pay.collected | taka }}</span>
+            </div>
+            <div class="payment-summary__item">
+              <span class="payment-summary__label">Due</span>
+              <span class="payment-summary__val tabular">{{ pay.due | taka }}</span>
+            </div>
+          </div>
+        }
+      </section>
+    </div>
+
+    <section class="surface-card">
+      <div class="card-header">
+        <h2 class="card-title">Case lines ({{ c.lines.length }})</h2>
+      </div>
+      <div class="table-scroll">
+        <table class="detail-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Lot number</th>
+              <th class="num">Qty</th>
+              <th class="num">Unit price</th>
+              @if (canSeeCost()) {
+                <th class="num">Lot cost</th>
+              }
+              <th class="num">Line total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of c.lines; track $index) {
+              <tr>
+                <td class="tabular">{{ $index + 1 }}</td>
+                <td>{{ getCaseLineProductName(line) }}</td>
+                <td>{{ getCaseLineVariantLabel(line) }}</td>
+                <td class="tabular">{{ line.lotNumber || '—' }}</td>
+                <td class="num tabular">{{ line.quantity }}</td>
+                <td class="num tabular">{{ line.unitPrice | taka }}</td>
+                @if (canSeeCost()) {
+                  <td class="num tabular">
+                    {{ line.lotUnitCost != null ? (line.lotUnitCost | taka) : '—' }}
+                  </td>
+                }
+                <td class="num tabular">
+                  {{ line.quantity * line.unitPrice | taka }}
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="surface-card">
+      <div class="card-header">
+        <h2 class="card-title">Sales returns ({{ returns().length }})</h2>
+        @if (canReturn()) {
+          <app-button variant="secondary" size="sm" (clicked)="openReturnForm()">
+            <lucide-icon [img]="RotateCcwIcon" [size]="14" />
+            <span>New return</span>
+          </app-button>
+        }
+      </div>
+
+      @if (returns().length === 0) {
+        <p class="empty-note">No sales returns recorded for this case.</p>
+      } @else {
+        <div class="table-scroll">
+          <table class="detail-table">
+            <thead>
+              <tr>
+                <th>Credit note</th>
+                <th>Date</th>
+                <th>Reason</th>
+                <th class="num">Qty</th>
+                <th class="num">Credit amount</th>
+                <th>Status</th>
+                <th class="num">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (ret of returns(); track ret._id) {
+                <tr>
+                  <td class="tabular">{{ ret.creditNoteNo }}</td>
+                  <td>{{ ret.date | dateDmy }}</td>
+                  <td>{{ ret.reason || '—' }}</td>
+                  <td class="num tabular">{{ getReturnQty(ret) }}</td>
+                  <td class="num tabular">{{ ret.creditAmount | taka }}</td>
+                  <td>
+                    <app-badge
+                      [tone]="ret.status === 'posted' ? 'positive' : 'neutral'"
+                    >
+                      {{ ret.status === 'posted' ? 'Posted' : 'Cancelled' }}
+                    </app-badge>
+                  </td>
+                  <td class="num">
+                    @if (canCancelPerm() && ret.status === 'posted') {
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        title="Cancel return"
+                        (clicked)="cancelReturn(ret)"
+                      >
+                        <lucide-icon [img]="XCircleIcon" [size]="15" />
+                      </app-button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

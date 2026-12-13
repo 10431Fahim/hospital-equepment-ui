@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/stock-count/stock-count-list/stock-count-list.component.scss"],
+  "sourcesContent": [".stock-count-list-page {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);\n}\n"],
+  "mappings": ";AAAA,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;",
+  "names": []
+}

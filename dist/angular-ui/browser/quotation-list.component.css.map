@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/quotation/quotation-list/quotation-list.component.ts"],
+  "sourcesContent": ["\n      .page {\n        display: flex;\n        flex-direction: column;\n        gap: var(--space-4);\n      }\n      .row-actions {\n        display: inline-flex;\n        align-items: center;\n        justify-content: flex-end;\n        gap: var(--space-1);\n      }\n    "],
+  "mappings": ";AACM,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;AAEF,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA,IAAA;;",
+  "names": []
+}

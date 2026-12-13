@@ -1,0 +1,77 @@
+<section class="pr-card" [formGroup]="parentForm">
+  <div class="pr-card__header">
+    <div>
+      <h2 class="pr-card__title">Extra costs</h2>
+      <p class="pr-card__subtitle">
+        Freight, customs/duty, clearing, or bank charges shared across lots
+      </p>
+    </div>
+    <app-button variant="secondary" size="sm" (clicked)="addExtraCost()">
+      <lucide-icon [img]="PlusIcon" [size]="15"></lucide-icon>
+      <span>Add extra cost</span>
+    </app-button>
+  </div>
+
+  @if (extraCostsArray.length > 0) {
+    <div class="pr-extra-allocation">
+      <app-select
+        label="Share extra costs across lots by"
+        formControlName="allocationMethod"
+        [options]="allocationMethodOptions"
+        (valueChange)="onValueChanged()"
+      ></app-select>
+    </div>
+
+    <div class="pr-extra-list" formArrayName="extraCosts">
+      @for (row of extraCostsArray.controls; track $index; let i = $index) {
+        <div class="pr-extra-row" [formGroupName]="i">
+          <app-select
+            label="Cost type"
+            formControlName="type"
+            [options]="extraCostTypeOptions"
+            [required]="true"
+            [error]="extraCostError(row, 'type')"
+          ></app-select>
+
+          <app-input
+            label="Description"
+            type="text"
+            placeholder="Optional details"
+            formControlName="label"
+          ></app-input>
+
+          <app-input
+            label="Amount (BDT)"
+            type="number"
+            align="right"
+            [min]="0"
+            [step]="1"
+            formControlName="amount"
+            [required]="true"
+            [error]="extraCostError(row, 'amount')"
+            (valueChange)="onValueChanged()"
+          ></app-input>
+
+          <app-select
+            label="Paid to"
+            formControlName="extraCostPaidTo"
+            [options]="paidToOptions"
+            (valueChange)="onValueChanged()"
+          ></app-select>
+
+          <div class="pr-extra-row__remove">
+            <app-button
+              variant="ghost"
+              size="sm"
+              (clicked)="removeExtraCost(i)"
+            >
+              <lucide-icon [img]="Trash2Icon" [size]="15"></lucide-icon>
+            </app-button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <p class="pr-empty-hint">No extra costs added.</p>
+  }
+</section>

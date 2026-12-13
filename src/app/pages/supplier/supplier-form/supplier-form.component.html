@@ -1,0 +1,108 @@
+<div class="supplier-form-dialog">
+  <div class="supplier-form-dialog__header">
+    <h2 class="supplier-form-dialog__title">
+      {{ isEditMode ? 'Edit supplier' : 'Add supplier' }}
+    </h2>
+    <p class="supplier-form-dialog__subtitle">
+      {{
+        isEditMode
+          ? 'Update supplier contact details, country, and opening balance.'
+          : 'Add a supplier with their contact details and opening balance.'
+      }}
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="supplier-form"
+    novalidate
+  >
+    <section class="supplier-form__section">
+      <h3 class="supplier-form__section-title">Basic details</h3>
+      <div class="supplier-form__grid">
+        <app-input
+          label="Supplier name"
+          placeholder="e.g. Medtronic Bangladesh"
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        <app-input
+          label="Contact person"
+          placeholder="e.g. Md. Hasan"
+          [error]="getError('contactPerson')"
+          formControlName="contactPerson"
+        />
+
+        <app-input
+          label="Phone number"
+          type="tel"
+          placeholder="01XXXXXXXXX"
+          [error]="getError('phone')"
+          formControlName="phone"
+        />
+
+        <app-input
+          label="Country"
+          placeholder="e.g. USA, Germany, Bangladesh"
+          [error]="getError('country')"
+          formControlName="country"
+        />
+      </div>
+
+      <app-input
+        label="Address"
+        placeholder="Street, area, city"
+        [error]="getError('address')"
+        formControlName="address"
+      />
+    </section>
+
+    <section class="supplier-form__section">
+      <h3 class="supplier-form__section-title">Opening balance and note</h3>
+      <div class="supplier-form__grid">
+        <app-input
+          label="Opening balance (৳)"
+          type="number"
+          align="right"
+          [step]="1"
+          helperText="Payable balance at start (whole Taka)."
+          [error]="getError('openingBalance')"
+          formControlName="openingBalance"
+        />
+
+        <app-input
+          label="Note"
+          placeholder="Optional remarks"
+          [error]="getError('note')"
+          formControlName="note"
+        />
+      </div>
+    </section>
+
+    @if (isEditMode) {
+      <div class="supplier-form__checks">
+        <label class="supplier-form__checkbox">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Active supplier (available in purchase entry)</span>
+        </label>
+      </div>
+    }
+
+    <div class="supplier-form-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Create supplier' }}
+      </app-button>
+    </div>
+  </form>
+</div>

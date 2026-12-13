@@ -1,0 +1,49 @@
+<section class="page">
+  <app-page-header
+    title="Audit log"
+    subtitle="History of creates, updates, cancellations, and security actions"
+  />
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Document no"
+    searchPlaceholder="Search by document no"
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    [clickable]="true"
+    emptyTitle="No audit log entries"
+    emptyMessage="No audit log entries match the current filters."
+    (rowClick)="openDetail($event)"
+  />
+
+  <ng-template #actionTpl let-row>
+    <app-badge [tone]="actionTone(row.action)">
+      {{ row.action }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #detailBtnTpl let-row>
+    <button
+      type="button"
+      class="detail-btn"
+      (click)="$event.stopPropagation(); openDetail(row)"
+    >
+      <lucide-icon [img]="EyeIcon" [size]="15" />
+      <span>View diff</span>
+    </button>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

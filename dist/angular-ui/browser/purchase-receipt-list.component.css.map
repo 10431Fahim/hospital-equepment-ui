@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/purchase-receipt/purchase-receipt-list/purchase-receipt-list.component.scss"],
+  "sourcesContent": [":host {\n  display: block;\n}\n\n.pr-list-page {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);\n}\n\n.pr-totals-strip {\n  display: flex;\n  flex-wrap: wrap;\n  gap: var(--space-5);\n  padding: var(--space-3) var(--space-4);\n  background-color: var(--color-surface);\n  border: var(--border-width) solid var(--color-border);\n  border-radius: var(--radius);\n}\n\n.pr-totals-strip__item {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.pr-totals-strip__label {\n  font-size: 11px;\n  color: var(--color-muted);\n  text-transform: uppercase;\n  letter-spacing: 0.04em;\n}\n\n.pr-totals-strip__value {\n  font-size: 14px;\n  font-weight: 600;\n  color: var(--color-ink);\n}\n\n.pr-code {\n  font-weight: 600;\n  color: var(--color-accent);\n}\n\n.pr-actions {\n  display: inline-flex;\n  align-items: center;\n  gap: var(--space-1);\n}\n"],
+  "mappings": ";AAAA;AACE,WAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,aAAA;AACA,OAAA,IAAA;AACA,WAAA,IAAA,WAAA,IAAA;AACA,oBAAA,IAAA;AACA,UAAA,IAAA,gBAAA,MAAA,IAAA;AACA,iBAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA;;AAGF,CAAA;AACE,aAAA;AACA,SAAA,IAAA;AACA,kBAAA;AACA,kBAAA;;AAGF,CAAA;AACE,aAAA;AACA,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,eAAA;AACA,SAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,OAAA,IAAA;;",
+  "names": []
+}

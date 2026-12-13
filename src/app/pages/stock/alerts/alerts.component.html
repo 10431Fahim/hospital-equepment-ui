@@ -1,0 +1,119 @@
+<div class="alerts-page">
+  <app-page-header
+    title="Stock alerts"
+    subtitle="Lots expiring soon, expired stock still on hand, and items below reorder level"
+  >
+    <app-button variant="secondary" (clicked)="loadAlerts()" [disabled]="loading()">
+      <lucide-icon [img]="RefreshCwIcon" [size]="16"></lucide-icon>
+      <span>Refresh</span>
+    </app-button>
+    <app-button variant="secondary" (clicked)="openAllLots()">
+      <lucide-icon [img]="BoxesIcon" [size]="16"></lucide-icon>
+      <span>Lots and stock</span>
+    </app-button>
+  </app-page-header>
+
+  <div class="alerts-summary-strip">
+    <button
+      type="button"
+      class="alerts-summary-card"
+      [class.alerts-summary-card--active]="activeTab() === 'expiring'"
+      (click)="onTabChange('expiring')"
+    >
+      <span class="alerts-summary-card__label">Expiring in 30/60/90 days</span>
+      <span class="alerts-summary-card__value alerts-summary-card__value--warn num">
+        {{ expiringCount() }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="alerts-summary-card"
+      [class.alerts-summary-card--active]="activeTab() === 'expired'"
+      (click)="onTabChange('expired')"
+    >
+      <span class="alerts-summary-card__label">Expired with stock</span>
+      <span class="alerts-summary-card__value alerts-summary-card__value--danger num">
+        {{ expiredCount() }}
+      </span>
+    </button>
+
+    <button
+      type="button"
+      class="alerts-summary-card"
+      [class.alerts-summary-card--active]="activeTab() === 'lowStock'"
+      (click)="onTabChange('lowStock')"
+    >
+      <span class="alerts-summary-card__label">Below reorder level</span>
+      <span class="alerts-summary-card__value num">
+        {{ lowStockCount() }}
+      </span>
+    </button>
+  </div>
+
+  <app-tabs
+    [tabs]="tabs()"
+    [activeTab]="activeTab()"
+    (tabChange)="onTabChange($event)"
+  ></app-tabs>
+
+  @if (activeTab() === 'expiring') {
+    <app-data-table
+      [columns]="expiringColumns"
+      [rows]="expiringRows()"
+      [loading]="loading()"
+      [clickable]="true"
+      trackByKey="lotId"
+      emptyTitle="No expiring lots"
+      emptyMessage="No in-stock lots are expiring within the configured 30/60/90 day windows."
+      (rowClick)="openLot($event)"
+    ></app-data-table>
+  }
+
+  @if (activeTab() === 'expired') {
+    <app-data-table
+      [columns]="expiredColumns"
+      [rows]="expiredRows()"
+      [loading]="loading()"
+      [clickable]="true"
+      trackByKey="lotId"
+      emptyTitle="No expired stock"
+      emptyMessage="There are no expired lots with remaining stock."
+      (rowClick)="openLot($event)"
+    ></app-data-table>
+  }
+
+  @if (activeTab() === 'lowStock') {
+    <app-data-table
+      [columns]="lowStockColumns"
+      [rows]="lowStockRows()"
+      [loading]="loading()"
+      [clickable]="true"
+      emptyTitle="No low stock items"
+      emptyMessage="All tracked products and sizes are at or above their reorder levels."
+      (rowClick)="openProductLots($event)"
+    ></app-data-table>
+  }
+
+  <ng-template #expiringLotTpl let-row>
+    <span class="alert-lot-link num">{{ row.lotNumber }}</span>
+  </ng-template>
+
+  <ng-template #expiringWindowTpl let-row>
+    <app-badge [tone]="getExpiringTone(row)">
+      {{ row.daysRemaining ?? row.windowDays }}d ({{ row.windowDays }}d window)
+    </app-badge>
+  </ng-template>
+
+  <ng-template #expiredLotTpl let-row>
+    <span class="alert-lot-link num">{{ row.lotNumber }}</span>
+  </ng-template>
+
+  <ng-template #expiredDaysTpl let-row>
+    <app-badge tone="danger">{{ row.daysExpired }}d ago</app-badge>
+  </ng-template>
+
+  <ng-template #lowStockDeficitTpl let-row>
+    <app-badge tone="warning">-{{ row.deficit }}</app-badge>
+  </ng-template>
+</div>

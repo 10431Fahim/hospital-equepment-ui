@@ -1,0 +1,172 @@
+<div class="opening-stock-page">
+  <app-page-header
+    title="Opening stock"
+    subtitle="Enter stock already in hand by lot before the first purchase receipt"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      <span>Back to lots</span>
+    </app-button>
+  </app-page-header>
+
+  @if (errorMessage()) {
+    <div class="opening-error" role="alert">{{ errorMessage() }}</div>
+  }
+
+  <section class="opening-card">
+    <div class="opening-header-grid">
+      <app-date-input
+        label="Opening date"
+        [value]="date()"
+        (valueChange)="date.set($event)"
+      ></app-date-input>
+
+      <app-select
+        label="Default warehouse"
+        placeholder="Select warehouse"
+        [options]="warehouseOptions()"
+        [value]="defaultWarehouse()"
+        (valueChange)="onDefaultWarehouseChange($event)"
+      ></app-select>
+
+      <app-input
+        label="Note"
+        placeholder="Optional opening stock note"
+        [value]="note()"
+        (valueChange)="note.set($event)"
+      ></app-input>
+    </div>
+  </section>
+
+  <section class="opening-card">
+    <div class="opening-lines-header">
+      <div>
+        <h2 class="opening-lines-title">Lot lines</h2>
+        <p class="opening-lines-sub">
+          Add one row per product, size, lot number, and warehouse.
+        </p>
+      </div>
+      <app-button variant="secondary" size="sm" (clicked)="addLine()">
+        <lucide-icon [img]="PlusIcon" [size]="15"></lucide-icon>
+        <span>Add line</span>
+      </app-button>
+    </div>
+
+    <div class="opening-lines-list">
+      @for (line of lines(); track line.uid; let i = $index) {
+        <div class="opening-line-row">
+          <div class="opening-line-row__index num">#{{ i + 1 }}</div>
+
+          <div class="opening-line-row__fields">
+            <app-select
+              label="Product"
+              placeholder="Select product"
+              [required]="true"
+              [options]="productOptions()"
+              [value]="line.product"
+              (valueChange)="onProductChange(line.uid, $event)"
+            ></app-select>
+
+            <app-select
+              label="Size"
+              placeholder="No size / default"
+              [allowEmpty]="true"
+              [options]="getVariantOptions(line.product)"
+              [value]="line.variant"
+              (valueChange)="updateLine(line.uid, { variant: $event })"
+            ></app-select>
+
+            <app-input
+              label="Lot number"
+              placeholder="e.g. LOT-001"
+              [required]="true"
+              [value]="line.lotNumber"
+              (valueChange)="updateLine(line.uid, { lotNumber: $event })"
+            ></app-input>
+
+            <app-date-input
+              label="Expiry"
+              [value]="line.expiryDate"
+              (valueChange)="updateLine(line.uid, { expiryDate: $event })"
+            ></app-date-input>
+
+            <app-input
+              label="Quantity"
+              type="number"
+              [required]="true"
+              [value]="line.quantity"
+              (valueChange)="updateLine(line.uid, { quantity: $event })"
+            ></app-input>
+
+            <app-input
+              label="Unit cost (BDT)"
+              type="number"
+              [required]="true"
+              [value]="line.unitCost"
+              (valueChange)="updateLine(line.uid, { unitCost: $event })"
+            ></app-input>
+
+            <app-select
+              label="Warehouse"
+              placeholder="Select warehouse"
+              [required]="true"
+              [options]="warehouseOptions()"
+              [value]="line.warehouse"
+              (valueChange)="updateLine(line.uid, { warehouse: $event })"
+            ></app-select>
+
+            <div class="opening-line-row__total">
+              <span class="opening-line-row__total-label">Value</span>
+              <span class="opening-line-row__total-value num">{{
+                getLineTotal(line) | taka
+              }}</span>
+            </div>
+          </div>
+
+          <div class="opening-line-row__remove">
+            <app-button
+              variant="ghost"
+              size="sm"
+              title="Remove line"
+              [disabled]="lines().length <= 1"
+              (clicked)="removeLine(line.uid)"
+            >
+              <lucide-icon [img]="Trash2Icon" [size]="15"></lucide-icon>
+            </app-button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="opening-footer">
+      <div class="opening-footer__summary">
+        <div class="opening-footer__stat">
+          <span class="opening-footer__label">Lines</span>
+          <span class="opening-footer__val num">{{ lines().length }}</span>
+        </div>
+        <div class="opening-footer__stat">
+          <span class="opening-footer__label">Total qty</span>
+          <span class="opening-footer__val num">{{ totalQuantity() }}</span>
+        </div>
+        <div class="opening-footer__stat">
+          <span class="opening-footer__label">Total value</span>
+          <span class="opening-footer__val opening-footer__val--accent num">{{
+            totalValue() | taka
+          }}</span>
+        </div>
+      </div>
+
+      <div class="opening-footer__actions">
+        <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+        <app-button
+          variant="primary"
+          [loading]="saving()"
+          [disabled]="loadingLookups()"
+          (clicked)="submit()"
+        >
+          Save opening stock
+        </app-button>
+      </div>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,208 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.category-tree-card {
+  background-color: var(--color-surface);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.category-tree-loading {
+  padding: var(--space-6);
+  text-align: center;
+  color: var(--color-muted);
+  font-size: var(--font-size-body);
+}
+
+.category-tree-header {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(180px, 1.4fr) 100px 260px;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  background-color: var(--color-bg);
+  border-bottom: var(--border-width) solid var(--color-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.category-tree-header__actions {
+  text-align: right;
+}
+
+.category-node {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.category-node:last-child {
+  border-bottom: none;
+}
+
+.category-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.4fr) minmax(180px, 1.4fr) 100px 260px;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  transition: background-color 0.12s ease;
+}
+
+.category-row:hover {
+  background-color: var(--color-row-hover);
+}
+
+.category-row--parent {
+  font-weight: 500;
+}
+
+.category-children {
+  border-top: var(--border-width) solid var(--color-border);
+  background-color: var(--color-page);
+}
+
+.category-row--child {
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.category-row--child:last-child {
+  border-bottom: none;
+}
+
+.category-row__name-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.category-row__name-cell--child {
+  padding-left: var(--space-6);
+}
+
+.expand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+}
+
+.expand-btn:hover {
+  background-color: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-ink);
+}
+
+.expand-spacer {
+  width: 24px;
+  flex-shrink: 0;
+}
+
+.tree-branch {
+  width: 12px;
+  height: 12px;
+  border-left: 1.5px solid var(--color-border);
+  border-bottom: 1.5px solid var(--color-border);
+  border-bottom-left-radius: 3px;
+  margin-top: -4px;
+  flex-shrink: 0;
+}
+
+.category-row__icon {
+  color: var(--color-muted);
+  flex-shrink: 0;
+}
+
+.category-row__name {
+  color: var(--color-ink);
+  word-break: break-word;
+}
+
+.category-row__count {
+  font-size: 12px;
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.category-row__attrs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.category-row__empty-attr {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.category-row__actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 2px var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family-base);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.icon-btn:hover {
+  background-color: var(--color-row-hover);
+}
+
+.icon-btn--danger {
+  color: var(--color-danger);
+}
+
+@media (max-width: 900px) {
+  .category-tree-header {
+    display: none;
+  }
+
+  .category-row {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+
+  .category-row__name-cell--child {
+    padding-left: var(--space-4);
+  }
+
+  .category-row__actions {
+    justify-content: flex-start;
+  }
+
+  .icon-btn {
+    min-height: 36px;
+    padding: 4px var(--space-2);
+  }
+}

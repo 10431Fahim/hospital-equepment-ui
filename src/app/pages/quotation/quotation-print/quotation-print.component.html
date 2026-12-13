@@ -1,0 +1,147 @@
+<div class="a4-print-page">
+  <div class="print-toolbar no-print">
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back to quotations</span>
+    </app-button>
+    <app-button variant="primary" [disabled]="!doc()" (clicked)="print()">
+      <lucide-icon [img]="PrinterIcon" [size]="16" />
+      <span>Print A4 quotation</span>
+    </app-button>
+  </div>
+
+  @if (loading()) {
+    <div class="a4-sheet">Loading quotation...</div>
+  } @else if (doc(); as d) {
+    <article class="a4-sheet">
+      <header class="a4-sheet__header">
+        <div class="a4-sheet__brand">
+          @if (d.company.logoUrl) {
+            <img
+              [src]="d.company.logoUrl"
+              [alt]="d.company.name"
+              class="a4-sheet__logo"
+            />
+          }
+          <div>
+            <h1 class="a4-sheet__company">{{ d.company.name }}</h1>
+            @if (d.company.address) {
+              <p class="a4-sheet__meta">{{ d.company.address }}</p>
+            }
+            @if (d.company.phone || d.company.email) {
+              <p class="a4-sheet__meta">
+                {{ d.company.phone }}
+                @if (d.company.phone && d.company.email) { · }
+                {{ d.company.email }}
+              </p>
+            }
+          </div>
+        </div>
+        <div class="a4-sheet__doc-box">
+          <div class="a4-sheet__doc-title">QUOTATION</div>
+          <div class="a4-sheet__doc-row">
+            <span>Quotation No:</span>
+            <strong class="tabular">{{ d.quotationNo }}</strong>
+          </div>
+          <div class="a4-sheet__doc-row">
+            <span>Date:</span>
+            <span>{{ d.date | dateDmy }}</span>
+          </div>
+          @if (d.validUntil) {
+            <div class="a4-sheet__doc-row">
+              <span>Valid Until:</span>
+              <span>{{ d.validUntil | dateDmy }}</span>
+            </div>
+          }
+        </div>
+      </header>
+
+      <section class="a4-sheet__info-grid">
+        <div class="a4-sheet__info-block">
+          <div class="a4-sheet__info-label">Quoted to (Hospital)</div>
+          <div class="a4-sheet__info-main">
+            {{ d.hospital?.['name'] || '—' }}
+          </div>
+          @if (d.hospital?.['address']) {
+            <div class="a4-sheet__info-sub">{{ d.hospital?.['address'] }}</div>
+          }
+          @if (d.hospital?.['phone']) {
+            <div class="a4-sheet__info-sub">{{ d.hospital?.['phone'] }}</div>
+          }
+        </div>
+
+        <div class="a4-sheet__info-block">
+          <div class="a4-sheet__info-label">Reference details</div>
+          <div class="a4-sheet__info-sub">
+            <strong>Patient:</strong> {{ d.patientName || '—' }}
+            @if (d.patientId) {
+              ({{ d.patientId }})
+            }
+          </div>
+          <div class="a4-sheet__info-sub">
+            <strong>Doctor:</strong> {{ d.doctor?.['name'] || '—' }}
+          </div>
+        </div>
+      </section>
+
+      <table class="a4-sheet__table">
+        <thead>
+          <tr>
+            <th class="col-idx">#</th>
+            <th>Product</th>
+            <th>Size</th>
+            <th class="num">Qty</th>
+            <th class="num">Unit price</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of d.lines; track $index) {
+            <tr>
+              <td class="tabular">{{ $index + 1 }}</td>
+              <td>
+                {{ line.product?.name || '—' }}
+                @if (line.product?.code) {
+                  <span class="muted">({{ line.product?.code }})</span>
+                }
+              </td>
+              <td>{{ line.sizeLabel || line.variant?.sizeLabel || '—' }}</td>
+              <td class="num tabular">{{ line.quantity }}</td>
+              <td class="num tabular">{{ line.unitPrice | taka }}</td>
+              <td class="num tabular">{{ line.lineTotal | taka }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      <div class="a4-sheet__totals-wrap">
+        <table class="a4-sheet__totals">
+          <tr class="a4-sheet__totals-final">
+            <td>Total quoted amount</td>
+            <td class="num tabular">{{ d.totalAmount | taka }}</td>
+          </tr>
+        </table>
+      </div>
+
+      @if (d.note) {
+        <p class="a4-sheet__note"><strong>Note:</strong> {{ d.note }}</p>
+      }
+
+      @if (d.company.billFooter) {
+        <p class="a4-sheet__footer-note">{{ d.company.billFooter }}</p>
+      }
+
+      <footer class="a4-sheet__signatures">
+        <div class="a4-sheet__sig-line">
+          <span>{{ d.signatureLabels.preparedBy }}</span>
+        </div>
+        <div class="a4-sheet__sig-line">
+          <span>{{ d.signatureLabels.authorizedBy }}</span>
+        </div>
+        <div class="a4-sheet__sig-line">
+          <span>{{ d.signatureLabels.receivedBy }}</span>
+        </div>
+      </footer>
+    </article>
+  }
+</div>

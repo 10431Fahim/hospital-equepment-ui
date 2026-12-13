@@ -1,0 +1,173 @@
+<section class="page">
+  <app-page-header
+    title="New purchase return"
+    subtitle="Select a supplier, optional receipt, and the lots to return"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back
+    </app-button>
+  </app-page-header>
+
+  <form class="pr-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="pr-card">
+      <h2 class="pr-card__title">Return details</h2>
+
+      <div class="form-grid">
+        <app-date-input
+          label="Return date"
+          [required]="true"
+          [error]="getFieldError('date')"
+          formControlName="date"
+        />
+
+        <app-select
+          label="Supplier"
+          placeholder="Select supplier"
+          [required]="true"
+          [options]="supplierOptions()"
+          [error]="getFieldError('supplier')"
+          formControlName="supplier"
+        />
+
+        <app-select
+          label="Purchase receipt"
+          [placeholder]="getReceiptPlaceholder()"
+          [allowEmpty]="true"
+          [options]="receiptOptions()"
+          [disabled]="!form.controls.supplier.value || loadingReceipts()"
+          formControlName="receipt"
+        />
+      </div>
+
+      <div class="field-block">
+        <label class="field-label" for="pr-reason">Reason</label>
+        <textarea
+          id="pr-reason"
+          class="field-textarea"
+          rows="2"
+          placeholder="Optional reason for returning these items to the supplier"
+          formControlName="reason"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="pr-card">
+      <div class="pr-card__header">
+        <h2 class="pr-card__title">Return lots</h2>
+        <app-button
+          variant="secondary"
+          size="sm"
+          [disabled]="!form.controls.supplier.value"
+          (clicked)="addLine()"
+        >
+          <lucide-icon [img]="PlusIcon" [size]="15" />
+          Add lot
+        </app-button>
+      </div>
+
+      <div class="lines-list" formArrayName="lines">
+        @for (line of linesArray.controls; track $index; let i = $index) {
+          <div
+            class="line-row"
+            [class.line-row--no-cost]="!canSeeCost()"
+            [formGroupName]="i"
+          >
+            <div class="line-row__field line-row__lot">
+              <app-select
+                label="Lot"
+                [placeholder]="getLotPlaceholder()"
+                [required]="true"
+                [options]="getLotOptionsForLine(line)"
+                [disabled]="!form.controls.supplier.value || loadingLots()"
+                [error]="getLineError(line, 'lot')"
+                formControlName="lot"
+              />
+            </div>
+
+            <div class="line-row__field line-row__avail">
+              <span class="line-stat-label">Available</span>
+              <span class="line-stat-value">
+                {{ getSelectedLot(line) ? getAvailableQty(line) : '—' }}
+              </span>
+            </div>
+
+            <div class="line-row__field line-row__qty">
+              <app-input
+                label="Return qty"
+                type="number"
+                align="right"
+                [min]="1"
+                [step]="1"
+                [required]="true"
+                [error]="getLineError(line, 'quantity')"
+                formControlName="quantity"
+              />
+            </div>
+
+            @if (canSeeCost()) {
+              <div class="line-row__field line-row__cost">
+                <app-input
+                  label="Unit cost (৳)"
+                  type="number"
+                  align="right"
+                  [min]="0"
+                  [step]="1"
+                  [error]="getLineError(line, 'unitCost')"
+                  formControlName="unitCost"
+                />
+              </div>
+
+              <div class="line-row__field line-row__total">
+                <span class="line-stat-label">Line value</span>
+                <span class="line-stat-value">
+                  {{ getLineTotal(line) | taka }}
+                </span>
+              </div>
+            }
+
+            <div class="line-row__remove">
+              <button
+                type="button"
+                class="remove-btn"
+                title="Remove lot"
+                aria-label="Remove lot"
+                [disabled]="linesArray.length <= 1"
+                (click)="removeLine(i)"
+              >
+                <lucide-icon [img]="Trash2Icon" [size]="15" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="pr-summary">
+        <div class="pr-summary__item">
+          <span class="pr-summary__label">Total return qty</span>
+          <span class="pr-summary__value">{{ getTotalQuantity() }}</span>
+        </div>
+        @if (canSeeCost()) {
+          <div class="pr-summary__item">
+            <span class="pr-summary__label">Total value</span>
+            <span class="pr-summary__value pr-summary__value--strong">
+              {{ getTotalValue() | taka }}
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="pr-card__actions">
+        <app-button variant="secondary" (clicked)="goBack()">
+          Cancel
+        </app-button>
+        @if (canSave()) {
+          <app-button type="submit" variant="primary" [loading]="saving()">
+            <lucide-icon [img]="SaveIcon" [size]="16" />
+            Create purchase return
+          </app-button>
+        }
+      </div>
+    </div>
+  </form>
+</section>

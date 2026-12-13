@@ -1,0 +1,81 @@
+<section class="page">
+  <app-page-header
+    title="Write-offs"
+    subtitle="Record damaged, expired, or lost stock and cancel posted write-offs"
+  >
+    <ng-container *appCan="['stock', 'create']">
+      <app-button variant="primary" (clicked)="openNewWriteOff()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        New write-off
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by write-off no or note"
+    [showDateRange]="true"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    [clickableRows]="true"
+    emptyTitle="No write-offs found"
+    emptyMessage="No write-offs match the current filters. Try clearing filters or record a new write-off."
+    (rowClick)="openDetail($event)"
+  />
+
+  <ng-template #reasonTpl let-row>
+    <app-badge [tone]="getReasonTone(row.reason)">
+      {{ getReasonLabel(row.reason) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="getStatusTone(row.status)">
+      {{ getStatusLabel(row.status) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="wo-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        title="View write-off"
+        aria-label="View write-off"
+        (click)="openDetail(row); $event.stopPropagation()"
+      >
+        <lucide-icon [img]="EyeIcon" [size]="15" />
+        <span>View</span>
+      </button>
+
+      @if (canCancelWriteOff(row)) {
+        <ng-container *appCan="['stock', 'cancel']">
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger"
+            title="Cancel write-off"
+            aria-label="Cancel write-off"
+            (click)="cancelWriteOff(row, $event)"
+          >
+            <lucide-icon [img]="XCircleIcon" [size]="15" />
+            <span>Cancel</span>
+          </button>
+        </ng-container>
+      }
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

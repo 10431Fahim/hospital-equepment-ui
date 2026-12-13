@@ -1,0 +1,114 @@
+<section class="page">
+  <app-page-header
+    title="Permission matrix"
+    subtitle="Configure module access and financial visibility for Manager and Staff roles"
+  >
+    <a routerLink="/setup/users" class="page__link-btn">
+      <app-button variant="secondary">
+        <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+        Back to users
+      </app-button>
+    </a>
+
+    <app-button
+      variant="primary"
+      [loading]="saving()"
+      [disabled]="loading()"
+      (clicked)="save()"
+    >
+      <lucide-icon [img]="SaveIcon" [size]="16" />
+      Save permissions
+    </app-button>
+  </app-page-header>
+
+  <app-tabs
+    [tabs]="tabs"
+    [activeTab]="activeRole()"
+    (tabChange)="onTabChange($event)"
+  />
+
+  <div class="capability-card">
+    <h2 class="capability-card__title">Financial visibility</h2>
+    <div class="capability-grid">
+      <label class="switch-row">
+        <input
+          type="checkbox"
+          [checked]="currentState().canSeeCost"
+          [disabled]="loading()"
+          (change)="toggleCapability('canSeeCost', $any($event.target).checked)"
+        />
+        <div>
+          <div class="switch-row__label">Can see cost (canSeeCost)</div>
+          <div class="switch-row__hint">
+            View purchase prices and lot unit costs on stock and sales screens.
+          </div>
+        </div>
+      </label>
+
+      <label class="switch-row">
+        <input
+          type="checkbox"
+          [checked]="currentState().canSeeProfit"
+          [disabled]="loading()"
+          (change)="toggleCapability('canSeeProfit', $any($event.target).checked)"
+        />
+        <div>
+          <div class="switch-row__label">Can see profit (canSeeProfit)</div>
+          <div class="switch-row__hint">
+            View gross profit, net profit, and profit &amp; loss reports.
+          </div>
+        </div>
+      </label>
+
+      <label class="switch-row">
+        <input
+          type="checkbox"
+          [checked]="currentState().canSeeBank"
+          [disabled]="loading()"
+          (change)="toggleCapability('canSeeBank', $any($event.target).checked)"
+        />
+        <div>
+          <div class="switch-row__label">Can see bank (canSeeBank)</div>
+          <div class="switch-row__hint">
+            View cash and bank account balances and reconciliation screens.
+          </div>
+        </div>
+      </label>
+    </div>
+  </div>
+
+  <div class="matrix-card">
+    <div class="matrix-scroll">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th class="matrix-table__module-col">Module</th>
+            @for (act of actions; track act.key) {
+              <th class="matrix-table__action-col">{{ act.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (mod of modules; track mod.key) {
+            <tr>
+              <td class="matrix-table__module-cell">{{ mod.label }}</td>
+              @for (act of actions; track act.key) {
+                <td class="matrix-table__action-cell">
+                  <label class="matrix-checkbox">
+                    <input
+                      type="checkbox"
+                      [checked]="isChecked(mod.key, act.key)"
+                      [disabled]="loading()"
+                      [attr.aria-label]="mod.label + ' ' + act.label"
+                      (change)="toggleAction(mod.key, act.key, $any($event.target).checked)"
+                    />
+                  </label>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

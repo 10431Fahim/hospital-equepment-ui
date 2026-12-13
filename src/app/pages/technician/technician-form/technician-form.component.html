@@ -1,0 +1,98 @@
+<div class="technician-form-dialog">
+  <div class="technician-form-dialog__header">
+    <h2 class="technician-form-dialog__title">
+      {{ isEditMode ? 'Edit technician' : 'Add technician' }}
+    </h2>
+    <p class="technician-form-dialog__subtitle">
+      {{
+        isEditMode
+          ? 'Update technician details, default pay, and opening balance.'
+          : 'Add a technician with their default pay and opening balance.'
+      }}
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="technician-form"
+    novalidate
+  >
+    <section class="technician-form__section">
+      <h3 class="technician-form__section-title">Basic details</h3>
+      <div class="technician-form__grid">
+        <app-input
+          label="Technician name"
+          placeholder="e.g. Md. Rafiqul Islam"
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        <app-input
+          label="Phone number"
+          type="tel"
+          placeholder="01XXXXXXXXX"
+          [error]="getError('phone')"
+          formControlName="phone"
+        />
+      </div>
+    </section>
+
+    <section class="technician-form__section">
+      <h3 class="technician-form__section-title">Pay, opening balance, and note</h3>
+      <div class="technician-form__grid">
+        <app-input
+          label="Default pay (৳)"
+          type="number"
+          align="right"
+          [min]="0"
+          [step]="1"
+          helperText="Optional default amount per case (whole Taka)."
+          [error]="getError('defaultPay')"
+          formControlName="defaultPay"
+        />
+
+        <app-input
+          label="Opening balance (৳)"
+          type="number"
+          align="right"
+          [step]="1"
+          helperText="Payable balance at start (whole Taka)."
+          [error]="getError('openingBalance')"
+          formControlName="openingBalance"
+        />
+      </div>
+
+      <app-input
+        label="Note"
+        placeholder="Optional remarks"
+        [error]="getError('note')"
+        formControlName="note"
+      />
+    </section>
+
+    @if (isEditMode) {
+      <div class="technician-form__checks">
+        <label class="technician-form__checkbox">
+          <input type="checkbox" formControlName="isActive" />
+          <span>Active technician (available in case entry)</span>
+        </label>
+      </div>
+    }
+
+    <div class="technician-form-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Create technician' }}
+      </app-button>
+    </div>
+  </form>
+</div>

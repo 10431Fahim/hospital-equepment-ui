@@ -1,0 +1,629 @@
+<div class="bu-page">
+  <app-page-header
+    title="Bulk lot upload"
+    [subtitle]="stepProgressLabel()"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      <span>Back to receipts</span>
+    </app-button>
+  </app-page-header>
+
+  <nav class="bu-stepper" aria-label="Bulk upload progress">
+    <button
+      type="button"
+      class="bu-step"
+      [class.bu-step--active]="currentStep() === 1"
+      [class.bu-step--done]="currentStep() > 1"
+      (click)="goToStep(1)"
+    >
+      <span class="bu-step__num">1</span>
+      <span class="bu-step__label">Setup &amp; template</span>
+    </button>
+
+    <button
+      type="button"
+      class="bu-step"
+      [class.bu-step--active]="currentStep() === 2"
+      [class.bu-step--done]="currentStep() > 2 && !hasErrors()"
+      (click)="goToStep(2)"
+    >
+      <span class="bu-step__num">2</span>
+      <span class="bu-step__label">Upload &amp; fix rows</span>
+    </button>
+
+    <button
+      type="button"
+      class="bu-step"
+      [class.bu-step--active]="currentStep() === 3"
+      (click)="goToStep(3)"
+    >
+      <span class="bu-step__num">3</span>
+      <span class="bu-step__label">Extra costs &amp; confirm</span>
+    </button>
+  </nav>
+
+  @if (loadingMaster()) {
+    <section class="bu-card">
+      <p class="bu-muted">Loading suppliers, warehouses, and categories...</p>
+    </section>
+  } @else {
+    @if (currentStep() === 1) {
+      <section class="bu-card" [formGroup]="setupForm">
+        <div class="bu-card__header">
+          <div>
+            <h2 class="bu-card__title">Receipt details &amp; Excel template</h2>
+            <p class="bu-card__subtitle">
+              Choose the supplier, invoice number, warehouse, and product category, then download the template.
+            </p>
+          </div>
+          <app-button
+            variant="secondary"
+            [loading]="downloadingTemplate()"
+            (clicked)="downloadTemplate()"
+          >
+            <lucide-icon [img]="DownloadIcon" [size]="16"></lucide-icon>
+            <span>Download template</span>
+          </app-button>
+        </div>
+
+        <div class="bu-grid">
+          <app-date-input
+            label="Receipt date"
+            formControlName="date"
+            [required]="true"
+            [error]="setupFieldError('date')"
+          ></app-date-input>
+
+          <app-select
+            label="Supplier"
+            placeholder="Select supplier"
+            formControlName="supplier"
+            [options]="supplierOptions()"
+            [required]="true"
+            [error]="setupFieldError('supplier')"
+          ></app-select>
+
+          <app-input
+            label="Supplier invoice no."
+            type="text"
+            placeholder="e.g. INV-2026-041"
+            formControlName="supplierInvoiceNo"
+            [required]="true"
+            [error]="setupFieldError('supplierInvoiceNo')"
+          ></app-input>
+
+          <app-select
+            label="Warehouse"
+            placeholder="Select warehouse"
+            formControlName="warehouse"
+            [options]="warehouseOptions()"
+            [required]="true"
+            [error]="setupFieldError('warehouse')"
+          ></app-select>
+
+          <app-select
+            label="Category (for template columns)"
+            placeholder="Select category"
+            formControlName="categoryId"
+            [options]="categoryOptions()"
+            [required]="true"
+            [error]="setupFieldError('categoryId')"
+            (valueChange)="onCategoryChange($event)"
+          ></app-select>
+
+          <app-input
+            label="Note"
+            type="text"
+            placeholder="Optional note"
+            formControlName="note"
+          ></app-input>
+        </div>
+
+        <div class="bu-attachments">
+          <app-file-upload
+            label="Supplier invoice photo or PDF (optional)"
+            hint="Attach scanned supplier invoice if available"
+            [multiple]="true"
+            linkedModule="purchaseReceipts"
+            [existingAttachments]="uploadedAttachments()"
+            (attachmentsChange)="onAttachmentsChange($event)"
+          ></app-file-upload>
+        </div>
+
+        <div class="bu-actions">
+          <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+          <app-button variant="primary" (clicked)="goToStep(2)">
+            <span>Next: Upload file</span>
+            <lucide-icon [img]="ArrowRightIcon" [size]="16"></lucide-icon>
+          </app-button>
+        </div>
+      </section>
+    }
+
+    @if (currentStep() === 2) {
+      <section class="bu-card">
+        <div class="bu-card__header">
+          <div>
+            <h2 class="bu-card__title">Upload filled Excel file</h2>
+            <p class="bu-card__subtitle">
+              Upload your filled .xlsx file. Edit any cell below to fix errors or duplicate lot numbers.
+            </p>
+          </div>
+          <div class="bu-upload-controls">
+            <label class="bu-file-btn">
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                (change)="onFileSelected($event)"
+              />
+              <lucide-icon [img]="UploadIcon" [size]="15"></lucide-icon>
+              <span>{{ rows().length > 0 ? 'Upload another file' : 'Choose Excel file' }}</span>
+            </label>
+            @if (rows().length > 0) {
+              <app-button variant="ghost" size="sm" (clicked)="clearUpload()">
+                Clear
+              </app-button>
+            }
+          </div>
+        </div>
+
+        @if (selectedFileName()) {
+          <div class="bu-file-info">
+            <lucide-icon [img]="FileSpreadsheetIcon" [size]="16"></lucide-icon>
+            <span>{{ selectedFileName() }}</span>
+          </div>
+        }
+
+        @if (uploadingPreview()) {
+          <p class="bu-muted">Reading Excel rows and checking lots...</p>
+        } @else if (rows().length === 0) {
+          <app-empty-state
+            title="No file uploaded yet"
+            description="Download the template in Step 1, fill in your lots, and choose the .xlsx file above."
+          ></app-empty-state>
+        } @else {
+          <div class="bu-status-strip">
+            <div class="bu-status-strip__item">
+              <span class="bu-status-strip__label">Total rows</span>
+              <span class="bu-status-strip__value num">{{ rowCounts().total }}</span>
+            </div>
+            <div class="bu-status-strip__item">
+              <span class="bu-status-strip__label">Ready</span>
+              <span class="bu-status-strip__value bu-status-strip__value--ok num">
+                {{ rowCounts().ok }}
+              </span>
+            </div>
+            <div class="bu-status-strip__item">
+              <span class="bu-status-strip__label">Warnings</span>
+              <span class="bu-status-strip__value bu-status-strip__value--warn num">
+                {{ rowCounts().warning }}
+              </span>
+            </div>
+            <div class="bu-status-strip__item">
+              <span class="bu-status-strip__label">Errors</span>
+              <span class="bu-status-strip__value bu-status-strip__value--err num">
+                {{ rowCounts().error }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Desktop editable table -->
+          <div class="bu-table-wrap">
+            <table class="bu-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Status</th>
+                  <th>Product code</th>
+                  <th>Product</th>
+                  <th>Size</th>
+                  <th>Lot no.</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Unit price</th>
+                  @for (field of enabledLotFields(); track field.key) {
+                    <th>
+                      {{ field.label }}
+                      @if (field.required) {
+                        <span class="bu-req">*</span>
+                      }
+                    </th>
+                  }
+                  <th>Messages</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of rows(); track row.localId; let i = $index) {
+                  <tr [class.bu-row--error]="row.status === 'error'">
+                    <td class="num">{{ row.rowNumber || i + 1 }}</td>
+                    <td>
+                      <app-badge [tone]="getRowStatusTone(row.status)">
+                        {{ getRowStatusLabel(row.status) }}
+                      </app-badge>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        class="bu-cell-input bu-cell-input--sm"
+                        [ngModel]="row.productCode"
+                        (ngModelChange)="onProductCodeChange(row.localId, $event)"
+                        aria-label="Product code"
+                      />
+                    </td>
+                    <td>
+                      <span class="bu-product-name">
+                        {{ row.productName || '—' }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (getVariantOptions(row.productId).length > 0) {
+                        <select
+                          class="bu-cell-input bu-cell-input--sm"
+                          [ngModel]="row.variantId || ''"
+                          (ngModelChange)="onVariantChange(row.localId, $event)"
+                          aria-label="Size"
+                        >
+                          <option value="">Select size</option>
+                          @for (opt of getVariantOptions(row.productId); track opt.value) {
+                            <option [value]="opt.value">{{ opt.label }}</option>
+                          }
+                        </select>
+                      } @else {
+                        <span>{{ row.sizeLabel || '—' }}</span>
+                      }
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        class="bu-cell-input"
+                        [ngModel]="row.lotNumber"
+                        (ngModelChange)="onLotNumberChange(row.localId, $event)"
+                        aria-label="Lot number"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="1"
+                        step="1"
+                        class="bu-cell-input bu-cell-input--num"
+                        [ngModel]="row.quantity"
+                        (ngModelChange)="onQuantityChange(row.localId, $event)"
+                        aria-label="Quantity"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        class="bu-cell-input bu-cell-input--num"
+                        [ngModel]="row.unitPrice"
+                        (ngModelChange)="onUnitPriceChange(row.localId, $event)"
+                        aria-label="Unit price"
+                      />
+                    </td>
+                    @for (field of enabledLotFields(); track field.key) {
+                      <td>
+                        @if (field.type === 'date') {
+                          <input
+                            type="date"
+                            class="bu-cell-input"
+                            [ngModel]="getLotFieldValue(row, field.key)"
+                            (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                            [attr.aria-label]="field.label"
+                          />
+                        } @else if (field.type === 'number') {
+                          <input
+                            type="number"
+                            class="bu-cell-input bu-cell-input--num"
+                            [ngModel]="getLotFieldValue(row, field.key)"
+                            (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                            [attr.aria-label]="field.label"
+                          />
+                        } @else if (field.type === 'boolean') {
+                          <input
+                            type="checkbox"
+                            [ngModel]="getLotFieldBoolValue(row, field.key)"
+                            (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                            [attr.aria-label]="field.label"
+                          />
+                        } @else if (field.type === 'list') {
+                          <select
+                            class="bu-cell-input"
+                            [ngModel]="getLotFieldValue(row, field.key)"
+                            (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                            [attr.aria-label]="field.label"
+                          >
+                            <option value="">Select</option>
+                            @for (opt of field.options; track opt) {
+                              <option [value]="opt">{{ opt }}</option>
+                            }
+                          </select>
+                        } @else {
+                          <input
+                            type="text"
+                            class="bu-cell-input"
+                            [ngModel]="getLotFieldValue(row, field.key)"
+                            (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                            [attr.aria-label]="field.label"
+                          />
+                        }
+                      </td>
+                    }
+                    <td class="bu-msg-cell">
+                      @if (row.messages.length === 0) {
+                        <span class="bu-muted">OK</span>
+                      } @else {
+                        <ul class="bu-msg-list">
+                          @for (msg of row.messages; track msg) {
+                            <li
+                              [class.bu-msg--err]="row.status === 'error'"
+                              [class.bu-msg--warn]="row.status === 'warning'"
+                            >
+                              {{ msg }}
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @if (row.hasExistingLotWarning) {
+                        <label class="bu-inline-check">
+                          <input
+                            type="checkbox"
+                            [ngModel]="Boolean(row.confirmAddToExistingLot)"
+                            (ngModelChange)="onConfirmExistingChange(row.localId, $event)"
+                          />
+                          <span>Add to existing lot</span>
+                        </label>
+                      }
+                    </td>
+                    <td>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        title="Remove row"
+                        (clicked)="removeRow(row.localId)"
+                      >
+                        <lucide-icon [img]="Trash2Icon" [size]="15"></lucide-icon>
+                      </app-button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile stacked cards -->
+          <div class="bu-mobile-list">
+            @for (row of rows(); track row.localId; let i = $index) {
+              <div
+                class="bu-mobile-card"
+                [class.bu-mobile-card--error]="row.status === 'error'"
+              >
+                <div class="bu-mobile-card__top">
+                  <div class="bu-mobile-card__title">
+                    <span class="num">Row {{ row.rowNumber || i + 1 }}</span>
+                    <app-badge [tone]="getRowStatusTone(row.status)">
+                      {{ getRowStatusLabel(row.status) }}
+                    </app-badge>
+                  </div>
+                  <app-button
+                    variant="ghost"
+                    size="sm"
+                    (clicked)="removeRow(row.localId)"
+                  >
+                    <lucide-icon [img]="Trash2Icon" [size]="15"></lucide-icon>
+                  </app-button>
+                </div>
+
+                @if (row.messages.length > 0) {
+                  <ul class="bu-msg-list">
+                    @for (msg of row.messages; track msg) {
+                      <li
+                        [class.bu-msg--err]="row.status === 'error'"
+                        [class.bu-msg--warn]="row.status === 'warning'"
+                      >
+                        {{ msg }}
+                      </li>
+                    }
+                  </ul>
+                }
+
+                <div class="bu-mobile-grid">
+                  <label class="bu-mobile-field">
+                    <span>Product code</span>
+                    <input
+                      type="text"
+                      class="bu-cell-input"
+                      [ngModel]="row.productCode"
+                      (ngModelChange)="onProductCodeChange(row.localId, $event)"
+                    />
+                  </label>
+
+                  <div class="bu-mobile-field">
+                    <span>Product</span>
+                    <span class="bu-product-name">{{ row.productName || '—' }}</span>
+                  </div>
+
+                  <label class="bu-mobile-field">
+                    <span>Lot number</span>
+                    <input
+                      type="text"
+                      class="bu-cell-input"
+                      [ngModel]="row.lotNumber"
+                      (ngModelChange)="onLotNumberChange(row.localId, $event)"
+                    />
+                  </label>
+
+                  <label class="bu-mobile-field">
+                    <span>Quantity</span>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      class="bu-cell-input bu-cell-input--num"
+                      [ngModel]="row.quantity"
+                      (ngModelChange)="onQuantityChange(row.localId, $event)"
+                    />
+                  </label>
+
+                  <label class="bu-mobile-field">
+                    <span>Unit price</span>
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      class="bu-cell-input bu-cell-input--num"
+                      [ngModel]="row.unitPrice"
+                      (ngModelChange)="onUnitPriceChange(row.localId, $event)"
+                    />
+                  </label>
+
+                  @for (field of enabledLotFields(); track field.key) {
+                    <label class="bu-mobile-field">
+                      <span>{{ field.label }}</span>
+                      @if (field.type === 'date') {
+                        <input
+                          type="date"
+                          class="bu-cell-input"
+                          [ngModel]="getLotFieldValue(row, field.key)"
+                          (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                        />
+                      } @else if (field.type === 'number') {
+                        <input
+                          type="number"
+                          class="bu-cell-input bu-cell-input--num"
+                          [ngModel]="getLotFieldValue(row, field.key)"
+                          (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                        />
+                      } @else if (field.type === 'boolean') {
+                        <input
+                          type="checkbox"
+                          [ngModel]="getLotFieldBoolValue(row, field.key)"
+                          (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                        />
+                      } @else if (field.type === 'list') {
+                        <select
+                          class="bu-cell-input"
+                          [ngModel]="getLotFieldValue(row, field.key)"
+                          (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                        >
+                          <option value="">Select</option>
+                          @for (opt of field.options; track opt) {
+                            <option [value]="opt">{{ opt }}</option>
+                          }
+                        </select>
+                      } @else {
+                        <input
+                          type="text"
+                          class="bu-cell-input"
+                          [ngModel]="getLotFieldValue(row, field.key)"
+                          (ngModelChange)="onLotFieldChange(row.localId, field.key, $event)"
+                        />
+                      }
+                    </label>
+                  }
+                </div>
+
+                @if (row.hasExistingLotWarning) {
+                  <label class="bu-inline-check">
+                    <input
+                      type="checkbox"
+                      [ngModel]="Boolean(row.confirmAddToExistingLot)"
+                      (ngModelChange)="onConfirmExistingChange(row.localId, $event)"
+                    />
+                    <span>Add to existing lot</span>
+                  </label>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <div class="bu-actions">
+          <app-button variant="secondary" (clicked)="goToStep(1)">
+            <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+            <span>Back</span>
+          </app-button>
+          <app-button
+            variant="primary"
+            [disabled]="rows().length === 0"
+            (clicked)="goToStep(3)"
+          >
+            <span>Next: Extra costs</span>
+            <lucide-icon [img]="ArrowRightIcon" [size]="16"></lucide-icon>
+          </app-button>
+        </div>
+      </section>
+    }
+
+    @if (currentStep() === 3) {
+      <app-extra-cost-editor
+        [parentForm]="receiptForm"
+        [submitted]="step3Submitted()"
+        (changed)="bumpSummary()"
+      ></app-extra-cost-editor>
+
+      @if (hasExpiredWarnings()) {
+        <section class="bu-card" [formGroup]="receiptForm">
+          <app-input
+            label="Expired lot override reason (Owner)"
+            type="text"
+            placeholder="Reason for receiving past-expiry lots"
+            formControlName="expiredLotOverrideReason"
+          ></app-input>
+        </section>
+      }
+
+      <section class="bu-summary">
+        <div class="bu-summary__item">
+          <span class="bu-summary__label">Lot lines</span>
+          <span class="bu-summary__value num">{{ rows().length }}</span>
+        </div>
+        <div class="bu-summary__item">
+          <span class="bu-summary__label">Total quantity</span>
+          <span class="bu-summary__value num">{{ totalQuantity() }}</span>
+        </div>
+        @if (canSeeCost()) {
+          <div class="bu-summary__item">
+            <span class="bu-summary__label">Invoice total</span>
+            <span class="bu-summary__value num">{{ invoiceTotal() | taka }}</span>
+          </div>
+          <div class="bu-summary__item">
+            <span class="bu-summary__label">Extra costs</span>
+            <span class="bu-summary__value num">{{ extraCostTotal() | taka }}</span>
+          </div>
+          <div class="bu-summary__item">
+            <span class="bu-summary__label">Payable to supplier</span>
+            <span class="bu-summary__value num">{{
+              payableToSupplier() | taka
+            }}</span>
+          </div>
+        }
+      </section>
+
+      @if (hasErrors()) {
+        <p class="bu-error-banner">
+          {{ rowCounts().error }} row(s) still have errors. Go back to Step 2 and fix them before confirming.
+        </p>
+      }
+
+      <div class="bu-actions">
+        <app-button variant="secondary" (clicked)="goToStep(2)">
+          <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+          <span>Back to rows</span>
+        </app-button>
+        <app-button
+          variant="primary"
+          [disabled]="!canConfirm()"
+          [loading]="saving()"
+          (clicked)="confirmReceipt()"
+        >
+          <lucide-icon [img]="CheckIcon" [size]="16"></lucide-icon>
+          <span>Confirm receipt</span>
+        </app-button>
+      </div>
+    }
+  }
+</div>

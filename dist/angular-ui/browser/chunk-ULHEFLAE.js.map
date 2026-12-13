@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/shared/pipes/date-dmy.pipe.ts"],
+  "sourcesContent": ["import { Pipe, PipeTransform } from '@angular/core';\nimport { formatDateDMY } from '../../core/utils/money.util';\n\n@Pipe({\n  name: 'dateDmy',\n  standalone: true,\n})\nexport class DateDmyPipe implements PipeTransform {\n  transform(value: Date | string | number | null | undefined): string {\n    return formatDateDMY(value);\n  }\n}\n"],
+  "mappings": ";;;;;;;;;;AAOM,IAAO,cAAP,MAAO,aAAW;EACtB,UAAU,OAAgD;AACxD,WAAO,cAAc,KAAK;EAC5B;;;uCAHW,cAAW;IAAA;EAAA;;sFAAX,cAAW,MAAA,KAAA,CAAA;EAAA;;;sEAAX,aAAW,CAAA;UAJvB;WAAK;MACJ,MAAM;MACN,YAAY;KACb;;;",
+  "names": []
+}

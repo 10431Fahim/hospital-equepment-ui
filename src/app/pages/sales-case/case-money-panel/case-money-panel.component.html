@@ -1,0 +1,177 @@
+<div class="money-panel" [formGroup]="moneyGroup">
+  <div class="money-panel__fields">
+    <div class="money-panel__row-2">
+      <app-input
+        label="Doctor discount (৳)"
+        type="number"
+        [min]="0"
+        [step]="1"
+        align="right"
+        formControlName="doctorDiscount"
+      />
+      <app-input
+        label="Patient party less (৳)"
+        type="number"
+        [min]="0"
+        [step]="1"
+        align="right"
+        formControlName="patientPartyLess"
+      />
+    </div>
+
+    <div class="money-panel__charge-box">
+      <div class="money-panel__charge-header">
+        <span class="money-panel__label">Hospital / OT charge</span>
+        <div class="money-panel__mode-group" role="group" aria-label="Hospital charge mode">
+          @for (mode of chargeModes; track mode.value) {
+            <button
+              type="button"
+              class="money-panel__mode-btn"
+              [class.money-panel__mode-btn--active]="currentChargeMode === mode.value"
+              (click)="setChargeMode(mode.value)"
+            >
+              {{ mode.label }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <app-input
+        [label]="currentChargeMode === 'percent' ? 'Charge percent (%)' : 'Charge amount (৳)'"
+        type="number"
+        [min]="0"
+        [step]="currentChargeMode === 'percent' ? 0.5 : 1"
+        align="right"
+        [helperText]="
+          currentChargeMode === 'percent'
+            ? 'Calculated charge: ' + (calcResult.hospitalChargeAmount | taka)
+            : ''
+        "
+        formControlName="hospitalChargeValue"
+      />
+    </div>
+
+    @if (hospitalHasSpecialDiscount || specialDiscountEnabled) {
+      <div class="money-panel__special-box">
+        <label class="money-panel__checkbox">
+          <input
+            type="checkbox"
+            [checked]="specialDiscountEnabled"
+            (change)="onToggleSpecialDiscount($event)"
+          />
+          <span>Apply special discount (after hospital charge)</span>
+        </label>
+
+        @if (specialDiscountEnabled) {
+          <app-input
+            label="Special discount (%)"
+            type="number"
+            [min]="0"
+            [max]="100"
+            [step]="0.5"
+            align="right"
+            [helperText]="'Calculated discount: ' + (calcResult.specialDiscountAmount | taka)"
+            formControlName="specialDiscountPercent"
+          />
+        }
+      </div>
+    }
+
+    <div class="money-panel__row-2">
+      <app-input
+        label="Doctor pay (৳)"
+        type="number"
+        [min]="0"
+        [step]="1"
+        align="right"
+        formControlName="doctorPay"
+      />
+      <app-input
+        label="Technician pay (৳)"
+        type="number"
+        [min]="0"
+        [step]="1"
+        align="right"
+        formControlName="technicianPay"
+      />
+    </div>
+  </div>
+
+  <div class="money-panel__summary" aria-label="Live money summary">
+    <h3 class="money-panel__summary-title">Case summary</h3>
+
+    <div class="money-panel__line">
+      <span>Gross</span>
+      <span class="money-panel__val">{{ calcResult.gross | taka }}</span>
+    </div>
+
+    @if (numValue('doctorDiscount') > 0) {
+      <div class="money-panel__line money-panel__line--muted">
+        <span>Doctor discount</span>
+        <span class="money-panel__val">-{{ numValue('doctorDiscount') | taka }}</span>
+      </div>
+    }
+
+    @if (numValue('patientPartyLess') > 0) {
+      <div class="money-panel__line money-panel__line--muted">
+        <span>Patient party less</span>
+        <span class="money-panel__val">-{{ numValue('patientPartyLess') | taka }}</span>
+      </div>
+    }
+
+    <div class="money-panel__line money-panel__line--muted">
+      <span>
+        Hospital charge
+        @if (currentChargeMode === 'percent') {
+          ({{ numValue('hospitalChargeValue') }}%)
+        }
+      </span>
+      <span class="money-panel__val">-{{ calcResult.hospitalChargeAmount | taka }}</span>
+    </div>
+
+    @if (specialDiscountEnabled || calcResult.specialDiscountAmount > 0) {
+      <div class="money-panel__line money-panel__line--muted">
+        <span>Special discount ({{ numValue('specialDiscountPercent') }}%)</span>
+        <span class="money-panel__val">-{{ calcResult.specialDiscountAmount | taka }}</span>
+      </div>
+    }
+
+    <div class="money-panel__line money-panel__line--muted">
+      <span>Doctor pay</span>
+      <span class="money-panel__val">-{{ numValue('doctorPay') | taka }}</span>
+    </div>
+
+    <div class="money-panel__line money-panel__line--muted">
+      <span>Technician pay</span>
+      <span class="money-panel__val">-{{ numValue('technicianPay') | taka }}</span>
+    </div>
+
+    <div class="money-panel__divider"></div>
+
+    <div class="money-panel__line money-panel__line--total">
+      <span>Office amount</span>
+      <span
+        class="money-panel__val"
+        [class.money-panel__val--negative]="calcResult.officeAmount < 0"
+      >
+        {{ calcResult.officeAmount | taka }}
+      </span>
+    </div>
+
+    @if (canSeeProfit) {
+      <div class="money-panel__line money-panel__line--profit">
+        <span>Gross profit</span>
+        @if (calcResult.grossProfit === null) {
+          <span class="money-panel__val money-panel__val--unknown">Cost unknown</span>
+        } @else {
+          <span
+            class="money-panel__val"
+            [class.money-panel__val--negative]="calcResult.grossProfit < 0"
+          >
+            {{ calcResult.grossProfit | taka }}
+          </span>
+        }
+      </div>
+    }
+  </div>
+</div>

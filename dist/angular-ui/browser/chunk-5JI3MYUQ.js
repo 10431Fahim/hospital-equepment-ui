@@ -1,0 +1,134 @@
+import {
+  environment
+} from "./chunk-G4PC66XH.js";
+import {
+  HttpClient
+} from "./chunk-KSXG423N.js";
+import {
+  Injectable,
+  inject,
+  setClassMetadata,
+  ɵɵdefineInjectable
+} from "./chunk-3NNACKLW.js";
+
+// src/app/services/common/stock-transfer.service.ts
+var StockTransferService = class _StockTransferService {
+  constructor() {
+    this.http = inject(HttpClient);
+    this.apiBase = `${environment.apiBaseLink}/api/stock-transfer`;
+  }
+  getAllTransfers(filter = {}) {
+    return this.http.post(`${this.apiBase}/get-all`, filter);
+  }
+  getTransferById(id) {
+    return this.http.get(`${this.apiBase}/get-by-id/${id}`);
+  }
+  createTransfer(payload) {
+    return this.http.post(`${this.apiBase}/add`, payload);
+  }
+  cancelTransfer(id, payload) {
+    return this.http.put(`${this.apiBase}/cancel/${id}`, payload);
+  }
+  static {
+    this.\u0275fac = function StockTransferService_Factory(__ngFactoryType__) {
+      return new (__ngFactoryType__ || _StockTransferService)();
+    };
+  }
+  static {
+    this.\u0275prov = /* @__PURE__ */ \u0275\u0275defineInjectable({ token: _StockTransferService, factory: _StockTransferService.\u0275fac, providedIn: "root" });
+  }
+};
+(() => {
+  (typeof ngDevMode === "undefined" || ngDevMode) && setClassMetadata(StockTransferService, [{
+    type: Injectable,
+    args: [{
+      providedIn: "root"
+    }]
+  }], null, null);
+})();
+
+// src/app/pages/stock-transfer/stock-transfer.utils.ts
+function getStockTransferStatusLabel(status) {
+  return status === "cancelled" ? "Cancelled" : "Posted";
+}
+function getStockTransferStatusTone(status) {
+  return status === "cancelled" ? "danger" : "positive";
+}
+function getStockTransferWarehouseName(warehouse) {
+  if (!warehouse) {
+    return "\u2014";
+  }
+  if (typeof warehouse === "object") {
+    return warehouse.name || "\u2014";
+  }
+  return warehouse;
+}
+function getStockTransferTotalQty(item) {
+  return (item.lines || []).reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
+}
+function getStockTransferLineLot(line) {
+  return typeof line.lot === "object" && line.lot !== null ? line.lot : null;
+}
+function getStockTransferLineTargetLotNumber(line) {
+  if (!line.targetLot) {
+    return "\u2014";
+  }
+  if (typeof line.targetLot === "object") {
+    return line.targetLot.lotNumber || "\u2014";
+  }
+  return line.targetLot;
+}
+function getStockTransferLineProductName(line) {
+  const lot = getStockTransferLineLot(line);
+  if (!lot) {
+    return "\u2014";
+  }
+  if (typeof lot.product === "object" && lot.product !== null) {
+    return lot.product.name;
+  }
+  return "\u2014";
+}
+function getStockTransferLineProductCode(line) {
+  const lot = getStockTransferLineLot(line);
+  if (lot && typeof lot.product === "object" && lot.product !== null) {
+    return lot.product.code || lot.product.sku || "";
+  }
+  return "";
+}
+function getStockTransferLineVariantLabel(line) {
+  const lot = getStockTransferLineLot(line);
+  if (lot && typeof lot.variant === "object" && lot.variant !== null) {
+    return lot.variant.sizeLabel || lot.variant.name || "\u2014";
+  }
+  return "\u2014";
+}
+function getStockTransferLineLotNumber(line) {
+  const lot = getStockTransferLineLot(line);
+  return lot?.lotNumber || (typeof line.lot === "string" ? line.lot : "\u2014");
+}
+function formatTransferLotOptionLabel(lot) {
+  const productName = typeof lot.product === "object" && lot.product !== null ? lot.product.name : "Product";
+  const variantName = typeof lot.variant === "object" && lot.variant !== null ? lot.variant.sizeLabel || lot.variant.name : "";
+  const parts = [productName];
+  if (variantName) {
+    parts.push(variantName);
+  }
+  parts.push(`Lot ${lot.lotNumber}`);
+  parts.push(`Avail: ${lot.currentQty}`);
+  return parts.join(" \xB7 ");
+}
+
+export {
+  StockTransferService,
+  getStockTransferStatusLabel,
+  getStockTransferStatusTone,
+  getStockTransferWarehouseName,
+  getStockTransferTotalQty,
+  getStockTransferLineTargetLotNumber,
+  getStockTransferLineProductName,
+  getStockTransferLineProductCode,
+  getStockTransferLineVariantLabel,
+  getStockTransferLineLotNumber,
+  formatTransferLotOptionLabel
+};
+//# sourceMappingURL=chunk-5JI3MYUQ.js.map

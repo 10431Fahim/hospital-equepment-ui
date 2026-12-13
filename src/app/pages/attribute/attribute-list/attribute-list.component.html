@@ -1,0 +1,258 @@
+<section class="page">
+  <app-page-header
+    title="Attributes & sizes"
+    subtitle="Manage product attribute types (e.g. Diameter, Length) and their allowed values"
+  >
+    <ng-container *appCan="['attributes', 'create']">
+      <app-button variant="primary" (clicked)="openAddType()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add attribute type
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <div class="attr-split">
+    <aside class="attr-panel attr-panel--types">
+      <div class="attr-panel__header">
+        <div>
+          <h2 class="attr-panel__title">Attribute types</h2>
+          <p class="attr-panel__subtitle">Select a type to manage its values</p>
+        </div>
+        <label class="attr-toggle">
+          <input
+            type="checkbox"
+            [ngModel]="showInactiveTypes()"
+            (ngModelChange)="showInactiveTypes.set($event)"
+          />
+          <span>Show inactive</span>
+        </label>
+      </div>
+
+      <div class="attr-panel__search">
+        <input
+          type="search"
+          class="attr-search-input"
+          placeholder="Filter types..."
+          [ngModel]="typeSearch()"
+          (ngModelChange)="typeSearch.set($event)"
+          aria-label="Filter attribute types"
+        />
+      </div>
+
+      @if (loadingTypes()) {
+        <div class="attr-panel__empty">Loading attribute types...</div>
+      } @else if (filteredTypes().length === 0) {
+        <div class="attr-panel__empty">No attribute types found.</div>
+      } @else {
+        <div class="attr-type-list" role="listbox" aria-label="Attribute types">
+          @for (item of filteredTypes(); track item._id) {
+            <div
+              class="attr-type-item"
+              [class.attr-type-item--selected]="selectedTypeId() === item._id"
+              role="option"
+              [attr.aria-selected]="selectedTypeId() === item._id"
+              tabindex="0"
+              (click)="selectType(item._id)"
+              (keydown.enter)="selectType(item._id)"
+              (keydown.space)="$event.preventDefault(); selectType(item._id)"
+            >
+              <div class="attr-type-item__main">
+                <div class="attr-type-item__title-row">
+                  <span class="attr-type-item__name">{{ item.name }}</span>
+                  @if (item.unit) {
+                    <span class="attr-type-item__unit">({{ item.unit }})</span>
+                  }
+                </div>
+                <div class="attr-type-item__badges">
+                  <app-badge tone="neutral">{{ item.type }}</app-badge>
+                  <app-badge [tone]="item.isActive ? 'positive' : 'neutral'">
+                    {{ item.isActive ? 'Active' : 'Inactive' }}
+                  </app-badge>
+                </div>
+              </div>
+
+              <div class="attr-type-item__actions" *appCan="['attributes', 'edit']">
+                <button
+                  type="button"
+                  class="icon-btn"
+                  title="Edit attribute type"
+                  aria-label="Edit attribute type"
+                  (click)="openEditType(item, $event)"
+                >
+                  <lucide-icon [img]="PencilIcon" [size]="14" />
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  [class.icon-btn--danger]="item.isActive"
+                  [title]="item.isActive ? 'Deactivate type' : 'Activate type'"
+                  [attr.aria-label]="item.isActive ? 'Deactivate type' : 'Activate type'"
+                  (click)="toggleTypeActive(item, $event)"
+                >
+                  <lucide-icon
+                    [img]="item.isActive ? XCircleIcon : CheckCircleIcon"
+                    [size]="14"
+                  />
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </aside>
+
+    <div class="attr-panel attr-panel--values">
+      @if (!selectedType(); as _) {
+        <app-empty-state
+          title="Select an attribute type"
+          message="Choose an attribute type from the left list to view, add, edit, or reorder its allowed values."
+        />
+      } @else {
+        <div class="attr-panel__header">
+          <div>
+            <h2 class="attr-panel__title">
+              {{ selectedType()!.name }}
+              @if (selectedType()!.unit) {
+                <span class="attr-panel__unit">({{ selectedType()!.unit }})</span>
+              }
+            </h2>
+            <p class="attr-panel__subtitle">
+              Allowed {{ selectedType()!.type === 'number' ? 'numeric' : 'list' }} values
+            </p>
+          </div>
+
+          <label class="attr-toggle">
+            <input
+              type="checkbox"
+              [ngModel]="showInactiveValues()"
+              (ngModelChange)="showInactiveValues.set($event)"
+            />
+            <span>Show inactive</span>
+          </label>
+        </div>
+
+        <div class="attr-quick-add" *appCan="['attributes', 'create']">
+          <app-quick-add-attribute-value
+            [attributeTypeId]="selectedType()!._id"
+            [attributeName]="selectedType()!.name"
+            [attributeUnit]="selectedType()!.unit || ''"
+            [valueType]="selectedType()!.type"
+            [nextSortOrder]="nextValueSortOrder()"
+            (valueAdded)="onValueQuickAdded()"
+          />
+        </div>
+
+        @if (loadingValues()) {
+          <div class="attr-panel__empty">Loading values...</div>
+        } @else if (visibleValues().length === 0) {
+          <app-empty-state
+            title="No values yet"
+            message="Use the quick-add box above to add allowed values for this attribute."
+          />
+        } @else {
+          <div class="attr-values-list">
+            @for (val of visibleValues(); track val._id; let idx = $index; let last = $last) {
+              <div class="attr-value-row">
+                <div class="attr-value-row__reorder" *appCan="['attributes', 'edit']">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    title="Move up"
+                    aria-label="Move up"
+                    [disabled]="idx === 0 || reordering()"
+                    (click)="moveValue(idx, -1)"
+                  >
+                    <lucide-icon [img]="ArrowUpIcon" [size]="14" />
+                  </button>
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    title="Move down"
+                    aria-label="Move down"
+                    [disabled]="last || reordering()"
+                    (click)="moveValue(idx, 1)"
+                  >
+                    <lucide-icon [img]="ArrowDownIcon" [size]="14" />
+                  </button>
+                </div>
+
+                <div class="attr-value-row__value">
+                  @if (editingValueId() === val._id) {
+                    <div class="attr-value-edit">
+                      <input
+                        type="text"
+                        class="attr-value-edit__input"
+                        [ngModel]="editValueDraft()"
+                        (ngModelChange)="editValueDraft.set($event)"
+                        (keydown.enter)="$event.preventDefault(); saveEditValue(val)"
+                        (keydown.escape)="cancelEditValue()"
+                        aria-label="Edit attribute value"
+                      />
+                      <button
+                        type="button"
+                        class="icon-btn icon-btn--primary"
+                        title="Save"
+                        [disabled]="savingEditValue()"
+                        (click)="saveEditValue(val)"
+                      >
+                        <lucide-icon [img]="CheckIcon" [size]="14" />
+                        <span>Save</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-btn"
+                        title="Cancel"
+                        (click)="cancelEditValue()"
+                      >
+                        <lucide-icon [img]="XIcon" [size]="14" />
+                      </button>
+                    </div>
+                  } @else {
+                    <span class="attr-value-row__text">{{ val.value }}</span>
+                    @if (selectedType()!.unit) {
+                      <span class="attr-value-row__unit">{{ selectedType()!.unit }}</span>
+                    }
+                  }
+                </div>
+
+                <div class="attr-value-row__status">
+                  <app-badge [tone]="val.isActive ? 'positive' : 'neutral'">
+                    {{ val.isActive ? 'Active' : 'Inactive' }}
+                  </app-badge>
+                </div>
+
+                <div class="attr-value-row__actions" *appCan="['attributes', 'edit']">
+                  @if (editingValueId() !== val._id) {
+                    <button
+                      type="button"
+                      class="icon-btn"
+                      title="Edit value"
+                      (click)="startEditValue(val)"
+                    >
+                      <lucide-icon [img]="PencilIcon" [size]="14" />
+                      <span>Edit</span>
+                    </button>
+                  }
+
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [class.icon-btn--danger]="val.isActive"
+                    [title]="val.isActive ? 'Deactivate value' : 'Activate value'"
+                    (click)="toggleValueActive(val)"
+                  >
+                    <lucide-icon
+                      [img]="val.isActive ? XCircleIcon : CheckCircleIcon"
+                      [size]="14"
+                    />
+                    <span>{{ val.isActive ? 'Deactivate' : 'Activate' }}</span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      }
+    </div>
+  </div>
+</section>

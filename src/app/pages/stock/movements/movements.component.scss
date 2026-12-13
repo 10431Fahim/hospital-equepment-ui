@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.movements-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.movement-qty {
+  font-weight: 600;
+}
+
+.movement-qty--in {
+  color: var(--color-success, #15803d);
+}
+
+.movement-qty--out {
+  color: var(--color-danger, #b91c1c);
+}
+
+.movement-doc {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.movement-doc__no {
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.movement-doc__mod {
+  font-size: 11px;
+  color: var(--color-muted);
+}

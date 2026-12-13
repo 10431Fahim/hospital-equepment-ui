@@ -1,0 +1,85 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tx-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.tx-amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.tx-amount--in {
+  color: var(--color-positive);
+}
+
+.tx-amount--out {
+  color: var(--color-ink);
+}
+
+.tx-amount--cancelled {
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.tx-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tx-status__reason {
+  font-size: 11px;
+  color: var(--color-muted);
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tx-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.tx-muted {
+  color: var(--color-muted);
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 12px;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-page);
+  }
+}
+
+.icon-btn--danger {
+  color: var(--color-danger);
+  border-color: rgba(176, 58, 46, 0.35);
+}
+
+@media (max-width: 768px) {
+  .icon-btn {
+    min-height: 40px;
+  }
+}

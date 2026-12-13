@@ -1,0 +1,204 @@
+<div class="settlement-form-page">
+  <app-page-header
+    [title]="pageTitle()"
+    subtitle="Allocate payment across open documents (oldest first by default, remainder kept as advance)"
+  >
+    <app-button variant="ghost" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      <span>Back</span>
+    </app-button>
+  </app-page-header>
+
+  <section class="surface-card">
+    <app-tabs
+      [tabs]="tabs"
+      [activeTab]="selectedType()"
+      (activeTabChange)="onTypeChange($event)"
+    />
+
+    <form class="settlement-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <app-select
+          [label]="partyLabel()"
+          [placeholder]="
+            loadingParties()
+              ? 'Loading...'
+              : 'Select ' + partyLabel().toLowerCase()
+          "
+          [options]="partyOptions()"
+          [required]="true"
+          [error]="fieldError('party')"
+          formControlName="party"
+        />
+
+        <app-select
+          label="Account"
+          [placeholder]="loadingAccounts() ? 'Loading...' : 'Select account'"
+          [options]="accountOptions()"
+          [required]="true"
+          [error]="fieldError('account')"
+          formControlName="account"
+        />
+
+        <app-select
+          label="Method"
+          placeholder="Select method"
+          [options]="methodOptions"
+          [required]="true"
+          [error]="fieldError('method')"
+          formControlName="method"
+        />
+
+        <app-date-input
+          label="Date"
+          [required]="true"
+          [error]="fieldError('date')"
+          formControlName="date"
+        />
+
+        <app-input
+          label="Amount"
+          type="number"
+          placeholder="0.00"
+          [required]="true"
+          [error]="fieldError('amount')"
+          formControlName="amount"
+        />
+
+        <app-input
+          label="Reference"
+          type="text"
+          placeholder="Cheque no, TXN ID (optional)"
+          formControlName="reference"
+        />
+
+        <div class="form-grid__full">
+          <app-input
+            label="Note"
+            type="text"
+            placeholder="Optional note"
+            formControlName="note"
+          />
+        </div>
+      </div>
+
+      <div class="allocations-section">
+        <div class="allocations-header">
+          <div>
+            <h2 class="allocations-title">Open documents</h2>
+            <p class="allocations-subtitle">
+              Sorted oldest first. Partial payments are allowed; any unallocated
+              amount is kept as advance.
+            </p>
+          </div>
+          @if (openDocs().length > 0) {
+            <app-button
+              variant="secondary"
+              size="sm"
+              (clicked)="autoAllocateOldestFirst()"
+            >
+              <lucide-icon [img]="SparklesIcon" [size]="14" />
+              <span>Auto-allocate oldest first</span>
+            </app-button>
+          }
+        </div>
+
+        @if (!form.controls.party.value) {
+          <div class="empty-docs">
+            Select a {{ partyLabel().toLowerCase() }} to load open documents.
+          </div>
+        } @else if (loadingDocs()) {
+          <div class="empty-docs">Loading open documents...</div>
+        } @else if (openDocs().length === 0) {
+          <div class="empty-docs">
+            No open documents with due balance. The full amount will be recorded
+            as an advance.
+          </div>
+        } @else {
+          <div class="table-scroll">
+            <table class="alloc-table">
+              <thead>
+                <tr>
+                  <th>Document no</th>
+                  <th>Date</th>
+                  <th class="num">Total</th>
+                  <th class="num">Paid</th>
+                  <th class="num">Due</th>
+                  <th class="num alloc-col">Allocate</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of openDocs(); track row.documentId; let i = $index) {
+                  <tr>
+                    <td class="tabular doc-no">{{ row.documentNo }}</td>
+                    <td>{{ row.date | dateDmy }}</td>
+                    <td class="num tabular">{{ row.totalAmount | taka }}</td>
+                    <td class="num tabular">{{ row.paidAmount | taka }}</td>
+                    <td class="num tabular">{{ row.dueAmount | taka }}</td>
+                    <td class="num alloc-col">
+                      <input
+                        type="number"
+                        class="alloc-input tabular"
+                        min="0"
+                        [max]="row.dueAmount"
+                        step="0.01"
+                        [ngModel]="row.allocatedAmount"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="onRowAllocationChange(i, $event)"
+                      />
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+
+        <div class="summary-bar">
+          <div class="summary-item">
+            <span class="summary-item__label">Total open due</span>
+            <span class="summary-item__val tabular">{{ totalDue() | taka }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Payment amount</span>
+            <span class="summary-item__val tabular">{{ amountValue() | taka }}</span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Allocated</span>
+            <span
+              class="summary-item__val tabular"
+              [class.text-danger]="allocationExceedsAmount()"
+            >
+              {{ totalAllocated() | taka }}
+            </span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-item__label">Kept as advance</span>
+            <span class="summary-item__val tabular">{{
+              advanceAmount() | taka
+            }}</span>
+          </div>
+        </div>
+
+        @if (allocationExceedsAmount()) {
+          <p class="alloc-error" role="alert">
+            Total allocated amount ({{ totalAllocated() | taka }}) cannot exceed
+            the payment amount ({{ amountValue() | taka }}).
+          </p>
+        }
+      </div>
+
+      <div class="form-actions">
+        <app-button variant="secondary" (clicked)="goBack()">Cancel</app-button>
+        <app-button
+          type="submit"
+          variant="primary"
+          [loading]="saving()"
+          [disabled]="saving() || allocationExceedsAmount()"
+        >
+          Save {{ pageTitle().toLowerCase() }}
+        </app-button>
+      </div>
+    </form>
+  </section>
+</div>

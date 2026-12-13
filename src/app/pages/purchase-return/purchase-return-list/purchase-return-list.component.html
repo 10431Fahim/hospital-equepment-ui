@@ -1,0 +1,62 @@
+<section class="page">
+  <app-page-header
+    title="Purchase returns"
+    subtitle="Return stock to suppliers, track return values, and cancel posted returns"
+  >
+    <ng-container *appCan="['purchaseReturns', 'create']">
+      <app-button variant="primary" (clicked)="openNewReturn()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        New purchase return
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by return no or reason"
+    [showDateRange]="true"
+    [selects]="filterSelects()"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No purchase returns found"
+    emptyMessage="No purchase returns match the current filters. Try clearing filters or create a new return."
+  />
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="getStatusTone(row.status)">
+      {{ getStatusLabel(row.status) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="pr-actions">
+      @if (canCancelReturn(row)) {
+        <ng-container *appCan="['purchaseReturns', 'cancel']">
+          <button
+            type="button"
+            class="icon-btn icon-btn--danger"
+            title="Cancel purchase return"
+            aria-label="Cancel purchase return"
+            (click)="cancelReturn(row)"
+          >
+            <lucide-icon [img]="XCircleIcon" [size]="15" />
+            <span>Cancel</span>
+          </button>
+        </ng-container>
+      }
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

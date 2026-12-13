@@ -1,0 +1,133 @@
+<div class="lot-fields-card">
+  <div class="lot-fields-card__header">
+    <div>
+      <h2 class="lot-fields-card__title">Lot fields per category</h2>
+      <p class="lot-fields-card__subtitle">
+        Choose which lot fields are shown and required on purchase receipts, stock, and sales for each category.
+      </p>
+    </div>
+
+    <div class="lot-fields-card__actions">
+      @if (selectedCategoryId() && canCreate()) {
+        <app-button variant="secondary" (clicked)="openAddCustomField()">
+          <lucide-icon [img]="PlusIcon" [size]="16" />
+          Add custom field
+        </app-button>
+      }
+      @if (selectedCategoryId() && canEdit()) {
+        <app-button
+          variant="primary"
+          [loading]="saving()"
+          [disabled]="loadingSettings() || !dirty()"
+          (clicked)="saveChanges()"
+        >
+          <lucide-icon [img]="SaveIcon" [size]="16" />
+          Save changes
+        </app-button>
+      }
+    </div>
+  </div>
+
+  <div class="lot-fields-toolbar">
+    <div class="lot-fields-toolbar__select">
+      <app-select
+        label="Category"
+        placeholder="Select a category"
+        [options]="categoryOptions()"
+        [ngModel]="selectedCategoryId()"
+        (ngModelChange)="onCategoryChange($event)"
+      />
+    </div>
+
+    @if (selectedCategoryId() && !loadingSettings()) {
+      <label class="serial-switch">
+        <input
+          type="checkbox"
+          class="switch-input"
+          [checked]="serialTracking()"
+          [disabled]="!canEdit()"
+          (change)="onSerialTrackingChange($any($event.target).checked)"
+        />
+        <span class="serial-switch__text">
+          <strong>Serial tracking</strong>
+          <span>Track individual serial numbers for every unit in this category</span>
+        </span>
+      </label>
+    }
+  </div>
+
+  @if (loadingCategories() || loadingSettings()) {
+    <div class="lot-fields-state">Loading lot field settings...</div>
+  } @else if (!selectedCategoryId()) {
+    <div class="lot-fields-state">Select a category to configure its lot fields.</div>
+  } @else {
+    <div class="lot-fields-table-wrap">
+      <table class="lot-fields-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th class="center">Enabled</th>
+            <th class="center">Required</th>
+            <th class="right">Custom</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (field of fields(); track field.key) {
+            <tr [class.row-inactive]="field.isActive === false">
+              <td>
+                <div class="field-name-cell">
+                  <span class="field-name-cell__label">{{ field.label }}</span>
+                  @if (field.isCustom) {
+                    <app-badge [tone]="field.isActive === false ? 'neutral' : 'info'">
+                      {{ field.isActive === false ? 'Inactive custom' : 'Custom' }}
+                    </app-badge>
+                  }
+                </div>
+              </td>
+              <td>{{ formatFieldType(field) }}</td>
+              <td class="center">
+                <input
+                  type="checkbox"
+                  class="switch-input"
+                  [attr.aria-label]="'Enable ' + field.label"
+                  [checked]="field.enabled"
+                  [disabled]="!canEdit() || field.isActive === false"
+                  (change)="onToggleEnabled(field.key, $any($event.target).checked)"
+                />
+              </td>
+              <td class="center">
+                <input
+                  type="checkbox"
+                  class="switch-input"
+                  [attr.aria-label]="'Require ' + field.label"
+                  [checked]="field.required"
+                  [disabled]="!canEdit() || !field.enabled || field.isActive === false"
+                  (change)="onToggleRequired(field.key, $any($event.target).checked)"
+                />
+              </td>
+              <td class="right">
+                @if (field.isCustom && canEdit()) {
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [class.icon-btn--danger]="field.isActive !== false"
+                    (click)="toggleCustomFieldActive(field)"
+                  >
+                    <lucide-icon
+                      [img]="field.isActive !== false ? XCircleIcon : CheckCircleIcon"
+                      [size]="14"
+                    />
+                    <span>{{ field.isActive !== false ? 'Deactivate' : 'Activate' }}</span>
+                  </button>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

@@ -1,0 +1,171 @@
+<div class="lot-labels-page">
+  <div class="no-print">
+    <app-page-header
+      title="Lot labels"
+      subtitle="Select lots to preview and print barcode labels"
+    >
+      <app-button variant="secondary" (clicked)="goBack()">
+        <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+        <span>Back to lots</span>
+      </app-button>
+      <app-button
+        variant="primary"
+        [disabled]="previewLabels().length === 0"
+        (clicked)="printLabels()"
+      >
+        <lucide-icon [img]="PrinterIcon" [size]="16"></lucide-icon>
+        <span>Print labels ({{ previewLabels().length }})</span>
+      </app-button>
+    </app-page-header>
+  </div>
+
+  <div class="lot-labels-layout">
+    <section class="lot-labels-picker no-print">
+      <div class="lot-labels-picker__toolbar">
+        <input
+          type="search"
+          class="lot-labels-control"
+          [ngModel]="search()"
+          (ngModelChange)="search.set($event)"
+          placeholder="Search product, lot, barcode..."
+        />
+        <select
+          class="lot-labels-control"
+          [ngModel]="warehouseFilter()"
+          (ngModelChange)="warehouseFilter.set($event)"
+        >
+          <option value="">All warehouses</option>
+          @for (wh of warehouses(); track wh._id) {
+            <option [value]="wh._id">{{ wh.name }}</option>
+          }
+        </select>
+        <div class="lot-labels-picker__bulk">
+          <app-button variant="ghost" size="sm" (clicked)="selectAllVisible()">
+            Select visible
+          </app-button>
+          <app-button
+            variant="ghost"
+            size="sm"
+            [disabled]="selectedLotCount() === 0"
+            (clicked)="clearSelection()"
+          >
+            Clear
+          </app-button>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <div class="lot-labels-empty">Loading lots...</div>
+      } @else {
+        <div class="lot-labels-table-wrap">
+          <table class="lot-labels-table">
+            <thead>
+              <tr>
+                <th style="width: 36px"></th>
+                <th>Product</th>
+                <th>Size</th>
+                <th>Lot</th>
+                <th>Expiry</th>
+                <th>Warehouse</th>
+                <th class="num">Copies</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lot of filteredLots(); track lot._id) {
+                <tr
+                  [class.lot-labels-row--selected]="isSelected(lot._id)"
+                  (click)="toggleLot(lot)"
+                >
+                  <td>
+                    <lucide-icon
+                      [img]="
+                        isSelected(lot._id) ? CheckSquareIcon : SquareIcon
+                      "
+                      [size]="16"
+                    ></lucide-icon>
+                  </td>
+                  <td>{{ getProductName(lot) }}</td>
+                  <td>{{ getSizeLabel(lot) || '—' }}</td>
+                  <td class="num">{{ lot.lotNumber }}</td>
+                  <td class="num">{{ getExpiry(lot) }}</td>
+                  <td>{{ getWarehouseName(lot) }}</td>
+                  <td class="num" (click)="$event.stopPropagation()">
+                    @if (isSelected(lot._id)) {
+                      <input
+                        type="number"
+                        min="1"
+                        max="50"
+                        class="lot-labels-copies-input num"
+                        [ngModel]="selectedCopies()[lot._id]"
+                        (ngModelChange)="setCopies(lot._id, $event)"
+                      />
+                    } @else {
+                      <span class="lot-labels-muted">—</span>
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="7" class="lot-labels-empty">
+                    No matching lots found.
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="lot-labels-preview">
+      <div class="lot-labels-preview__header no-print">
+        <h3>Label preview</h3>
+        <span class="lot-labels-muted">
+          {{ previewLabels().length }} label(s) ready
+        </span>
+      </div>
+
+      @if (previewLabels().length === 0) {
+        <div class="lot-labels-empty no-print">
+          Select one or more lots on the left to preview printable labels.
+        </div>
+      } @else {
+        <div class="lot-labels-print-grid">
+          @for (label of previewLabels(); track label.key) {
+            <article class="lot-label-card">
+              <div class="lot-label-card__product">{{ label.productName }}</div>
+              <div class="lot-label-card__meta">
+                <span>Size: <strong>{{ label.sizeLabel }}</strong></span>
+                <span class="num">Exp: <strong>{{ label.expiryText }}</strong></span>
+              </div>
+              <div class="lot-label-card__lot num">
+                Lot: <strong>{{ label.lotNumber }}</strong>
+              </div>
+              <div class="lot-label-card__barcode">
+                <svg
+                  class="lot-label-card__svg"
+                  viewBox="0 0 180 34"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  @for (bar of label.bars; track $index) {
+                    <rect
+                      [attr.x]="bar.x"
+                      y="2"
+                      [attr.width]="bar.w"
+                      height="30"
+                      fill="#111827"
+                    ></rect>
+                  }
+                </svg>
+                <div class="lot-label-card__code num">
+                  {{ label.barcodeText }}
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</div>

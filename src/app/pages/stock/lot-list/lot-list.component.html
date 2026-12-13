@@ -1,0 +1,87 @@
+<div class="stock-list-page">
+  <app-page-header
+    title="Lots and stock"
+    subtitle="Current stock balances by product, size, lot, expiry, and warehouse"
+  >
+    <app-button variant="secondary" (clicked)="openMovements()">
+      <lucide-icon [img]="HistoryIcon" [size]="16"></lucide-icon>
+      <span>Movements</span>
+    </app-button>
+    <app-button variant="secondary" (clicked)="openAlerts()">
+      <lucide-icon [img]="BellRingIcon" [size]="16"></lucide-icon>
+      <span>Alerts</span>
+    </app-button>
+    @if (canCreateOpening()) {
+      <app-button variant="primary" (clicked)="openOpeningStock()">
+        <lucide-icon [img]="PlusIcon" [size]="16"></lucide-icon>
+        <span>Opening stock</span>
+      </app-button>
+    }
+  </app-page-header>
+
+  <div class="stock-totals-strip">
+    <div class="stock-totals-strip__item">
+      <span class="stock-totals-strip__label">Matching lots</span>
+      <span class="stock-totals-strip__value num">{{ totalCount() }}</span>
+    </div>
+    <div class="stock-totals-strip__item">
+      <span class="stock-totals-strip__label">Total units</span>
+      <span class="stock-totals-strip__value num">{{ totalUnits() }}</span>
+    </div>
+    @if (canSeeCost()) {
+      <div class="stock-totals-strip__item">
+        <span class="stock-totals-strip__label">Total stock value</span>
+        <span class="stock-totals-strip__value stock-totals-strip__value--accent num">{{
+          totalStockValue() | taka
+        }}</span>
+      </div>
+    }
+  </div>
+
+  <app-filter-row
+    searchPlaceholder="Search lot number, product, size..."
+    [search]="initialSearch()"
+    [selects]="filterSelects()"
+    (filterChange)="onFiltersChanged($event)"
+  ></app-filter-row>
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="pagedRows()"
+    [loading]="loading()"
+    emptyTitle="No lots found"
+    emptyMessage="Enter opening stock or receive a purchase receipt to see lot balances."
+  ></app-data-table>
+
+  <app-pagination
+    [totalCount]="totalCount()"
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPageChanged($event)"
+  ></app-pagination>
+
+  <ng-template #lotTpl let-row>
+    <span class="stock-lot-code num">{{ row.lotNumber }}</span>
+  </ng-template>
+
+  <ng-template #expiryTpl let-row>
+    <div class="stock-expiry-cell">
+      <span class="num">{{ formatExpiry(row) }}</span>
+      @if (getExpiryTone(row); as tone) {
+        <app-badge [tone]="tone">{{ getExpiryBadgeLabel(row) }}</app-badge>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <app-button
+      variant="ghost"
+      size="sm"
+      title="View lot movements"
+      (clicked)="openMovements(row)"
+    >
+      <lucide-icon [img]="HistoryIcon" [size]="15"></lucide-icon>
+      <span>History</span>
+    </app-button>
+  </ng-template>
+</div>

@@ -1,0 +1,134 @@
+<div class="expense-budget-page">
+  <app-page-header
+    title="Monthly budgets"
+    subtitle="Set monthly category budgets and compare actual spending vs budget"
+  >
+    <div class="month-picker">
+      <label class="month-picker__label" for="budget-month">Month</label>
+      <input
+        id="budget-month"
+        type="month"
+        class="ui-field__control month-picker__input"
+        [ngModel]="month()"
+        (ngModelChange)="onMonthChange($event)"
+      />
+    </div>
+  </app-page-header>
+
+  <app-expense-nav active="budgets" />
+
+  @if (report(); as rep) {
+    <div class="summary-strip">
+      <div class="summary-card">
+        <span class="summary-card__label">Total budget</span>
+        <span class="summary-card__value tabular">
+          {{ rep.totalBudget | taka }}
+        </span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-card__label">Total actual</span>
+        <span class="summary-card__value tabular">
+          {{ rep.totalActual | taka }}
+        </span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-card__label">
+          {{ rep.totalVariance >= 0 ? 'Remaining budget' : 'Over budget' }}
+        </span>
+        <span
+          class="summary-card__value tabular"
+          [class.text-danger]="rep.totalVariance < 0"
+          [class.text-positive]="rep.totalVariance >= 0"
+        >
+          {{ (rep.totalVariance < 0 ? -rep.totalVariance : rep.totalVariance) | taka }}
+        </span>
+      </div>
+    </div>
+  }
+
+  <section class="surface-card budget-list">
+    @if (loading()) {
+      <div class="loading-state">Loading monthly budget comparison...</div>
+    } @else if (rows().length === 0) {
+      <app-empty-state
+        title="No active expense categories"
+        message="Add expense categories first to set monthly budgets."
+      />
+    } @else {
+      @for (row of rows(); track row.category._id) {
+        <div class="budget-row">
+          <div class="budget-row__header">
+            <div class="budget-row__title">
+              <span class="budget-row__name">{{ row.category.name }}</span>
+              <span class="budget-row__count">
+                {{ row.expenseCount }} expense{{
+                  row.expenseCount === 1 ? '' : 's'
+                }}
+              </span>
+            </div>
+
+            <div class="budget-row__controls">
+              @if (canManageBudget()) {
+                <div class="budget-input-group">
+                  <input
+                    type="number"
+                    min="0"
+                    step="100"
+                    class="ui-field__control ui-field__control--num budget-input"
+                    [attr.aria-label]="'Budget for ' + row.category.name"
+                    [ngModel]="getDraftValue(row.category._id, row.budget)"
+                    (ngModelChange)="onDraftChange(row.category._id, $event)"
+                  />
+                  <app-button
+                    variant="secondary"
+                    size="sm"
+                    [loading]="savingCategoryId() === row.category._id"
+                    [disabled]="savingCategoryId() === row.category._id"
+                    (clicked)="saveRowBudget(row)"
+                  >
+                    <lucide-icon [img]="SaveIcon" [size]="14" />
+                    <span>Save</span>
+                  </app-button>
+                </div>
+              } @else {
+                <span class="tabular">Budget: {{ row.budget | taka }}</span>
+              }
+            </div>
+          </div>
+
+          <div class="budget-bar">
+            <div
+              class="budget-bar__fill"
+              [class.budget-bar__fill--positive]="barTone(row) === 'positive'"
+              [class.budget-bar__fill--warning]="barTone(row) === 'warning'"
+              [class.budget-bar__fill--danger]="barTone(row) === 'danger'"
+              [style.width.%]="barWidth(row)"
+            ></div>
+          </div>
+
+          <div class="budget-row__footer">
+            <span class="tabular">
+              Actual: <strong>{{ row.actual | taka }}</strong> / Budget:
+              <strong>{{ row.budget | taka }}</strong>
+            </span>
+            <div class="budget-row__status">
+              <app-badge [tone]="barTone(row)">
+                {{ row.utilizationPercent }}%
+              </app-badge>
+              <span
+                class="tabular variance-text"
+                [class.text-danger]="row.variance < 0"
+              >
+                @if (row.variance >= 0) {
+                  {{ row.variance | taka }} left
+                } @else {
+                  {{ -row.variance | taka }} over
+                }
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    }
+  </section>
+</div>

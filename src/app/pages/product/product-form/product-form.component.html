@@ -1,0 +1,159 @@
+<section class="page">
+  <app-page-header
+    [title]="isEditMode() ? (product()?.name || 'Edit product') : 'New product'"
+    [subtitle]="isEditMode() ? 'Update product details and manage size variants' : 'Create a new product, then add its size variants'"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back to products
+    </app-button>
+
+    @if (isEditMode() && product() && canSave()) {
+      <app-button
+        [variant]="product()!.isActive ? 'danger' : 'secondary'"
+        (clicked)="toggleActive()"
+      >
+        {{ product()!.isActive ? 'Deactivate' : 'Activate' }}
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="loading-card">Loading product details...</div>
+  } @else {
+    <form class="product-card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="product-card__header">
+        <h2 class="product-card__title">Product details</h2>
+        @if (isEditMode() && product()) {
+          <app-badge [tone]="product()!.isActive ? 'positive' : 'neutral'">
+            {{ product()!.isActive ? 'Active' : 'Inactive' }}
+          </app-badge>
+        }
+      </div>
+
+      <div class="form-grid">
+        <app-input
+          label="Product name"
+          placeholder="e.g. Resolute Onyx"
+          [required]="true"
+          [error]="getError('name')"
+          formControlName="name"
+        />
+
+        <app-input
+          label="Product code / SKU"
+          placeholder="Auto-generated if empty"
+          helperText="Leave empty to auto-generate a code"
+          formControlName="code"
+        />
+
+        <app-select
+          label="Category"
+          placeholder="Select category"
+          [required]="true"
+          [options]="topCategoryOptions()"
+          [error]="getError('category')"
+          formControlName="category"
+        />
+
+        <app-select
+          label="Sub-category"
+          [placeholder]="subCategoryOptions().length > 0 ? 'Optional sub-category' : 'No sub-categories'"
+          [allowEmpty]="true"
+          [options]="subCategoryOptions()"
+          [disabled]="subCategoryOptions().length === 0"
+          formControlName="subCategory"
+        />
+
+        <app-input
+          label="Brand / Manufacturer"
+          placeholder="e.g. Medtronic"
+          formControlName="brand"
+        />
+
+        <app-input
+          label="Model"
+          placeholder="Model name or reference"
+          formControlName="model"
+        />
+
+        <app-select
+          label="Unit"
+          [options]="unitOptions()"
+          formControlName="unit"
+        />
+
+        <app-input
+          label="Default selling price (৳)"
+          type="number"
+          align="right"
+          [min]="0"
+          [error]="getError('defaultSellingPrice')"
+          formControlName="defaultSellingPrice"
+        />
+
+        <app-input
+          label="Reorder level"
+          type="number"
+          align="right"
+          [min]="0"
+          [error]="getError('reorderLevel')"
+          formControlName="reorderLevel"
+        />
+
+        <app-select
+          label="Serial tracking override"
+          [options]="serialTrackingOptions"
+          formControlName="serialTracking"
+        />
+      </div>
+
+      <div class="form-row-split">
+        <div class="field-block">
+          <label class="field-label" for="product-note">Note</label>
+          <textarea
+            id="product-note"
+            class="field-textarea"
+            rows="3"
+            placeholder="Optional notes about this product"
+            formControlName="note"
+          ></textarea>
+        </div>
+
+        <app-file-upload
+          label="Product photo"
+          accept="image/jpeg,image/png,image/webp"
+          [multiple]="false"
+          linkedModule="product"
+          [linkedId]="productId() || undefined"
+          [existingAttachments]="photoAttachments()"
+          (attachmentsChange)="onPhotoChange($event)"
+        />
+      </div>
+
+      @if (canSave()) {
+        <div class="product-card__actions">
+          <app-button
+            type="submit"
+            variant="primary"
+            [loading]="saving()"
+          >
+            <lucide-icon [img]="SaveIcon" [size]="16" />
+            {{ isEditMode() ? 'Save changes' : 'Create product' }}
+          </app-button>
+        </div>
+      }
+    </form>
+
+    @if (isEditMode() && productId()) {
+      <app-product-variants
+        [productId]="productId()"
+        [attributes]="activeCategoryAttributes()"
+      />
+    } @else {
+      <div class="variants-placeholder">
+        Save the product first to add and manage its size variants.
+      </div>
+    }
+  }
+</section>

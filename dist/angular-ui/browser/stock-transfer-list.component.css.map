@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/stock-transfer/stock-transfer-list/stock-transfer-list.component.scss"],
+  "sourcesContent": [".page {\n  display: flex;\n  flex-direction: column;\n  gap: var(--space-4);\n}\n\n.st-actions {\n  display: inline-flex;\n  align-items: center;\n  justify-content: flex-end;\n  gap: var(--space-2);\n}\n\n.icon-btn {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  padding: 4px 10px;\n  border: var(--border-width) solid var(--color-border);\n  border-radius: var(--radius);\n  background-color: var(--color-surface);\n  color: var(--color-ink);\n  font-size: 13px;\n  font-weight: 500;\n  cursor: pointer;\n  transition: background-color 0.12s ease;\n\n  &:hover {\n    background-color: var(--color-row-hover);\n  }\n\n  &--danger {\n    color: var(--color-danger);\n\n    &:hover {\n      background-color: rgba(176, 58, 46, 0.08);\n    }\n  }\n}\n"],
+  "mappings": ";AAAA,CAAA;AACE,WAAA;AACA,kBAAA;AACA,OAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,OAAA,IAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,OAAA;AACA,WAAA,IAAA;AACA,UAAA,IAAA,gBAAA,MAAA,IAAA;AACA,iBAAA,IAAA;AACA,oBAAA,IAAA;AACA,SAAA,IAAA;AACA,aAAA;AACA,eAAA;AACA,UAAA;AACA,cAAA,iBAAA,MAAA;;AAEA,CAdF,QAcE;AACE,oBAAA,IAAA;;AAGF,CAAA;AACE,SAAA,IAAA;;AAEA,CAHF,gBAGE;AACE,oBAAA,KAAA,GAAA,EAAA,EAAA,EAAA,EAAA,EAAA;;",
+  "names": []
+}

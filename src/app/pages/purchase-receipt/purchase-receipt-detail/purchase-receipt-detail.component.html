@@ -1,0 +1,276 @@
+<div class="pr-detail-page">
+  <app-page-header
+    [title]="receipt()?.receiptNo || 'Purchase receipt'"
+    subtitle="Lot-level receipt details, extra costs, and invoice attachments"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      <span>Back</span>
+    </app-button>
+
+    @if (canPay()) {
+      <app-button variant="primary" (clicked)="paySupplier()">
+        <lucide-icon [img]="WalletIcon" [size]="16"></lucide-icon>
+        <span>Pay</span>
+      </app-button>
+    }
+
+    @if (canEdit()) {
+      <ng-container *appCan="'purchaseReceipts:edit'">
+        <app-button variant="secondary" (clicked)="openEdit()">
+          <lucide-icon [img]="PencilIcon" [size]="16"></lucide-icon>
+          <span>Edit</span>
+        </app-button>
+      </ng-container>
+    }
+
+    @if (canCancel()) {
+      <ng-container *appCan="'purchaseReceipts:cancel'">
+        <app-button variant="danger" (clicked)="cancelReceipt()">
+          <lucide-icon [img]="XCircleIcon" [size]="16"></lucide-icon>
+          <span>Cancel receipt</span>
+        </app-button>
+      </ng-container>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="pr-card">
+      <p class="pr-loading">Loading purchase receipt...</p>
+    </div>
+  } @else if (receipt(); as pr) {
+    @if (pr.status === 'cancelled') {
+      <div class="pr-cancel-banner">
+        <strong>Receipt cancelled</strong>
+        @if (pr.cancelReason) {
+          <span>— {{ pr.cancelReason }}</span>
+        }
+        @if (pr.cancelledAt) {
+          <span class="pr-cancel-banner__date"
+            >({{ pr.cancelledAt | dateDmy }})</span
+          >
+        }
+      </div>
+    }
+
+    <section class="pr-card">
+      <div class="pr-meta-grid">
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Receipt no</span>
+          <span class="pr-meta-item__value num">{{ pr.receiptNo }}</span>
+        </div>
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Status</span>
+          <app-badge [tone]="statusTone(pr)">{{ statusLabel(pr) }}</app-badge>
+        </div>
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Date</span>
+          <span class="pr-meta-item__value">{{ pr.date | dateDmy }}</span>
+        </div>
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Supplier</span>
+          <span class="pr-meta-item__value">{{ supplierName(pr) }}</span>
+        </div>
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Supplier invoice no.</span>
+          <span class="pr-meta-item__value">{{ pr.supplierInvoiceNo }}</span>
+        </div>
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Warehouse</span>
+          <span class="pr-meta-item__value">{{ warehouseName(pr) }}</span>
+        </div>
+        @if (poOrderNo(pr)) {
+          <div class="pr-meta-item">
+            <span class="pr-meta-item__label">Purchase order</span>
+            <button type="button" class="pr-link-btn" (click)="openPo()">
+              {{ poOrderNo(pr) }}
+            </button>
+          </div>
+        }
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Total qty</span>
+          <span class="pr-meta-item__value num">{{ totalQty() }}</span>
+        </div>
+        <div class="pr-meta-item">
+          <span class="pr-meta-item__label">Created by</span>
+          <span class="pr-meta-item__value">{{ createdByName(pr) }}</span>
+        </div>
+      </div>
+      @if (pr.note) {
+        <div class="pr-note">
+          <span class="pr-meta-item__label">Note:</span> {{ pr.note }}
+        </div>
+      }
+    </section>
+
+    <section class="pr-card">
+      <h2 class="pr-card__title">Received lots ({{ pr.lines.length }})</h2>
+      <div class="pr-table-wrap">
+        <table class="pr-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Lot number</th>
+              <th>Lot details</th>
+              <th class="num">Qty</th>
+              @if (canSeeCost()) {
+                <th class="num">Unit price</th>
+                <th class="num">Extra</th>
+                <th class="num">Landed / unit</th>
+                <th class="num">Line total</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of pr.lines; track $index) {
+              <tr>
+                <td>
+                  <div class="pr-product-name">{{ lineProductName(line) }}</div>
+                  @if (lineProductCode(line)) {
+                    <div class="pr-product-code">{{ lineProductCode(line) }}</div>
+                  }
+                </td>
+                <td>{{ lineVariantLabel(line) }}</td>
+                <td>
+                  <span class="pr-lot-no">{{ line.lotNumber }}</span>
+                </td>
+                <td class="pr-lot-details">
+                  {{ formatLotFields(line.lotFields) }}
+                </td>
+                <td class="num">{{ line.quantity }}</td>
+                @if (canSeeCost()) {
+                  <td class="num">{{ line.unitPrice ?? 0 | taka }}</td>
+                  <td class="num">{{ line.lineExtraTotal ?? 0 | taka }}</td>
+                  <td class="num">
+                    <strong>{{ line.landedUnitCost ?? 0 | taka }}</strong>
+                  </td>
+                  <td class="num">{{ lineSubtotal(line) | taka }}</td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="pr-card">
+      <div class="pr-card__header">
+        <h2 class="pr-card__title">Extra costs &amp; totals</h2>
+        <span class="pr-allocation-pill">
+          Allocation:
+          {{ pr.allocationMethod === 'quantity' ? 'By quantity' : 'By value' }}
+        </span>
+      </div>
+
+      @if ((pr.extraCosts?.length ?? 0) > 0) {
+        <div class="pr-table-wrap">
+          <table class="pr-table">
+            <thead>
+              <tr>
+                <th>Type</th>
+                <th>Description</th>
+                <th>Paid to</th>
+                @if (canSeeCost()) {
+                  <th class="num">Amount</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (ec of pr.extraCosts || []; track $index) {
+                <tr>
+                  <td>{{ extraCostTypeLabel(ec.type) }}</td>
+                  <td>{{ ec.label || '—' }}</td>
+                  <td>{{ extraCostPaidToLabel(ec.extraCostPaidTo) }}</td>
+                  @if (canSeeCost()) {
+                    <td class="num">{{ ec.amount | taka }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="pr-muted">No extra costs on this receipt.</p>
+      }
+
+      @if (canSeeCost()) {
+        <div class="pr-totals-grid">
+          <div class="pr-meta-item">
+            <span class="pr-meta-item__label">Invoice total</span>
+            <span class="pr-meta-item__value num">{{
+              pr.totalAmount ?? 0 | taka
+            }}</span>
+          </div>
+          <div class="pr-meta-item">
+            <span class="pr-meta-item__label">Extra costs total</span>
+            <span class="pr-meta-item__value num">{{
+              pr.extraCostTotal ?? 0 | taka
+            }}</span>
+          </div>
+          <div class="pr-meta-item">
+            <span class="pr-meta-item__label">Payable to supplier</span>
+            <span class="pr-meta-item__value num">{{
+              pr.payableToSupplier ?? 0 | taka
+            }}</span>
+          </div>
+          @if (paymentStatus(); as pay) {
+            <div class="pr-meta-item">
+              <span class="pr-meta-item__label">Payment status</span>
+              <app-badge [tone]="pay.tone">{{ pay.label }}</app-badge>
+            </div>
+            <div class="pr-meta-item">
+              <span class="pr-meta-item__label">Paid</span>
+              <span class="pr-meta-item__value num">{{ pay.paid | taka }}</span>
+            </div>
+            <div class="pr-meta-item">
+              <span class="pr-meta-item__label">Due</span>
+              <span class="pr-meta-item__value num">{{ pay.due | taka }}</span>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="pr-card">
+      <h2 class="pr-card__title">
+        Invoice attachments ({{ attachments().length }})
+      </h2>
+      @if (attachments().length === 0) {
+        <p class="pr-muted">No invoice attachments uploaded.</p>
+      } @else {
+        <div class="pr-attachments-grid">
+          @for (att of attachments(); track att._id || att.url) {
+            <a
+              class="pr-attachment-card"
+              [href]="attachmentUrl(att.url)"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @if (isImageAttachment(att)) {
+                <img
+                  class="pr-attachment-card__thumb"
+                  [src]="attachmentUrl(att.url)"
+                  [alt]="att.originalName"
+                />
+              } @else {
+                <div class="pr-attachment-card__icon">
+                  <lucide-icon [img]="FileTextIcon" [size]="22"></lucide-icon>
+                </div>
+              }
+              <div class="pr-attachment-card__info">
+                <span class="pr-attachment-card__name">{{
+                  att.originalName
+                }}</span>
+                <span class="pr-attachment-card__open">
+                  <lucide-icon [img]="ExternalLinkIcon" [size]="12"></lucide-icon>
+                  Open
+                </span>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

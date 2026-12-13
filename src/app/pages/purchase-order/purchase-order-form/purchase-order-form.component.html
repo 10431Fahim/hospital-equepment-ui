@@ -1,0 +1,175 @@
+<section class="page">
+  <app-page-header
+    [title]="isEditMode() ? ('Edit ' + (existingOrder()?.orderNo || 'purchase order')) : 'New purchase order'"
+    [subtitle]="isEditMode() ? 'Update supplier, expected date, or order lines' : 'Select a supplier and add the products to order'"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back
+    </app-button>
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="loading-card">Loading purchase order...</div>
+  } @else {
+    <form class="po-form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="po-card">
+        <h2 class="po-card__title">Order details</h2>
+
+        <div class="form-grid">
+          <app-date-input
+            label="Order date"
+            [required]="true"
+            [error]="getFieldError('date')"
+            formControlName="date"
+          />
+
+          <app-select
+            label="Supplier"
+            placeholder="Select supplier"
+            [required]="true"
+            [options]="supplierOptions()"
+            [error]="getFieldError('supplier')"
+            formControlName="supplier"
+          />
+
+          <app-date-input
+            label="Expected delivery date"
+            formControlName="expectedDate"
+          />
+        </div>
+
+        <div class="field-block">
+          <label class="field-label" for="po-note">Note</label>
+          <textarea
+            id="po-note"
+            class="field-textarea"
+            rows="2"
+            placeholder="Optional instructions or reference"
+            formControlName="note"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="po-card">
+        <div class="po-card__header">
+          <h2 class="po-card__title">Order lines</h2>
+          <app-button variant="secondary" size="sm" (clicked)="addLine()">
+            <lucide-icon [img]="PlusIcon" [size]="15" />
+            Add line
+          </app-button>
+        </div>
+
+        <div class="lines-list" formArrayName="lines">
+          @for (line of linesArray.controls; track $index; let i = $index) {
+            <div
+              class="line-row"
+              [class.line-row--no-cost]="!canSeeCost()"
+              [formGroupName]="i"
+            >
+              <div class="line-row__field line-row__product">
+                <app-select
+                  label="Product"
+                  placeholder="Select product"
+                  [required]="true"
+                  [options]="productOptions()"
+                  [error]="getLineError(line, 'product')"
+                  formControlName="product"
+                />
+              </div>
+
+              <div class="line-row__field line-row__variant">
+                <app-select
+                  label="Size"
+                  [placeholder]="getVariantPlaceholder(line)"
+                  [allowEmpty]="true"
+                  [options]="getVariantOptions(line)"
+                  [disabled]="getVariantOptions(line).length === 0"
+                  formControlName="variant"
+                />
+              </div>
+
+              <div class="line-row__field line-row__qty">
+                <app-input
+                  label="Quantity"
+                  type="number"
+                  align="right"
+                  [min]="1"
+                  [step]="1"
+                  [required]="true"
+                  [error]="getLineError(line, 'quantity')"
+                  formControlName="quantity"
+                />
+              </div>
+
+              @if (canSeeCost()) {
+                <div class="line-row__field line-row__price">
+                  <app-input
+                    label="Expected price (৳)"
+                    type="number"
+                    align="right"
+                    [min]="0"
+                    [step]="1"
+                    [error]="getLineError(line, 'expectedUnitPrice')"
+                    formControlName="expectedUnitPrice"
+                  />
+                </div>
+
+                <div class="line-row__field line-row__total">
+                  <span class="line-total-label">Line total</span>
+                  <span class="line-total-value">
+                    {{ getLineTotal(line) | taka }}
+                  </span>
+                </div>
+              }
+
+              <div class="line-row__remove">
+                <button
+                  type="button"
+                  class="remove-btn"
+                  title="Remove line"
+                  aria-label="Remove line"
+                  [disabled]="linesArray.length <= 1"
+                  (click)="removeLine(i)"
+                >
+                  <lucide-icon [img]="Trash2Icon" [size]="15" />
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="po-summary">
+          <div class="po-summary__item">
+            <span class="po-summary__label">Total quantity</span>
+            <span class="po-summary__value">{{ getTotalQuantity() }}</span>
+          </div>
+          @if (canSeeCost()) {
+            <div class="po-summary__item">
+              <span class="po-summary__label">Expected total</span>
+              <span class="po-summary__value po-summary__value--strong">
+                {{ getTotalAmount() | taka }}
+              </span>
+            </div>
+          }
+        </div>
+
+        <div class="po-card__actions">
+          <app-button variant="secondary" (clicked)="goBack()">
+            Cancel
+          </app-button>
+          @if (canSave()) {
+            <app-button
+              type="submit"
+              variant="primary"
+              [loading]="saving()"
+            >
+              <lucide-icon [img]="SaveIcon" [size]="16" />
+              {{ isEditMode() ? 'Save changes' : 'Create purchase order' }}
+            </app-button>
+          }
+        </div>
+      </div>
+    </form>
+  }
+</section>

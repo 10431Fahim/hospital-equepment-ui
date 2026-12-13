@@ -1,0 +1,158 @@
+<section class="page">
+  <app-page-header
+    title="Daily cash book"
+    subtitle="Opening balance, daily cash movements, and closing balance"
+  >
+    <app-button variant="secondary" (clicked)="goToTransactions()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Transactions
+    </app-button>
+
+    <ng-container *appCan="['transactions', 'create']">
+      <app-button variant="secondary" (clicked)="openQuickForm('out')">
+        <lucide-icon [img]="ArrowUpRightIcon" [size]="16" />
+        Cash out
+      </app-button>
+      <app-button variant="primary" (clicked)="openQuickForm('in')">
+        <lucide-icon [img]="ArrowDownLeftIcon" [size]="16" />
+        Cash in
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <div class="cb-filters">
+    <div class="cb-filters__field">
+      <app-date-input
+        label="Date"
+        [(ngModel)]="selectedDate"
+        (ngModelChange)="loadCashBook()"
+      />
+    </div>
+
+    <div class="cb-filters__field">
+      <app-select
+        label="Account"
+        [options]="accountOptions()"
+        [allowEmpty]="false"
+        [(ngModel)]="selectedAccountId"
+        (ngModelChange)="loadCashBook()"
+      />
+    </div>
+
+    <div class="cb-filters__presets">
+      <app-button variant="secondary" size="sm" (clicked)="setToday()">
+        Today
+      </app-button>
+      <app-button variant="secondary" size="sm" (clicked)="setYesterday()">
+        Yesterday
+      </app-button>
+    </div>
+  </div>
+
+  @if (cashBook(); as cb) {
+    <div class="summary-strip" aria-label="Cash book summary">
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Opening balance</span>
+        <span class="summary-strip__value">{{ cb.openingBalance | taka }}</span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Total in</span>
+        <span class="summary-strip__value summary-strip__value--in">
+          +{{ cb.totalIn | taka }}
+        </span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Total out</span>
+        <span class="summary-strip__value">
+          -{{ cb.totalOut | taka }}
+        </span>
+      </div>
+      <div class="summary-strip__item summary-strip__item--primary">
+        <span class="summary-strip__label">Closing balance</span>
+        <span class="summary-strip__value">{{ cb.closingBalance | taka }}</span>
+      </div>
+    </div>
+
+    <div class="cb-desktop">
+      <app-data-table
+        [columns]="columns"
+        [rows]="cb.lines"
+        [loading]="loading()"
+        emptyTitle="No movements on this date"
+        emptyMessage="No posted transactions recorded for the selected date and account."
+      />
+    </div>
+
+    <div class="cb-mobile" aria-label="Daily cash book entries">
+      @if (!loading() && cb.lines.length === 0) {
+        <app-empty-state
+          title="No movements on this date"
+          message="No posted transactions recorded for the selected date and account."
+        />
+      } @else {
+        @for (line of cb.lines; track line._id) {
+          <article class="cb-card">
+            <div class="cb-card__top">
+              <div>
+                <div class="cb-card__voucher">{{ line.voucherNo }}</div>
+                <div class="cb-card__account">{{ line.accountName }}</div>
+              </div>
+              <div
+                class="cb-card__amount"
+                [class.cb-card__amount--in]="line.direction === 'in'"
+              >
+                {{ line.direction === 'in' ? '+' : '-' }}{{ line.amount | taka }}
+              </div>
+            </div>
+
+            <div class="cb-card__meta">
+              <app-badge [tone]="line.isTransfer ? 'neutral' : line.direction === 'in' ? 'positive' : 'warning'">
+                {{ getKindLabel(line) }}
+              </app-badge>
+              <app-badge [tone]="line.reconciled ? 'positive' : 'neutral'">
+                {{ line.reconciled ? 'Reconciled' : 'Unmatched' }}
+              </app-badge>
+              <span class="cb-card__date">{{ line.date | dateDmy }}</span>
+            </div>
+
+            @if (formatLineNote(line)) {
+              <div class="cb-card__note">
+                {{ formatLineNote(line) }}
+              </div>
+            }
+          </article>
+        }
+      }
+    </div>
+  } @else if (loading()) {
+    <app-data-table [columns]="columns" [rows]="[]" [loading]="true" />
+  }
+
+  <ng-template #kindTpl let-row>
+    <app-badge [tone]="row.isTransfer ? 'neutral' : row.direction === 'in' ? 'positive' : 'warning'">
+      {{ getKindLabel(row) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #inAmountTpl let-row>
+    @if (row.direction === 'in') {
+      <span class="cb-in">+{{ formatTakaValue(row.amount) }}</span>
+    } @else {
+      <span class="cb-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #outAmountTpl let-row>
+    @if (row.direction === 'out') {
+      <span>-{{ formatTakaValue(row.amount) }}</span>
+    } @else {
+      <span class="cb-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #reconciledTpl let-row>
+    <app-badge [tone]="row.reconciled ? 'positive' : 'neutral'">
+      {{ row.reconciled ? 'Reconciled' : 'Unmatched' }}
+    </app-badge>
+  </ng-template>
+</section>

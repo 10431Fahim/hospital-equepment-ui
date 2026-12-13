@@ -1,0 +1,188 @@
+<section class="page">
+  <app-page-header
+    title="Categories"
+    subtitle="Organize products into two-level categories and assign their size/attribute fields"
+  >
+    <ng-container *appCan="['categories', 'create']">
+      <app-button variant="primary" (clicked)="openAddCategory()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add category
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search categories or sub-categories"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  @if (loading()) {
+    <div class="category-tree-card">
+      <div class="category-tree-loading">Loading categories...</div>
+    </div>
+  } @else if (treeNodes().length === 0) {
+    <div class="category-tree-card">
+      <app-empty-state
+        title="No categories found"
+        message="No categories match the current filter. Try clearing filters or add a new category."
+      />
+    </div>
+  } @else {
+    <div class="category-tree-card">
+      <div class="category-tree-header">
+        <span>Category</span>
+        <span>Attributes</span>
+        <span>Status</span>
+        <span class="category-tree-header__actions">Actions</span>
+      </div>
+
+      <div class="category-tree-body">
+        @for (node of treeNodes(); track node.category._id) {
+          <div class="category-node">
+            <div class="category-row category-row--parent">
+              <div class="category-row__name-cell">
+                @if (node.children.length > 0) {
+                  <button
+                    type="button"
+                    class="expand-btn"
+                    [attr.aria-label]="isExpanded(node.category._id) ? 'Collapse sub-categories' : 'Expand sub-categories'"
+                    (click)="toggleExpand(node.category._id)"
+                  >
+                    <lucide-icon
+                      [img]="isExpanded(node.category._id) ? ChevronDownIcon : ChevronRightIcon"
+                      [size]="16"
+                    />
+                  </button>
+                } @else {
+                  <span class="expand-spacer" aria-hidden="true"></span>
+                }
+
+                <lucide-icon [img]="FolderTreeIcon" [size]="16" class="category-row__icon" />
+                <span class="category-row__name">{{ node.category.name }}</span>
+                @if (node.children.length > 0) {
+                  <span class="category-row__count">({{ node.children.length }})</span>
+                }
+              </div>
+
+              <div class="category-row__attrs">
+                @if (getAttributeLabels(node.category).length > 0) {
+                  @for (label of getAttributeLabels(node.category); track label) {
+                    <app-badge tone="info">{{ label }}</app-badge>
+                  }
+                } @else {
+                  <span class="category-row__empty-attr">—</span>
+                }
+              </div>
+
+              <div class="category-row__status">
+                <app-badge [tone]="node.category.isActive ? 'positive' : 'neutral'">
+                  {{ node.category.isActive ? 'Active' : 'Inactive' }}
+                </app-badge>
+              </div>
+
+              <div class="category-row__actions">
+                <ng-container *appCan="['categories', 'create']">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    title="Add sub-category"
+                    (click)="openAddCategory(node.category._id)"
+                  >
+                    <lucide-icon [img]="PlusIcon" [size]="14" />
+                    <span>Sub-category</span>
+                  </button>
+                </ng-container>
+
+                <ng-container *appCan="['categories', 'edit']">
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    title="Edit category"
+                    (click)="openEditCategory(node.category)"
+                  >
+                    <lucide-icon [img]="PencilIcon" [size]="14" />
+                    <span>Edit</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    [class.icon-btn--danger]="node.category.isActive"
+                    [title]="node.category.isActive ? 'Deactivate category' : 'Activate category'"
+                    (click)="toggleCategoryActive(node.category)"
+                  >
+                    <lucide-icon
+                      [img]="node.category.isActive ? XCircleIcon : CheckCircleIcon"
+                      [size]="14"
+                    />
+                    <span>{{ node.category.isActive ? 'Deactivate' : 'Activate' }}</span>
+                  </button>
+                </ng-container>
+              </div>
+            </div>
+
+            @if (node.children.length > 0 && isExpanded(node.category._id)) {
+              <div class="category-children">
+                @for (child of node.children; track child._id) {
+                  <div class="category-row category-row--child">
+                    <div class="category-row__name-cell category-row__name-cell--child">
+                      <span class="tree-branch" aria-hidden="true"></span>
+                      <span class="category-row__name">{{ child.name }}</span>
+                    </div>
+
+                    <div class="category-row__attrs">
+                      @if (getAttributeLabels(child).length > 0) {
+                        @for (label of getAttributeLabels(child); track label) {
+                          <app-badge tone="info">{{ label }}</app-badge>
+                        }
+                      } @else {
+                        <span class="category-row__empty-attr">—</span>
+                      }
+                    </div>
+
+                    <div class="category-row__status">
+                      <app-badge [tone]="child.isActive ? 'positive' : 'neutral'">
+                        {{ child.isActive ? 'Active' : 'Inactive' }}
+                      </app-badge>
+                    </div>
+
+                    <div class="category-row__actions">
+                      <ng-container *appCan="['categories', 'edit']">
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          title="Edit sub-category"
+                          (click)="openEditCategory(child)"
+                        >
+                          <lucide-icon [img]="PencilIcon" [size]="14" />
+                          <span>Edit</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="icon-btn"
+                          [class.icon-btn--danger]="child.isActive"
+                          [title]="child.isActive ? 'Deactivate sub-category' : 'Activate sub-category'"
+                          (click)="toggleCategoryActive(child)"
+                        >
+                          <lucide-icon
+                            [img]="child.isActive ? XCircleIcon : CheckCircleIcon"
+                            [size]="14"
+                          />
+                          <span>{{ child.isActive ? 'Deactivate' : 'Activate' }}</span>
+                        </button>
+                      </ng-container>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</section>

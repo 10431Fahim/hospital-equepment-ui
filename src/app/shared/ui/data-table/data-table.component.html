@@ -1,0 +1,146 @@
+@if (loading) {
+  <div class="ui-table-wrap" aria-busy="true">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          @for (col of columns; track col.key) {
+            <th
+              [style.width]="col.width ?? null"
+              [class.ui-table__th--right]="getAlign(col) === 'right'"
+              [class.ui-table__th--center]="getAlign(col) === 'center'"
+            >
+              {{ col.label }}
+            </th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (idx of skeletonIndices; track idx) {
+          <tr class="ui-table__skeleton-row">
+            @for (col of columns; track col.key) {
+              <td>
+                <span class="ui-table__skeleton-bar"></span>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ui-mobile-list" aria-busy="true">
+    @for (idx of skeletonIndices; track idx) {
+      <div class="ui-mobile-card">
+        <span class="ui-table__skeleton-bar"></span>
+        <span class="ui-table__skeleton-bar ui-table__skeleton-bar--short"></span>
+      </div>
+    }
+  </div>
+} @else if (rows.length === 0) {
+  <app-empty-state
+    [title]="emptyTitle"
+    [message]="emptyMessage"
+    [actionLabel]="emptyActionLabel"
+    (actionClick)="emptyActionClick.emit()"
+  />
+} @else {
+  <div class="ui-table-wrap">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          @for (col of columns; track col.key) {
+            <th
+              [style.width]="col.width ?? null"
+              [class.ui-table__th--right]="getAlign(col) === 'right'"
+              [class.ui-table__th--center]="getAlign(col) === 'center'"
+              [class.ui-table__th--sortable]="!!col.sortable"
+              [attr.aria-sort]="sortActive === col.key ? (sortDirection === 'asc' ? 'ascending' : 'descending') : null"
+              (click)="onHeaderClick(col)"
+            >
+              <span class="ui-table__th-inner">
+                <span>{{ col.label }}</span>
+                @if (col.sortable) {
+                  <span class="ui-table__sort" aria-hidden="true">
+                    @if (sortActive === col.key && sortDirection === 'asc') {
+                      ↑
+                    } @else if (sortActive === col.key && sortDirection === 'desc') {
+                      ↓
+                    } @else {
+                      ↕
+                    }
+                  </span>
+                }
+              </span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of rows; track trackRow($index, row)) {
+          <tr
+            class="ui-table__row"
+            [class.ui-table__row--clickable]="clickable || rowClick.observed"
+            (click)="onRowClick(row)"
+          >
+            @for (col of columns; track col.key) {
+              <td
+                [class.ui-table__td--right]="getAlign(col) === 'right'"
+                [class.ui-table__td--center]="getAlign(col) === 'center'"
+                [class.ui-table__td--num]="isNumeric(col)"
+              >
+                @if (col.cellTemplate) {
+                  <ng-container
+                    [ngTemplateOutlet]="col.cellTemplate"
+                    [ngTemplateOutletContext]="{
+                      $implicit: row,
+                      row: row,
+                      column: col,
+                      value: getRawValue(row, col.key)
+                    }"
+                  />
+                } @else {
+                  {{ formatCell(row, col) }}
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="ui-mobile-list">
+    @for (row of rows; track trackRow($index, row)) {
+      <div
+        class="ui-mobile-card"
+        [class.ui-mobile-card--clickable]="clickable || rowClick.observed"
+        (click)="onRowClick(row)"
+      >
+        @for (col of mobileColumns; track col.key) {
+          <div class="ui-mobile-card__row">
+            <span class="ui-mobile-card__label">{{ col.label }}</span>
+            <span
+              class="ui-mobile-card__value"
+              [class.ui-mobile-card__value--num]="isNumeric(col)"
+            >
+              @if (col.cellTemplate) {
+                <ng-container
+                  [ngTemplateOutlet]="col.cellTemplate"
+                  [ngTemplateOutletContext]="{
+                    $implicit: row,
+                    row: row,
+                    column: col,
+                    value: getRawValue(row, col.key)
+                  }"
+                />
+              } @else {
+                {{ formatCell(row, col) }}
+              }
+            </span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

@@ -1,0 +1,110 @@
+<div class="category-form-dialog">
+  <div class="category-form-dialog__header">
+    <h2 class="category-form-dialog__title">
+      {{ isEditMode ? 'Edit category' : 'Add category' }}
+    </h2>
+    <p class="category-form-dialog__subtitle">
+      {{
+        isEditMode
+          ? 'Update category details, parent level, and assigned product attributes.'
+          : 'Create a top-level category or sub-category and choose which size/attribute fields it uses.'
+      }}
+    </p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="category-form" novalidate>
+    <app-input
+      label="Category name"
+      placeholder="e.g. Coronary Stent or Drug-eluting stent"
+      [required]="true"
+      [error]="getNameError()"
+      formControlName="name"
+    />
+
+    <app-select
+      label="Parent category"
+      [options]="parentOptions()"
+      [allowEmpty]="true"
+      [helperText]="
+        hasChildren
+          ? 'This category has sub-categories, so it must stay top-level (two levels max).'
+          : 'Leave empty for a top-level category, or choose a parent for a sub-category.'
+      "
+      formControlName="parent"
+    />
+
+    <div class="category-form__section">
+      <div class="category-form__attr-header">
+        <div>
+          <h3 class="category-form__section-title">Product attributes</h3>
+          <p class="category-form__section-hint">
+            Select the attribute types products in this category use (e.g. Diameter, Length).
+          </p>
+        </div>
+        <div class="category-form__attr-meta">
+          <app-badge tone="info">
+            {{ selectedAttributeIds().length }} selected
+          </app-badge>
+          @if (selectedAttributeIds().length > 0) {
+            <button
+              type="button"
+              class="category-form__clear-btn"
+              (click)="clearAttributes()"
+            >
+              Clear
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (loadingAttributes()) {
+        <div class="category-form__attr-empty">Loading attribute types...</div>
+      } @else if (attributeTypes().length === 0) {
+        <div class="category-form__attr-empty">
+          No attribute types found. You can add them under Setup → Attributes.
+        </div>
+      } @else {
+        <div class="category-form__attr-list" role="group" aria-label="Product attributes">
+          @for (attr of attributeTypes(); track attr._id) {
+            <label
+              class="category-form__attr-item"
+              [class.category-form__attr-item--selected]="isAttributeSelected(attr._id)"
+            >
+              <input
+                type="checkbox"
+                [checked]="isAttributeSelected(attr._id)"
+                (change)="toggleAttribute(attr._id)"
+              />
+              <span class="category-form__attr-name">
+                {{ attr.name }}
+                @if (attr.unit) {
+                  <span class="category-form__attr-unit">({{ attr.unit }})</span>
+                }
+              </span>
+              <span class="category-form__attr-badges">
+                <app-badge tone="neutral">{{ attr.type }}</app-badge>
+                @if (!attr.isActive) {
+                  <app-badge tone="warning">Inactive</app-badge>
+                }
+              </span>
+            </label>
+          }
+        </div>
+      }
+    </div>
+
+    <label class="category-form__active-row">
+      <input type="checkbox" formControlName="isActive" />
+      <span>Active category (available for products and stock)</span>
+    </label>
+
+    <div class="category-form__actions">
+      <app-button variant="ghost" type="button" (clicked)="onCancel()">
+        Cancel
+      </app-button>
+      <app-button variant="primary" type="submit" [loading]="saving()">
+        {{ isEditMode ? 'Save changes' : 'Add category' }}
+      </app-button>
+    </div>
+  </form>
+</div>

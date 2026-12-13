@@ -1,0 +1,271 @@
+<section class="page">
+  <app-page-header
+    title="Bank & cash reconciliation"
+    subtitle="Match posted transactions against your bank statement and track unmatched items"
+  >
+    @if (activeSummary()) {
+      <app-button variant="secondary" (clicked)="closeDetail()">
+        <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+        All reconciliations
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (activeSummary(); as summary) {
+    <div class="rec-header-card">
+      <div>
+        <div class="rec-header-card__label">Account</div>
+        <div class="rec-header-card__title">
+          {{ getAccountLabel(summary.reconciliation.account) }}
+        </div>
+        <div class="rec-header-card__meta">
+          Statement date: {{ summary.reconciliation.statementDate | dateDmy }}
+        </div>
+      </div>
+
+      <div class="rec-header-card__actions">
+        <app-badge
+          [tone]="summary.reconciliation.status === 'completed' ? 'positive' : 'warning'"
+        >
+          {{ summary.reconciliation.status === 'completed' ? 'Completed' : 'Open' }}
+        </app-badge>
+
+        @if (summary.reconciliation.status === 'open') {
+          <app-button
+            variant="primary"
+            [disabled]="completing()"
+            (clicked)="confirmComplete()"
+          >
+            <lucide-icon [img]="CheckCircle2Icon" [size]="16" />
+            Complete reconciliation
+          </app-button>
+        }
+      </div>
+    </div>
+
+    <div class="summary-strip" aria-label="Reconciliation summary">
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Statement closing</span>
+        <span class="summary-strip__value">
+          {{ summary.reconciliation.statementClosingBalance | taka }}
+        </span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Matched net ({{ summary.tickedCount }})</span>
+        <span class="summary-strip__value summary-strip__value--positive">
+          {{ summary.matchedTotal | taka }}
+        </span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Book balance (ticked)</span>
+        <span class="summary-strip__value">
+          {{ summary.bookBalanceOfTicked | taka }}
+        </span>
+      </div>
+      <div
+        class="summary-strip__item"
+        [class.summary-strip__item--primary]="summary.difference === 0"
+        [class.summary-strip__item--warn]="summary.difference !== 0"
+      >
+        <span class="summary-strip__label">Difference</span>
+        <span
+          class="summary-strip__value"
+          [class.summary-strip__value--positive]="summary.difference === 0"
+          [class.summary-strip__value--warn]="summary.difference !== 0"
+        >
+          {{ summary.difference | taka }}
+        </span>
+      </div>
+    </div>
+
+    <app-tabs
+      [tabs]="detailTabs"
+      [activeTab]="activeTab"
+      (tabChange)="onTabChange($event)"
+    />
+
+    <div class="rec-desktop">
+      <app-data-table
+        [columns]="txColumns"
+        [rows]="visibleTransactions"
+        [loading]="detailLoading()"
+        [emptyTitle]="activeTab === 'unmatched' ? 'No unmatched transactions' : 'No matched transactions'"
+        [emptyMessage]="
+          activeTab === 'unmatched'
+            ? 'All posted transactions up to the statement date are reconciled.'
+            : 'Tick transactions from the Unmatched tab to match them with the statement.'
+        "
+      />
+    </div>
+
+    <div class="rec-mobile">
+      @if (!detailLoading() && visibleTransactions.length === 0) {
+        <app-empty-state
+          [title]="activeTab === 'unmatched' ? 'No unmatched transactions' : 'No matched transactions'"
+          [message]="
+            activeTab === 'unmatched'
+              ? 'All posted transactions up to the statement date are reconciled.'
+              : 'Tick transactions from the Unmatched tab to match them with the statement.'
+          "
+        />
+      } @else {
+        @for (tx of visibleTransactions; track tx._id) {
+          <article class="rec-tx-card">
+            <div class="rec-tx-card__top">
+              <div>
+                <div class="rec-tx-card__voucher">{{ tx.voucherNo }}</div>
+                <div class="rec-tx-card__date">{{ tx.date | dateDmy }}</div>
+              </div>
+              <div
+                class="rec-tx-card__amount"
+                [class.rec-in]="tx.direction === 'in'"
+              >
+                {{ tx.direction === 'in' ? '+' : '-' }}{{ tx.amount | taka }}
+              </div>
+            </div>
+            @if (formatTxNote(tx)) {
+              <div class="rec-tx-card__note">{{ formatTxNote(tx) }}</div>
+            }
+            <div class="rec-tx-card__footer">
+              <app-badge [tone]="tx.direction === 'in' ? 'positive' : 'warning'">
+                {{ tx.kind }}
+              </app-badge>
+              @if (summary.reconciliation.status === 'open') {
+                <app-button
+                  [variant]="activeTab === 'unmatched' ? 'primary' : 'secondary'"
+                  size="sm"
+                  [disabled]="togglingId() === tx._id"
+                  (clicked)="toggleTransaction(tx)"
+                >
+                  {{ activeTab === 'unmatched' ? 'Tick' : 'Untick' }}
+                </app-button>
+              }
+            </div>
+          </article>
+        }
+      }
+    </div>
+  } @else {
+    <div class="rec-start-card">
+      <h2 class="rec-start-card__title">Start a reconciliation</h2>
+      <div class="rec-start-form">
+        <div class="rec-start-form__field rec-start-form__field--account">
+          <app-select
+            label="Account"
+            [options]="accountOptions()"
+            [allowEmpty]="false"
+            [required]="true"
+            [(ngModel)]="startAccountId"
+          />
+        </div>
+        <div class="rec-start-form__field">
+          <app-date-input
+            label="Statement date"
+            [required]="true"
+            [(ngModel)]="startStatementDate"
+          />
+        </div>
+        <div class="rec-start-form__field">
+          <app-input
+            label="Statement closing balance"
+            type="number"
+            align="right"
+            placeholder="0"
+            [required]="true"
+            [(ngModel)]="startClosingBalance"
+          />
+        </div>
+        <div class="rec-start-form__action">
+          <app-button
+            variant="primary"
+            [disabled]="starting()"
+            (clicked)="startReconciliation()"
+          >
+            <lucide-icon [img]="PlusIcon" [size]="16" />
+            Start reconciliation
+          </app-button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-desktop">
+      <app-data-table
+        [columns]="listColumns"
+        [rows]="reconciliations()"
+        [loading]="listLoading()"
+        [clickable]="true"
+        emptyTitle="No reconciliations yet"
+        emptyMessage="Start a reconciliation above to match bank statement transactions."
+        (rowClick)="openReconciliation($event._id)"
+      />
+    </div>
+
+    <div class="rec-mobile">
+      @if (!listLoading() && reconciliations().length === 0) {
+        <app-empty-state
+          title="No reconciliations yet"
+          message="Start a reconciliation above to match bank statement transactions."
+        />
+      } @else {
+        @for (rec of reconciliations(); track rec._id) {
+          <button
+            type="button"
+            class="rec-tx-card rec-tx-card--btn"
+            (click)="openReconciliation(rec._id)"
+          >
+            <div class="rec-tx-card__top">
+              <div>
+                <div class="rec-tx-card__voucher">{{ getAccountLabel(rec.account) }}</div>
+                <div class="rec-tx-card__date">{{ rec.statementDate | dateDmy }}</div>
+              </div>
+              <div class="rec-tx-card__amount">
+                {{ rec.statementClosingBalance | taka }}
+              </div>
+            </div>
+            <div class="rec-tx-card__footer">
+              <span class="rec-tx-card__date">Matched: {{ rec.matchedTotal | taka }}</span>
+              <app-badge [tone]="rec.status === 'completed' ? 'positive' : 'warning'">
+                {{ rec.status === 'completed' ? 'Completed' : 'Open' }}
+              </app-badge>
+            </div>
+          </button>
+        }
+      }
+    </div>
+  }
+
+  <ng-template #kindTpl let-row>
+    <app-badge [tone]="row.direction === 'in' ? 'positive' : 'warning'">
+      {{ row.kind }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #amountTpl let-row>
+    <span class="rec-num" [class.rec-in]="row.direction === 'in'">
+      {{ row.direction === 'in' ? '+' : '-' }}{{ formatTakaValue(row.amount) }}
+    </span>
+  </ng-template>
+
+  <ng-template #actionTpl let-row>
+    @if (activeSummary()?.reconciliation?.status === 'open') {
+      <app-button
+        [variant]="activeTab === 'unmatched' ? 'primary' : 'secondary'"
+        size="sm"
+        [disabled]="togglingId() === row._id"
+        (clicked)="toggleTransaction(row)"
+      >
+        {{ activeTab === 'unmatched' ? 'Tick' : 'Untick' }}
+      </app-button>
+    }
+  </ng-template>
+
+  <ng-template #recAccountTpl let-row>
+    <span class="rec-account-name">{{ getAccountLabel(row.account) }}</span>
+  </ng-template>
+
+  <ng-template #recStatusTpl let-row>
+    <app-badge [tone]="row.status === 'completed' ? 'positive' : 'warning'">
+      {{ row.status === 'completed' ? 'Completed' : 'Open' }}
+    </app-badge>
+  </ng-template>
+</section>

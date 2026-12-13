@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/pages/reports/technician-summary/technician-summary.component.ts"],
+  "sourcesContent": ["\n    .rank-badge {\n      font-weight: 600;\n      color: var(--color-accent);\n      font-variant-numeric: tabular-nums;\n    }\n\n    .text-danger {\n      color: var(--color-danger);\n      font-weight: 500;\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACE,eAAA;AACA,SAAA,IAAA;AACA,wBAAA;;AAGF,CAAA;AACE,SAAA,IAAA;AACA,eAAA;;",
+  "names": []
+}

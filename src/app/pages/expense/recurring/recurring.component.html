@@ -1,0 +1,316 @@
+<div class="recurring-page">
+  <app-page-header
+    title="Recurring expenses & reminders"
+    subtitle="Monthly reminders for rent, salaries, and fixed bills. Nothing is paid automatically."
+  >
+    <ng-container *appCan="'expenses:create'">
+      <app-button variant="primary" (clicked)="openAddTemplate()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        <span>New recurring</span>
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-expense-nav active="recurring" />
+
+  <div class="section-bar">
+    <app-tabs
+      [tabs]="sectionTabs()"
+      [activeTab]="activeSection()"
+      (tabChange)="onSectionChange($event)"
+    />
+
+    @if (activeSection() === 'reminders') {
+      <div class="month-picker">
+        <label class="month-picker__label" for="reminder-month">Month</label>
+        <input
+          id="reminder-month"
+          type="month"
+          class="ui-field__control month-picker__input"
+          [ngModel]="month()"
+          (ngModelChange)="onMonthChange($event)"
+        />
+      </div>
+    }
+  </div>
+
+  @if (activeSection() === 'reminders') {
+    <section class="surface-card">
+      @if (loadingReminders()) {
+        <div class="loading-state">Loading reminders...</div>
+      } @else if (reminders().length === 0) {
+        <app-empty-state
+          title="No pending reminders for this month"
+          message="All active recurring expenses for this month have been confirmed, or none are scheduled yet."
+        />
+      } @else {
+        <div class="reminder-list">
+          @for (item of reminders(); track item._id) {
+            <div class="reminder-card">
+              <div class="reminder-card__main">
+                <div class="reminder-card__info">
+                  <div class="reminder-card__title-row">
+                    <span class="reminder-card__title">{{ item.title }}</span>
+                    <app-badge [tone]="item.isDue ? 'warning' : 'neutral'">
+                      {{ item.isDue ? 'Due' : 'Upcoming' }}
+                    </app-badge>
+                  </div>
+                  <div class="reminder-card__meta">
+                    <span>{{ getCategoryName(item.category) }}</span>
+                    @if (item.subCategory) {
+                      <span>· {{ getCategoryName(item.subCategory) }}</span>
+                    }
+                    <span>· Due {{ item.dueDate | dateDmy }}</span>
+                    <span>· {{ getAccountName(item.account) }}</span>
+                    @if (item.paidTo) {
+                      <span>· To: {{ item.paidTo }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="reminder-card__right">
+                  <span class="reminder-card__amount tabular">
+                    {{ item.amount | taka }}
+                  </span>
+                  @if (canCreate() && confirmingReminderId() !== item._id) {
+                    <app-button
+                      variant="primary"
+                      size="sm"
+                      (clicked)="startConfirm(item)"
+                    >
+                      <lucide-icon [img]="CheckCircleIcon" [size]="15" />
+                      <span>Confirm and create</span>
+                    </app-button>
+                  }
+                </div>
+              </div>
+
+              @if (confirmingReminderId() === item._id) {
+                <form
+                  class="confirm-panel"
+                  [formGroup]="confirmForm"
+                  (ngSubmit)="submitConfirm(item)"
+                >
+                  <div class="confirm-panel__grid">
+                    <app-date-input
+                      label="Payment date"
+                      [required]="true"
+                      formControlName="date"
+                    />
+                    <app-input
+                      label="Amount (BDT)"
+                      type="number"
+                      align="right"
+                      [min]="1"
+                      [required]="true"
+                      formControlName="amount"
+                    />
+                    <app-select
+                      label="Paid from account"
+                      [options]="accountOptions()"
+                      [required]="true"
+                      formControlName="account"
+                    />
+                    <app-input
+                      label="Paid to"
+                      placeholder="Optional"
+                      formControlName="paidTo"
+                    />
+                    <app-input
+                      label="Note"
+                      placeholder="Optional note"
+                      formControlName="note"
+                    />
+                  </div>
+                  <div class="confirm-panel__actions">
+                    <app-button
+                      variant="secondary"
+                      size="sm"
+                      type="button"
+                      (clicked)="cancelConfirm()"
+                    >
+                      Cancel
+                    </app-button>
+                    <app-button
+                      variant="primary"
+                      size="sm"
+                      type="submit"
+                      [loading]="submittingConfirm()"
+                      [disabled]="submittingConfirm()"
+                    >
+                      Confirm and create expense
+                    </app-button>
+                  </div>
+                </form>
+              }
+            </div>
+          }
+        </div>
+      }
+    </section>
+  } @else {
+    @if (showTemplateForm()) {
+      <form
+        class="surface-card template-form"
+        [formGroup]="templateForm"
+        (ngSubmit)="saveTemplate()"
+      >
+        <h2 class="template-form__title">
+          {{
+            editingTemplateId()
+              ? 'Edit recurring expense'
+              : 'New recurring expense'
+          }}
+        </h2>
+        <div class="template-form__grid">
+          <app-input
+            label="Title"
+            placeholder="e.g. Office Rent, Staff Salary"
+            [required]="true"
+            [error]="templateError('title')"
+            formControlName="title"
+          />
+          <app-input
+            label="Day of month (1-31)"
+            type="number"
+            align="right"
+            [min]="1"
+            [max]="31"
+            [required]="true"
+            [error]="templateError('dayOfMonth')"
+            formControlName="dayOfMonth"
+          />
+          <app-select
+            label="Category"
+            placeholder="Select category"
+            [options]="categoryOptions()"
+            [required]="true"
+            [error]="templateError('category')"
+            formControlName="category"
+          />
+          <app-select
+            label="Sub-category"
+            [placeholder]="
+              subCategoryOptions().length
+                ? 'Optional sub-category'
+                : 'No sub-categories'
+            "
+            [options]="subCategoryOptions()"
+            [allowEmpty]="true"
+            [disabled]="subCategoryOptions().length === 0"
+            formControlName="subCategory"
+          />
+          <app-input
+            label="Default amount (BDT)"
+            type="number"
+            align="right"
+            [min]="1"
+            [required]="true"
+            [error]="templateError('amount')"
+            formControlName="amount"
+          />
+          <app-select
+            label="Default account"
+            placeholder="Select account"
+            [options]="accountOptions()"
+            [required]="true"
+            [error]="templateError('account')"
+            formControlName="account"
+          />
+          <app-input
+            label="Paid to"
+            placeholder="Optional"
+            formControlName="paidTo"
+          />
+          <app-input
+            label="Note"
+            placeholder="Optional"
+            formControlName="note"
+          />
+        </div>
+        <div class="template-form__actions">
+          <app-button
+            variant="secondary"
+            type="button"
+            (clicked)="closeTemplateForm()"
+          >
+            Cancel
+          </app-button>
+          <app-button
+            variant="primary"
+            type="submit"
+            [loading]="savingTemplate()"
+            [disabled]="savingTemplate()"
+          >
+            {{ editingTemplateId() ? 'Save changes' : 'Create recurring' }}
+          </app-button>
+        </div>
+      </form>
+    }
+
+    <section class="surface-card">
+      @if (loadingTemplates()) {
+        <div class="loading-state">Loading recurring templates...</div>
+      } @else if (templates().length === 0) {
+        <app-empty-state
+          title="No recurring expenses yet"
+          message="Add monthly rent, salaries, or utility bills to get monthly reminders."
+        />
+      } @else {
+        <div class="reminder-list">
+          @for (tpl of templates(); track tpl._id) {
+            <div class="reminder-card">
+              <div class="reminder-card__main">
+                <div class="reminder-card__info">
+                  <div class="reminder-card__title-row">
+                    <span class="reminder-card__title">{{ tpl.title }}</span>
+                    <app-badge [tone]="tpl.isActive ? 'positive' : 'neutral'">
+                      {{ tpl.isActive ? 'Active' : 'Paused' }}
+                    </app-badge>
+                  </div>
+                  <div class="reminder-card__meta">
+                    <span>{{ getCategoryName(tpl.category) }}</span>
+                    @if (tpl.subCategory) {
+                      <span>· {{ getCategoryName(tpl.subCategory) }}</span>
+                    }
+                    <span>· Day {{ tpl.dayOfMonth }} of month</span>
+                    <span>· {{ getAccountName(tpl.account) }}</span>
+                    @if (tpl.paidTo) {
+                      <span>· To: {{ tpl.paidTo }}</span>
+                    }
+                  </div>
+                </div>
+
+                <div class="reminder-card__right">
+                  <span class="reminder-card__amount tabular">
+                    {{ tpl.amount | taka }}
+                  </span>
+                  @if (canEdit()) {
+                    <div class="action-group">
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="openEditTemplate(tpl)"
+                      >
+                        <lucide-icon [img]="EditIcon" [size]="14" />
+                        <span>Edit</span>
+                      </app-button>
+                      <app-button
+                        variant="ghost"
+                        size="sm"
+                        (clicked)="toggleTemplateActive(tpl)"
+                      >
+                        <lucide-icon [img]="PowerIcon" [size]="14" />
+                        <span>{{ tpl.isActive ? 'Pause' : 'Activate' }}</span>
+                      </app-button>
+                    </div>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,106 @@
+<div class="expense-category-page">
+  <app-page-header
+    title="Expense categories"
+    subtitle="Manage top-level categories and sub-categories for expense tracking"
+  >
+    <ng-container *appCan="'expenses:create'">
+      <app-button variant="primary" (clicked)="openAdd()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        <span>New category</span>
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-expense-nav active="categories" />
+
+  @if (showForm()) {
+    <form
+      class="surface-card category-form"
+      [formGroup]="form"
+      (ngSubmit)="saveCategory()"
+    >
+      <h2 class="category-form__title">
+        {{ editingId() ? 'Edit category' : 'Add category' }}
+      </h2>
+      <div class="category-form__grid">
+        <app-input
+          label="Category name"
+          placeholder="e.g. Office Rent, Courier"
+          [required]="true"
+          [error]="nameError()"
+          formControlName="name"
+        />
+        <app-select
+          label="Parent category"
+          placeholder="None (top-level category)"
+          [options]="parentOptions()"
+          [allowEmpty]="true"
+          formControlName="parent"
+        />
+      </div>
+      <div class="category-form__actions">
+        <app-button variant="secondary" type="button" (clicked)="closeForm()">
+          Cancel
+        </app-button>
+        <app-button
+          variant="primary"
+          type="submit"
+          [loading]="saving()"
+          [disabled]="saving()"
+        >
+          {{ editingId() ? 'Save changes' : 'Create category' }}
+        </app-button>
+      </div>
+    </form>
+  }
+
+  <section class="surface-card">
+    <app-filter-row
+      [showSearch]="true"
+      searchPlaceholder="Search category or parent..."
+      [showDateRange]="false"
+      [selects]="filterSelects()"
+      (filtersChange)="onFiltersChange($event)"
+    />
+
+    <app-data-table
+      [columns]="columns()"
+      [rows]="filteredRows()"
+      [loading]="loading()"
+      emptyTitle="No expense categories"
+      emptyMessage="Create a category to organize expenses."
+    />
+  </section>
+</div>
+
+<ng-template #nameTpl let-row>
+  <span class="cat-name" [class.cat-name--sub]="!!row.parent">
+    @if (row.parent) {
+      <span class="cat-name__branch" aria-hidden="true">↳</span>
+    }
+    <span>{{ row.name }}</span>
+  </span>
+</ng-template>
+
+<ng-template #statusTpl let-row>
+  <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+    {{ row.isActive ? 'Active' : 'Inactive' }}
+  </app-badge>
+</ng-template>
+
+<ng-template #actionsTpl let-row>
+  @if (canEdit()) {
+    <div class="action-group">
+      <app-button variant="ghost" size="sm" (clicked)="openEdit(row)">
+        <lucide-icon [img]="EditIcon" [size]="14" />
+        <span>Edit</span>
+      </app-button>
+      <app-button variant="ghost" size="sm" (clicked)="toggleActive(row)">
+        <lucide-icon [img]="PowerIcon" [size]="14" />
+        <span>{{ row.isActive ? 'Disable' : 'Enable' }}</span>
+      </app-button>
+    </div>
+  } @else {
+    <span class="muted">—</span>
+  }
+</ng-template>

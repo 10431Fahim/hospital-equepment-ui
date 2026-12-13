@@ -1,0 +1,165 @@
+<section class="page">
+  <app-page-header
+    title="Account statement"
+    subtitle="Opening balance, movements, and running balance for any date range"
+  >
+    <app-button variant="secondary" (clicked)="goToAccounts()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Accounts
+    </app-button>
+  </app-page-header>
+
+  <div class="stmt-filters">
+    <div class="stmt-filters__field stmt-filters__field--account">
+      <app-select
+        label="Account"
+        [options]="accountOptions()"
+        [allowEmpty]="false"
+        [required]="true"
+        [(ngModel)]="selectedAccountId"
+        (ngModelChange)="loadStatement()"
+      />
+    </div>
+
+    <div class="stmt-filters__field">
+      <app-date-input
+        label="From"
+        [(ngModel)]="fromDate"
+        (ngModelChange)="loadStatement()"
+      />
+    </div>
+
+    <div class="stmt-filters__field">
+      <app-date-input
+        label="To"
+        [(ngModel)]="toDate"
+        (ngModelChange)="loadStatement()"
+      />
+    </div>
+
+    <div class="stmt-filters__presets">
+      <app-button variant="secondary" size="sm" (clicked)="setThisMonth()">
+        This month
+      </app-button>
+      <app-button variant="secondary" size="sm" (clicked)="setLast30Days()">
+        Last 30 days
+      </app-button>
+      <app-button variant="secondary" size="sm" (clicked)="setAllDates()">
+        All dates
+      </app-button>
+    </div>
+  </div>
+
+  @if (statement(); as stmt) {
+    <div class="summary-strip" aria-label="Account statement summary">
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Opening balance</span>
+        <span class="summary-strip__value">{{ stmt.openingBalance | taka }}</span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Total in</span>
+        <span class="summary-strip__value summary-strip__value--in">
+          +{{ stmt.totalIn | taka }}
+        </span>
+      </div>
+      <div class="summary-strip__item">
+        <span class="summary-strip__label">Total out</span>
+        <span class="summary-strip__value">
+          -{{ stmt.totalOut | taka }}
+        </span>
+      </div>
+      <div class="summary-strip__item summary-strip__item--primary">
+        <span class="summary-strip__label">Closing balance</span>
+        <span class="summary-strip__value">{{ stmt.closingBalance | taka }}</span>
+      </div>
+    </div>
+
+    <div class="stmt-desktop">
+      <app-data-table
+        [columns]="columns"
+        [rows]="stmt.rows"
+        [loading]="loading()"
+        emptyTitle="No entries in this range"
+        emptyMessage="No posted transactions found for this account in the selected date range."
+      />
+    </div>
+
+    <div class="stmt-mobile" aria-label="Account statement entries">
+      @if (!loading() && stmt.rows.length === 0) {
+        <app-empty-state
+          title="No entries in this range"
+          message="No posted transactions found for this account in the selected date range."
+        />
+      } @else {
+        @for (row of stmt.rows; track row._id) {
+          <article class="stmt-card">
+            <div class="stmt-card__top">
+              <div>
+                <div class="stmt-card__voucher">{{ row.voucherNo }}</div>
+                <div class="stmt-card__date">{{ row.date | dateDmy }}</div>
+              </div>
+              <div class="stmt-card__amounts">
+                <div
+                  class="stmt-card__delta"
+                  [class.stmt-card__delta--in]="row.direction === 'in'"
+                >
+                  {{ row.direction === 'in' ? '+' : '-' }}{{ row.amount | taka }}
+                </div>
+                <div class="stmt-card__balance">
+                  Bal: {{ row.runningBalance | taka }}
+                </div>
+              </div>
+            </div>
+
+            <div class="stmt-card__meta">
+              <app-badge [tone]="row.isTransfer ? 'neutral' : row.direction === 'in' ? 'positive' : 'warning'">
+                {{ getKindLabel(row) }}
+              </app-badge>
+              <app-badge [tone]="row.reconciled ? 'positive' : 'neutral'">
+                {{ row.reconciled ? 'Reconciled' : 'Unmatched' }}
+              </app-badge>
+            </div>
+
+            @if (formatRowNote(row)) {
+              <div class="stmt-card__note">{{ formatRowNote(row) }}</div>
+            }
+          </article>
+        }
+      }
+    </div>
+  } @else if (loading()) {
+    <app-data-table [columns]="columns" [rows]="[]" [loading]="true" />
+  }
+
+  <ng-template #kindTpl let-row>
+    <app-badge [tone]="row.isTransfer ? 'neutral' : row.direction === 'in' ? 'positive' : 'warning'">
+      {{ getKindLabel(row) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #inTpl let-row>
+    @if (row.inAmount > 0) {
+      <span class="stmt-in">+{{ formatTakaValue(row.inAmount) }}</span>
+    } @else {
+      <span class="stmt-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #outTpl let-row>
+    @if (row.outAmount > 0) {
+      <span>-{{ formatTakaValue(row.outAmount) }}</span>
+    } @else {
+      <span class="stmt-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #runningTpl let-row>
+    <span class="stmt-running">{{ formatTakaValue(row.runningBalance) }}</span>
+  </ng-template>
+
+  <ng-template #reconciledTpl let-row>
+    <app-badge [tone]="row.reconciled ? 'positive' : 'neutral'">
+      {{ row.reconciled ? 'Reconciled' : 'Unmatched' }}
+    </app-badge>
+  </ng-template>
+</section>

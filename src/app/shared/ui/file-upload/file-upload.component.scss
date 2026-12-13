@@ -1,0 +1,219 @@
+:host {
+  display: block;
+}
+
+.ui-upload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-upload__label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+
+.ui-upload__dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-page);
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.ui-upload__dropzone--drag {
+  border-color: var(--color-accent);
+  background-color: var(--color-surface);
+}
+
+.ui-upload__dropzone--error {
+  border-color: var(--color-danger);
+}
+
+.ui-upload__dropzone--disabled {
+  opacity: 0.7;
+}
+
+.ui-upload__hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.ui-upload__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ui-upload__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family-base);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.ui-upload__btn:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.ui-upload__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.ui-upload__input {
+  display: none;
+}
+
+.ui-upload__error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-danger);
+}
+
+.ui-upload__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ui-upload__thumb-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  max-width: 100%;
+}
+
+.ui-upload__thumb-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  border: var(--border-width) solid var(--color-border);
+  background-color: var(--color-page);
+  overflow: hidden;
+}
+
+.ui-upload__thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.ui-upload__thumb-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  max-width: 180px;
+}
+
+.ui-upload__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+  max-width: 100%;
+}
+
+.ui-upload__chip-icon {
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.ui-upload__chip-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-ink);
+  text-decoration: none;
+  font-size: 13px;
+  min-width: 0;
+  max-width: 220px;
+}
+
+.ui-upload__chip-link:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.ui-upload__file-name {
+  font-size: 13px;
+  color: var(--color-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ui-upload__file-size {
+  font-size: 11px;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.ui-upload__remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.ui-upload__remove-btn:hover:not(:disabled) {
+  color: var(--color-danger);
+  background-color: var(--color-page);
+}
+
+.ui-upload__remove-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+  .ui-upload__btn {
+    min-height: 44px;
+  }
+
+  .ui-upload__remove-btn {
+    width: 36px;
+    height: 36px;
+  }
+}

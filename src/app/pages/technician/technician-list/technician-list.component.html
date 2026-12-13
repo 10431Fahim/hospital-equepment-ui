@@ -1,0 +1,73 @@
+<section class="page">
+  <app-page-header
+    title="Technicians"
+    subtitle="Manage cath-lab technicians, default pay, and opening balances"
+  >
+    <ng-container *appCan="['technicians', 'create']">
+      <app-button variant="primary" (clicked)="openAddTechnician()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add technician
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by name or phone"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No technicians found"
+    emptyMessage="No technicians match the current filter. Try clearing filters or add a new technician."
+  />
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="technician-actions">
+      <ng-container *appCan="['technicians', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit technician"
+          aria-label="Edit technician"
+          (click)="openEditTechnician(row)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate technician' : 'Activate technician'"
+          (click)="toggleTechnicianActive(row)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? XCircleIcon : CheckCircleIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

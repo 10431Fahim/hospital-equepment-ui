@@ -1,0 +1,55 @@
+<div class="quick-add-doctor-dialog">
+  <div class="quick-add-doctor-dialog__header">
+    <h2 class="quick-add-doctor-dialog__title">Quick add doctor</h2>
+    <p class="quick-add-doctor-dialog__subtitle">
+      Add a consultant doctor and link them to a hospital.
+    </p>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="onSubmit()"
+    class="quick-add-doctor-form"
+    novalidate
+  >
+    <app-select
+      label="Title"
+      placeholder="Select title"
+      [required]="true"
+      [options]="titleOptions"
+      [error]="getError('title')"
+      formControlName="title"
+    />
+
+    <app-input
+      label="Doctor name"
+      placeholder="e.g. A. K. M. Rahman"
+      [required]="true"
+      [error]="getError('name')"
+      formControlName="name"
+    />
+
+    <app-select
+      label="Hospital"
+      placeholder="Select hospital"
+      [required]="true"
+      [options]="hospitalOptions()"
+      [error]="getError('hospital')"
+      formControlName="hospital"
+    />
+
+    <div class="quick-add-doctor-dialog__actions">
+      <app-button
+        type="button"
+        variant="secondary"
+        [disabled]="saving()"
+        (clicked)="cancel()"
+      >
+        Cancel
+      </app-button>
+      <app-button type="submit" variant="primary" [loading]="saving()">
+        Add doctor
+      </app-button>
+    </div>
+  </form>
+</div>

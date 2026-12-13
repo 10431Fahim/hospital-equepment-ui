@@ -1,0 +1,73 @@
+<section class="page">
+  <app-page-header
+    title="Doctors"
+    subtitle="Manage consultant doctors, affiliated hospitals, default commission, and opening balances"
+  >
+    <ng-container *appCan="['doctors', 'create']">
+      <app-button variant="primary" (clicked)="openAddDoctor()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add doctor
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by name, speciality, or phone"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No doctors found"
+    emptyMessage="No doctors match the current filter. Try clearing filters or add a new doctor."
+  />
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="doctor-actions">
+      <ng-container *appCan="['doctors', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit doctor"
+          aria-label="Edit doctor"
+          (click)="openEditDoctor(row)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate doctor' : 'Activate doctor'"
+          (click)="toggleDoctorActive(row)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? XCircleIcon : CheckCircleIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

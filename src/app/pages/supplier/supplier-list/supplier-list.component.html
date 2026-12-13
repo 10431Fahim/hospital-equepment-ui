@@ -1,0 +1,73 @@
+<section class="page">
+  <app-page-header
+    title="Suppliers"
+    subtitle="Manage device and medicine suppliers, contact details, and opening balances"
+  >
+    <ng-container *appCan="['suppliers', 'create']">
+      <app-button variant="primary" (clicked)="openAddSupplier()">
+        <lucide-icon [img]="PlusIcon" [size]="16" />
+        Add supplier
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    [showSearch]="true"
+    searchLabel="Search"
+    searchPlaceholder="Search by name, contact person, phone, or country"
+    [selects]="filterSelects"
+    (filterChange)="onFilterChange($event)"
+  />
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    emptyTitle="No suppliers found"
+    emptyMessage="No suppliers match the current filter. Try clearing filters or add a new supplier."
+  />
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="row.isActive ? 'positive' : 'neutral'">
+      {{ row.isActive ? 'Active' : 'Inactive' }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="supplier-actions">
+      <ng-container *appCan="['suppliers', 'edit']">
+        <button
+          type="button"
+          class="icon-btn"
+          title="Edit supplier"
+          aria-label="Edit supplier"
+          (click)="openEditSupplier(row)"
+        >
+          <lucide-icon [img]="PencilIcon" [size]="15" />
+          <span>Edit</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-btn"
+          [class.icon-btn--danger]="row.isActive"
+          [title]="row.isActive ? 'Deactivate supplier' : 'Activate supplier'"
+          (click)="toggleSupplierActive(row)"
+        >
+          <lucide-icon
+            [img]="row.isActive ? XCircleIcon : CheckCircleIcon"
+            [size]="15"
+          />
+          <span>{{ row.isActive ? 'Deactivate' : 'Activate' }}</span>
+        </button>
+      </ng-container>
+    </div>
+  </ng-template>
+
+  <app-pagination
+    [currentPage]="currentPage()"
+    [pageSize]="pageSize()"
+    [totalCount]="totalCount()"
+    (pageChange)="onPageChange($event)"
+  />
+</section>

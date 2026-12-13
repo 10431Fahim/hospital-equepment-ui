@@ -1,0 +1,154 @@
+<section class="page">
+  <app-page-header
+    title="New write-off"
+    subtitle="Select lots, quantities, and reason to write off damaged or expired stock"
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16" />
+      Back
+    </app-button>
+  </app-page-header>
+
+  <form class="wo-form" [formGroup]="form" (ngSubmit)="save()">
+    <div class="wo-card">
+      <h2 class="wo-card__title">Write-off details</h2>
+
+      <div class="form-grid">
+        <app-date-input
+          label="Write-off date"
+          [required]="true"
+          [error]="getFieldError('date')"
+          formControlName="date"
+        />
+
+        <app-select
+          label="Reason"
+          placeholder="Select reason"
+          [required]="true"
+          [options]="reasonOptions"
+          [error]="getFieldError('reason')"
+          formControlName="reason"
+        />
+      </div>
+
+      <div class="field-block">
+        <label class="field-label" for="wo-note">Note</label>
+        <textarea
+          id="wo-note"
+          class="field-textarea"
+          rows="2"
+          placeholder="Optional note about the damaged or expired items"
+          formControlName="note"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="wo-card">
+      <div class="wo-card__header">
+        <h2 class="wo-card__title">Write-off lots</h2>
+        <app-button variant="secondary" size="sm" (clicked)="addLine()">
+          <lucide-icon [img]="PlusIcon" [size]="15" />
+          Add lot
+        </app-button>
+      </div>
+
+      <div class="lines-list" formArrayName="lines">
+        @for (line of linesArray.controls; track $index; let i = $index) {
+          <div
+            class="line-row"
+            [class.line-row--no-cost]="!canSeeCost()"
+            [formGroupName]="i"
+          >
+            <div class="line-row__field line-row__lot">
+              <app-select
+                label="Lot"
+                [placeholder]="getLotPlaceholder()"
+                [required]="true"
+                [options]="getLotOptionsForLine(line)"
+                [disabled]="loadingLots()"
+                [error]="getLineError(line, 'lot')"
+                formControlName="lot"
+              />
+            </div>
+
+            <div class="line-row__field line-row__avail">
+              <span class="line-stat-label">Available</span>
+              <span class="line-stat-value">
+                {{ getSelectedLot(line) ? getAvailableQty(line) : '—' }}
+              </span>
+            </div>
+
+            <div class="line-row__field line-row__qty">
+              <app-input
+                label="Write-off qty"
+                type="number"
+                align="right"
+                [min]="1"
+                [step]="1"
+                [required]="true"
+                [error]="getLineError(line, 'quantity')"
+                formControlName="quantity"
+              />
+            </div>
+
+            @if (canSeeCost()) {
+              <div class="line-row__field line-row__cost">
+                <span class="line-stat-label">Unit cost</span>
+                <span class="line-stat-value">
+                  {{ getSelectedLot(line) ? (getLotUnitCost(line) | taka) : '—' }}
+                </span>
+              </div>
+
+              <div class="line-row__field line-row__total">
+                <span class="line-stat-label">Loss value</span>
+                <span class="line-stat-value">
+                  {{ getLineLoss(line) | taka }}
+                </span>
+              </div>
+            }
+
+            <div class="line-row__remove">
+              <button
+                type="button"
+                class="remove-btn"
+                title="Remove lot"
+                aria-label="Remove lot"
+                [disabled]="linesArray.length <= 1"
+                (click)="removeLine(i)"
+              >
+                <lucide-icon [img]="Trash2Icon" [size]="15" />
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="wo-summary">
+        <div class="wo-summary__item">
+          <span class="wo-summary__label">Total write-off qty</span>
+          <span class="wo-summary__value">{{ getTotalQuantity() }}</span>
+        </div>
+        @if (canSeeCost()) {
+          <div class="wo-summary__item">
+            <span class="wo-summary__label">Total loss value</span>
+            <span class="wo-summary__value wo-summary__value--strong">
+              {{ getTotalLoss() | taka }}
+            </span>
+          </div>
+        }
+      </div>
+
+      <div class="wo-card__actions">
+        <app-button variant="secondary" (clicked)="goBack()">
+          Cancel
+        </app-button>
+        @if (canSave()) {
+          <app-button type="submit" variant="primary" [loading]="saving()">
+            <lucide-icon [img]="SaveIcon" [size]="16" />
+            Record write-off
+          </app-button>
+        }
+      </div>
+    </div>
+  </form>
+</section>

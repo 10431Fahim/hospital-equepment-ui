@@ -1,0 +1,122 @@
+<div class="pr-list-page">
+  <app-page-header
+    title="Purchase receipts"
+    subtitle="Goods received by lot, extra costs, and supplier invoices"
+  >
+    <ng-container *appCan="'purchaseReceipts:create'">
+      <app-button variant="secondary" (clicked)="openBulkUpload()">
+        <lucide-icon [img]="UploadIcon" [size]="16"></lucide-icon>
+        <span>Bulk upload</span>
+      </app-button>
+      <app-button variant="primary" (clicked)="openCreate()">
+        <lucide-icon [img]="PlusIcon" [size]="16"></lucide-icon>
+        <span>New receipt</span>
+      </app-button>
+    </ng-container>
+  </app-page-header>
+
+  <app-filter-row
+    searchPlaceholder="Search receipt no., invoice no., lot no..."
+    [selects]="filterSelects()"
+    [showDateRange]="true"
+    (filtersChanged)="onFiltersChanged($event)"
+  ></app-filter-row>
+
+  @if (rows().length > 0) {
+    <div class="pr-totals-strip">
+      <div class="pr-totals-strip__item">
+        <span class="pr-totals-strip__label">Showing</span>
+        <span class="pr-totals-strip__value num"
+          >{{ rows().length }} of {{ totalCount() }}</span
+        >
+      </div>
+      <div class="pr-totals-strip__item">
+        <span class="pr-totals-strip__label">Page qty</span>
+        <span class="pr-totals-strip__value num">{{ pageTotalQty() }}</span>
+      </div>
+      @if (canSeeCost()) {
+        <div class="pr-totals-strip__item">
+          <span class="pr-totals-strip__label">Page invoice total</span>
+          <span class="pr-totals-strip__value num">{{
+            pageInvoiceTotal() | taka
+          }}</span>
+        </div>
+        <div class="pr-totals-strip__item">
+          <span class="pr-totals-strip__label">Page extra costs</span>
+          <span class="pr-totals-strip__value num">{{
+            pageExtraCostTotal() | taka
+          }}</span>
+        </div>
+        <div class="pr-totals-strip__item">
+          <span class="pr-totals-strip__label">Page payable</span>
+          <span class="pr-totals-strip__value num">{{
+            pagePayableTotal() | taka
+          }}</span>
+        </div>
+      }
+    </div>
+  }
+
+  <app-data-table
+    [columns]="columns"
+    [rows]="rows()"
+    [loading]="loading()"
+    [clickable]="true"
+    emptyTitle="No purchase receipts found"
+    emptyDescription="Create a purchase receipt to receive stock by lot."
+    (rowClick)="onRowClick($event)"
+  ></app-data-table>
+
+  <app-pagination
+    [total]="totalCount()"
+    [page]="currentPage()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPageChanged($event)"
+  ></app-pagination>
+
+  <ng-template #receiptNoTpl let-row>
+    <span class="pr-code num">{{ row.receiptNo }}</span>
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <app-badge [tone]="statusTone(row.status)">
+      {{ statusLabel(row.status) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <div class="pr-actions" (click)="$event.stopPropagation()">
+      <app-button
+        variant="ghost"
+        size="sm"
+        title="View receipt"
+        (clicked)="openDetail(row)"
+      >
+        <lucide-icon [img]="EyeIcon" [size]="15"></lucide-icon>
+      </app-button>
+
+      @if (row.status === 'posted') {
+        <ng-container *appCan="'purchaseReceipts:edit'">
+          <app-button
+            variant="ghost"
+            size="sm"
+            title="Edit receipt"
+            (clicked)="openEdit(row)"
+          >
+            <lucide-icon [img]="PencilIcon" [size]="15"></lucide-icon>
+          </app-button>
+        </ng-container>
+        <ng-container *appCan="'purchaseReceipts:cancel'">
+          <app-button
+            variant="ghost"
+            size="sm"
+            title="Cancel receipt"
+            (clicked)="cancelReceipt(row)"
+          >
+            <lucide-icon [img]="XCircleIcon" [size]="15"></lucide-icon>
+          </app-button>
+        </ng-container>
+      }
+    </div>
+  </ng-template>
+</div>

@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.quick-add-attr {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.quick-add-attr__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.quick-add-attr__input {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px var(--space-3);
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-body);
+  line-height: 1.4;
+  transition: border-color 0.12s ease;
+}
+
+.quick-add-attr__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.quick-add-attr__input--error {
+  border-color: var(--color-danger);
+}
+
+.quick-add-attr__input:disabled {
+  background-color: var(--color-page);
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+.quick-add-attr__error {
+  margin: 0;
+  font-size: 12px;
+  color: var(--color-danger);
+}

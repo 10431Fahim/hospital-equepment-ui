@@ -1,0 +1,355 @@
+<section class="page">
+  <app-page-header
+    class="no-print"
+    title="Party ledgers & statements"
+    subtitle="Opening balance, running entries, and printable statements for hospitals, suppliers, doctors, and technicians"
+  >
+    <app-button variant="secondary" (clicked)="goToAging()">
+      <lucide-icon [img]="ClockIcon" [size]="16" />
+      Aging summary
+    </app-button>
+    @if (activeView === 'statement' && statement()) {
+      <app-button variant="primary" (clicked)="printStatement()">
+        <lucide-icon [img]="PrinterIcon" [size]="16" />
+        Print statement
+      </app-button>
+    }
+  </app-page-header>
+
+  <div class="ledger-filters no-print">
+    <div class="ledger-filters__field">
+      <app-select
+        label="Party type"
+        [options]="partyTypeOptions"
+        [allowEmpty]="false"
+        [(ngModel)]="selectedPartyType"
+        (ngModelChange)="onPartyTypeChange()"
+      />
+    </div>
+
+    <div class="ledger-filters__field ledger-filters__field--party">
+      <app-select
+        label="Party"
+        [options]="partyOptions()"
+        [allowEmpty]="false"
+        [disabled]="partiesLoading()"
+        [(ngModel)]="selectedPartyId"
+        (ngModelChange)="loadLedger()"
+      />
+    </div>
+
+    <div class="ledger-filters__field">
+      <app-date-input
+        label="From"
+        [(ngModel)]="fromDate"
+        (ngModelChange)="loadLedger()"
+      />
+    </div>
+
+    <div class="ledger-filters__field">
+      <app-date-input
+        label="To"
+        [(ngModel)]="toDate"
+        (ngModelChange)="loadLedger()"
+      />
+    </div>
+
+    <div class="ledger-filters__presets">
+      <app-button variant="secondary" size="sm" (clicked)="setThisMonth()">
+        This month
+      </app-button>
+      <app-button variant="secondary" size="sm" (clicked)="setLast30Days()">
+        Last 30 days
+      </app-button>
+      <app-button variant="secondary" size="sm" (clicked)="setAllDates()">
+        All dates
+      </app-button>
+    </div>
+  </div>
+
+  <div class="no-print">
+    <app-tabs
+      [tabs]="viewTabs"
+      [activeTab]="activeView"
+      (tabChange)="onViewTabChange($event)"
+    />
+  </div>
+
+  @if (statement(); as stmt) {
+    @if (activeView === 'ledger') {
+      <div class="summary-strip" aria-label="Party ledger summary">
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">Opening balance</span>
+          <span class="summary-strip__value">{{ stmt.openingBalance | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">Total debit</span>
+          <span class="summary-strip__value">{{ stmt.totals.totalDebit | taka }}</span>
+        </div>
+        <div class="summary-strip__item">
+          <span class="summary-strip__label">Total credit</span>
+          <span class="summary-strip__value summary-strip__value--positive">
+            {{ stmt.totals.totalCredit | taka }}
+          </span>
+        </div>
+        <div class="summary-strip__item summary-strip__item--primary">
+          <span class="summary-strip__label">Closing balance</span>
+          <span class="summary-strip__value">{{ stmt.closingBalance | taka }}</span>
+        </div>
+      </div>
+
+      <div class="ledger-desktop">
+        <app-data-table
+          [columns]="columns"
+          [rows]="stmt.entries"
+          [loading]="loading()"
+          trackByKey="referenceNo"
+          emptyTitle="No ledger entries"
+          emptyMessage="No posted transactions or documents found for this party in the selected range."
+        />
+      </div>
+
+      <div class="ledger-mobile" aria-label="Party ledger entries">
+        @if (!loading() && stmt.entries.length === 0) {
+          <app-empty-state
+            title="No ledger entries"
+            message="No posted transactions or documents found for this party in the selected range."
+          />
+        } @else {
+          @for (row of stmt.entries; track row.referenceNo + row.date) {
+            <article class="ledger-card">
+              <div class="ledger-card__top">
+                <div>
+                  @if (getDocumentRoute(row); as docRoute) {
+                    <a class="ledger-doc-link" [routerLink]="docRoute">
+                      {{ row.referenceNo || 'View document' }}
+                      <lucide-icon [img]="ExternalLinkIcon" [size]="12" />
+                    </a>
+                  } @else {
+                    <div class="ledger-card__ref">{{ row.referenceNo || '—' }}</div>
+                  }
+                  <div class="ledger-card__date">{{ row.date | dateDmy }}</div>
+                </div>
+                <div class="ledger-card__amounts">
+                  @if (row.debit > 0) {
+                    <div class="ledger-card__delta">Dr {{ row.debit | taka }}</div>
+                  }
+                  @if (row.credit > 0) {
+                    <div class="ledger-card__delta ledger-card__delta--credit">
+                      Cr {{ row.credit | taka }}
+                    </div>
+                  }
+                  <div class="ledger-card__balance">
+                    Bal: {{ row.runningBalance | taka }}
+                  </div>
+                </div>
+              </div>
+              <div class="ledger-card__meta">
+                <app-badge [tone]="getEntryTypeTone(row.entryType)">
+                  {{ getEntryTypeLabel(row.entryType) }}
+                </app-badge>
+              </div>
+              @if (row.description) {
+                <div class="ledger-card__desc">{{ row.description }}</div>
+              }
+            </article>
+          }
+        }
+      </div>
+    } @else {
+      <article class="statement-sheet">
+        <header class="statement-header">
+          <div class="statement-company">
+            @if (stmt.companyProfile?.logoUrl) {
+              <img
+                class="statement-company__logo"
+                [src]="stmt.companyProfile?.logoUrl"
+                [alt]="stmt.companyProfile?.name || 'Company logo'"
+              />
+            }
+            <div>
+              <h2 class="statement-company__name">
+                {{ stmt.companyProfile?.name || 'Company Statement' }}
+              </h2>
+              @if (stmt.companyProfile?.address) {
+                <p class="statement-company__meta">{{ stmt.companyProfile?.address }}</p>
+              }
+              @if (stmt.companyProfile?.phone || stmt.companyProfile?.email) {
+                <p class="statement-company__meta">
+                  {{ stmt.companyProfile?.phone }}
+                  @if (stmt.companyProfile?.phone && stmt.companyProfile?.email) {
+                    <span> · </span>
+                  }
+                  {{ stmt.companyProfile?.email }}
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="statement-title-block">
+            <h3 class="statement-title">{{ stmt.statementTitle || 'Party Statement' }}</h3>
+            <p class="statement-company__meta">
+              Generated: {{ stmt.generatedAt | dateDmy }}
+            </p>
+          </div>
+        </header>
+
+        <div class="statement-party-bar">
+          <div>
+            <div class="statement-party-bar__label">Party ({{ stmt.party.type | titlecase }})</div>
+            <div class="statement-party-bar__name">{{ stmt.party.name }}</div>
+            @if (stmt.party.phone || stmt.party.address) {
+              <div class="statement-party-bar__meta">
+                {{ stmt.party.phone }}
+                @if (stmt.party.phone && stmt.party.address) {
+                  <span> · </span>
+                }
+                {{ stmt.party.address }}
+              </div>
+            }
+          </div>
+          <div class="statement-period">
+            <div class="statement-party-bar__label">Statement period</div>
+            <div class="statement-party-bar__name">
+              @if (stmt.period.from || stmt.period.to) {
+                {{ stmt.period.from ? (stmt.period.from | dateDmy) : 'Start' }}
+                —
+                {{ stmt.period.to ? (stmt.period.to | dateDmy) : 'Present' }}
+              } @else {
+                All dates
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="statement-summary">
+          <div class="statement-summary__item">
+            <span>Opening balance</span>
+            <strong>{{ stmt.openingBalance | taka }}</strong>
+          </div>
+          <div class="statement-summary__item">
+            <span>Total debit</span>
+            <strong>{{ stmt.totals.totalDebit | taka }}</strong>
+          </div>
+          <div class="statement-summary__item">
+            <span>Total credit</span>
+            <strong>{{ stmt.totals.totalCredit | taka }}</strong>
+          </div>
+          <div class="statement-summary__item statement-summary__item--closing">
+            <span>Closing balance</span>
+            <strong>{{ stmt.closingBalance | taka }}</strong>
+          </div>
+        </div>
+
+        <div class="statement-table-wrap">
+          <table class="statement-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Type</th>
+                <th>Document</th>
+                <th>Description</th>
+                <th class="num">Debit</th>
+                <th class="num">Credit</th>
+                <th class="num">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="statement-table__opening">
+                <td colspan="6">Opening balance</td>
+                <td class="num">{{ stmt.openingBalance | taka }}</td>
+              </tr>
+              @if (stmt.entries.length === 0) {
+                <tr>
+                  <td colspan="7" class="statement-table__empty">
+                    No entries in this period.
+                  </td>
+                </tr>
+              } @else {
+                @for (row of stmt.entries; track row.referenceNo + row.date) {
+                  <tr>
+                    <td>{{ row.date | dateDmy }}</td>
+                    <td>{{ getEntryTypeLabel(row.entryType) }}</td>
+                    <td>
+                      @if (getDocumentRoute(row); as docRoute) {
+                        <a class="ledger-doc-link" [routerLink]="docRoute">
+                          {{ row.referenceNo || 'View' }}
+                        </a>
+                      } @else {
+                        {{ row.referenceNo || '—' }}
+                      }
+                    </td>
+                    <td>{{ row.description || '—' }}</td>
+                    <td class="num">{{ row.debit > 0 ? (row.debit | taka) : '—' }}</td>
+                    <td class="num">{{ row.credit > 0 ? (row.credit | taka) : '—' }}</td>
+                    <td class="num statement-table__balance">
+                      {{ row.runningBalance | taka }}
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4">Totals ({{ stmt.totals.entryCount }} entries)</td>
+                <td class="num">{{ stmt.totals.totalDebit | taka }}</td>
+                <td class="num">{{ stmt.totals.totalCredit | taka }}</td>
+                <td class="num">{{ stmt.closingBalance | taka }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        @if (stmt.companyProfile?.billFooter) {
+          <footer class="statement-footer">
+            {{ stmt.companyProfile?.billFooter }}
+          </footer>
+        }
+      </article>
+    }
+  } @else if (loading()) {
+    <app-data-table [columns]="columns" [rows]="[]" [loading]="true" />
+  } @else {
+    <app-empty-state
+      title="Select a party"
+      message="Choose a party type and party above to view their ledger and statement."
+    />
+  }
+
+  <ng-template #typeTpl let-row>
+    <app-badge [tone]="getEntryTypeTone(row.entryType)">
+      {{ getEntryTypeLabel(row.entryType) }}
+    </app-badge>
+  </ng-template>
+
+  <ng-template #refTpl let-row>
+    @if (getDocumentRoute(row); as docRoute) {
+      <a class="ledger-doc-link" [routerLink]="docRoute">
+        <span>{{ row.referenceNo || 'Open' }}</span>
+        <lucide-icon [img]="ExternalLinkIcon" [size]="12" />
+      </a>
+    } @else {
+      <span class="ledger-muted">{{ row.referenceNo || '—' }}</span>
+    }
+  </ng-template>
+
+  <ng-template #debitTpl let-row>
+    @if (row.debit > 0) {
+      <span class="ledger-num">{{ formatTakaValue(row.debit) }}</span>
+    } @else {
+      <span class="ledger-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #creditTpl let-row>
+    @if (row.credit > 0) {
+      <span class="ledger-num ledger-num--positive">{{ formatTakaValue(row.credit) }}</span>
+    } @else {
+      <span class="ledger-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #runningTpl let-row>
+    <span class="ledger-running">{{ formatTakaValue(row.runningBalance) }}</span>
+  </ng-template>
+</section>

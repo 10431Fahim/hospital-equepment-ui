@@ -1,0 +1,193 @@
+<div class="stock-count-detail-page">
+  <app-page-header
+    [title]="stockCount()?.countNo || 'Physical stock count'"
+    [subtitle]="
+      stockCount()
+        ? getWarehouseName(stockCount()!) + ' warehouse'
+        : 'Loading count...'
+    "
+  >
+    <app-button variant="secondary" (clicked)="goBack()">
+      <lucide-icon [img]="ArrowLeftIcon" [size]="16"></lucide-icon>
+      <span>Back</span>
+    </app-button>
+
+    @if (isEditable()) {
+      <app-button variant="secondary" (clicked)="toggleScanner()">
+        <lucide-icon [img]="QrCodeIcon" [size]="16"></lucide-icon>
+        <span>{{ scannerOpen() ? 'Hide scanner' : 'Scan barcode' }}</span>
+      </app-button>
+    }
+
+    @if (canSubmit()) {
+      <app-button
+        variant="secondary"
+        [disabled]="busy()"
+        (clicked)="submitCount()"
+      >
+        <lucide-icon [img]="SendIcon" [size]="16"></lucide-icon>
+        <span>Submit</span>
+      </app-button>
+    }
+
+    @if (canApprove()) {
+      <app-button
+        variant="primary"
+        [disabled]="busy()"
+        (clicked)="approveCount()"
+      >
+        <lucide-icon [img]="CheckCircle2Icon" [size]="16"></lucide-icon>
+        <span>Approve</span>
+      </app-button>
+    }
+
+    @if (canCancel()) {
+      <app-button
+        variant="danger"
+        [disabled]="busy()"
+        (clicked)="cancelCount()"
+      >
+        <lucide-icon [img]="XCircleIcon" [size]="16"></lucide-icon>
+        <span>Cancel</span>
+      </app-button>
+    }
+  </app-page-header>
+
+  @if (loading()) {
+    <div class="sc-card sc-loading">Loading stock count...</div>
+  } @else if (stockCount(); as sc) {
+    <div class="sc-meta-strip">
+      <div class="sc-meta-item">
+        <span class="sc-meta-label">Status</span>
+        <app-badge [tone]="getStatusTone(sc.status)">
+          {{ getStatusLabel(sc.status) }}
+        </app-badge>
+      </div>
+      <div class="sc-meta-item">
+        <span class="sc-meta-label">Started</span>
+        <span class="sc-meta-value num">{{ sc.startedAt | dateDmy }}</span>
+      </div>
+      <div class="sc-meta-item">
+        <span class="sc-meta-label">Started by</span>
+        <span class="sc-meta-value">{{ getUserName(sc.createdBy) }}</span>
+      </div>
+      <div class="sc-meta-item">
+        <span class="sc-meta-label">Counted lots</span>
+        <span class="sc-meta-value num">
+          {{ countedLotsCount() }} / {{ totalLotsCount() }}
+        </span>
+      </div>
+      <div class="sc-meta-item">
+        <span class="sc-meta-label">Differences</span>
+        <span
+          class="sc-meta-value num"
+          [class.sc-meta-value--warning]="differenceLotsCount() > 0"
+        >
+          {{ differenceLotsCount() }}
+        </span>
+      </div>
+    </div>
+
+    @if (sc.note) {
+      <div class="sc-note-banner">
+        <strong>Note:</strong> {{ sc.note }}
+      </div>
+    }
+
+    @if (sc.status === 'cancelled' && sc.cancelReason) {
+      <div class="sc-cancel-banner">
+        <strong>Cancelled:</strong> {{ sc.cancelReason }}
+      </div>
+    }
+
+    @if (scannerOpen() && isEditable()) {
+      <app-barcode-scanner
+        title="Scan lot barcode or QR"
+        [stopOnScan]="false"
+        (scanned)="onBarcodeScanned($event)"
+        (closed)="scannerOpen.set(false)"
+      ></app-barcode-scanner>
+    }
+
+    <div class="sc-card">
+      <div class="sc-table-toolbar">
+        <input
+          type="search"
+          class="sc-search-input"
+          [ngModel]="searchTerm()"
+          (ngModelChange)="searchTerm.set($event)"
+          placeholder="Filter by product, size, or lot number..."
+        />
+      </div>
+
+      <div class="sc-table-wrap">
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Size</th>
+              <th>Lot</th>
+              <th>Expiry</th>
+              <th class="num">System qty</th>
+              <th class="num">Counted qty</th>
+              <th class="num">Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of filteredLines(); track getLotId(line)) {
+              <tr
+                [class.sc-row--active]="activeLotId() === getLotId(line)"
+                [class.sc-row--diff]="hasNonZeroDifference(line)"
+              >
+                <td>{{ getProductName(line) }}</td>
+                <td>{{ getSizeLabel(line) }}</td>
+                <td class="num sc-lot-cell">{{ getLotNumber(line) }}</td>
+                <td class="num">{{ getExpiry(line) }}</td>
+                <td class="num">{{ line.systemQty }}</td>
+                <td class="num sc-qty-cell">
+                  @if (isEditable()) {
+                    <input
+                      #qtyInput
+                      type="number"
+                      min="0"
+                      step="1"
+                      class="sc-qty-input num"
+                      [attr.data-lot-id]="getLotId(line)"
+                      [disabled]="savingLotId() === getLotId(line)"
+                      [ngModel]="draftCounts()[getLotId(line)] ?? ''"
+                      (ngModelChange)="onDraftQtyChange(line, $event)"
+                      (blur)="saveLineQty(line)"
+                      (keydown.enter)="saveLineQty(line)"
+                      placeholder="—"
+                    />
+                  } @else {
+                    <span>{{
+                      line.countedQty !== null ? line.countedQty : '—'
+                    }}</span>
+                  }
+                </td>
+                <td class="num">
+                  @if (hasNonZeroDifference(line)) {
+                    <span class="sc-diff-warning num">
+                      {{ formatDifference(getDisplayDifference(line)) }}
+                    </span>
+                  } @else {
+                    <span class="sc-diff-zero num">
+                      {{ formatDifference(getDisplayDifference(line)) }}
+                    </span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="sc-empty-row">
+                  No lots match your filter.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>
